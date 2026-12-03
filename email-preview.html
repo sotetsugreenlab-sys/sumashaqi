@@ -160,7 +160,8 @@ body {
 
     <!-- 液肥タンク -->
     <div id="liquid-tank-section">
-      <div class="section-label" style="color:#185FA5">⚖️ 液肥管理（0段マス）</div>
+      <div class="section-label" style="color:#EA580C">⚖️ 液肥管理</div>
+      <div id="orange-tank-body" style="background:#FFF4E6;border:1px solid #F97316;border-radius:8px;padding:10px 14px;margin-bottom:8px;font-size:13px;color:#9A3412;">読み込み中...</div>
       <div id="liquid-tank-body" style="background:var(--card);border:1px solid var(--border);border-radius:8px;padding:10px 14px;font-size:13px;color:#888;">読み込み中...</div>
     </div>
 
@@ -228,6 +229,19 @@ function todayStr() {
 async function loadLiquidTank() {
   const date = todayStr();
   document.querySelector('.email-header .title').textContent = '日報 ' + date;
+  // オレンジタンク残量
+  const { data: oData } = await db.from('lot_notes')
+    .select('note').eq('crop','orange_tank').eq('sow_date','global').limit(1);
+  const oEl = document.getElementById('orange-tank-body');
+  if (oData?.[0]) {
+    try {
+      const amt = JSON.parse(oData[0].note).amount || 0;
+      oEl.innerHTML = `🟠 <b>オレンジ貯液タンク</b>　残量 <span style="font-size:18px;font-weight:700;color:#EA580C">${amt}</span> ℓ`;
+    } catch(e) { oEl.textContent = 'データエラー'; }
+  } else {
+    oEl.textContent = 'データなし';
+  }
+  // 4タンクデータ
   const { data } = await db.from('lot_notes')
     .select('note').eq('crop','liquid_tank').eq('sow_date', date).limit(1);
   const el = document.getElementById('liquid-tank-body');

@@ -50,6 +50,16 @@ body { font-family: sans-serif; background: #f7f7f5; padding: 1rem 0.75rem 2rem;
 .ac-speed .mc-label { font-size: 12px; }
 
 /* 液肥管理 */
+.orange-tank { background: #FFF4E6; border: 2px solid #F97316; border-radius: 14px; padding: 12px 14px; margin-bottom: 14px; display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.orange-tank-label { font-size: 12px; font-weight: 700; color: #9A3412; flex: 0 0 100%; margin-bottom: 2px; }
+.orange-tank-amount { font-size: 28px; font-weight: 700; color: #EA580C; line-height: 1; }
+.orange-tank-unit { font-size: 14px; color: #9A3412; align-self: flex-end; padding-bottom: 2px; }
+.orange-tank-spacer { flex: 1; }
+.orange-add-input { width: 72px; font-size: 16px; font-weight: 600; padding: 6px 8px; border: 1.5px solid #F97316; border-radius: 10px; text-align: center; background: #fff; color: #1a1a1a; }
+.orange-add-input:focus { outline: none; border-color: #EA580C; }
+.orange-add-btn { padding: 8px 14px; font-size: 14px; font-weight: 700; background: #F97316; color: #fff; border: none; border-radius: 10px; cursor: pointer; flex-shrink: 0; }
+.orange-add-btn:active { opacity: 0.75; }
+.orange-divider { border: none; border-top: 1.5px dashed #FBD38D; margin: 10px 0 14px; }
 .tank-tabs { display: flex; gap: 6px; margin-bottom: 12px; }
 .tank-tab { flex: 1; padding: 8px 4px; font-size: 14px; font-weight: 700; text-align: center; border-radius: 10px; border: 2px solid #e5e5e3; color: #888; background: #f7f7f5; cursor: pointer; transition: all 0.15s; }
 .tank-tab.active { background: #185FA5; border-color: #185FA5; color: #fff; }
@@ -68,7 +78,7 @@ body { font-family: sans-serif; background: #f7f7f5; padding: 1rem 0.75rem 2rem;
 .tank-add-row strong { font-size: 20px; color: #185FA5; margin: 0 2px; }
 .tank-out-range { font-size: 13px; color: #DC2626; }
 .tank-save-row { margin-top: 12px; display: flex; align-items: center; gap: 10px; }
-.tank-save-btn { flex: 1; padding: 12px; font-size: 15px; font-weight: 700; background: #3D7A50; color: #fff; border: none; border-radius: 12px; cursor: pointer; }
+.tank-save-btn { flex: 1; padding: 12px; font-size: 14px; font-weight: 700; background: #3D7A50; color: #fff; border: none; border-radius: 12px; cursor: pointer; }
 .tank-save-btn:active { opacity: 0.75; }
 .tank-saved-msg { font-size: 13px; color: #3D7A50; font-weight: 600; display: none; }
 .tank-saved-msg.show { display: block; }
@@ -125,6 +135,16 @@ body { font-family: sans-serif; background: #f7f7f5; padding: 1rem 0.75rem 2rem;
 
 <div class="section">
   <div class="section-label">⚖️ 液肥管理</div>
+  <div class="orange-tank">
+    <div class="orange-tank-label">🟠 オレンジ貯液タンク 残量</div>
+    <div class="orange-tank-amount" id="orange-amount">--</div>
+    <div class="orange-tank-unit">ℓ</div>
+    <div class="orange-tank-spacer"></div>
+    <input type="number" id="orange-add-input" class="orange-add-input" placeholder="0" min="0" step="1">
+    <span style="font-size:13px;color:#9A3412">ℓ</span>
+    <button class="orange-add-btn" onclick="addOrangeTank()">＋ 追加</button>
+  </div>
+  <hr class="orange-divider">
   <div class="tank-tabs">
     <div class="tank-tab active" onclick="switchTank(0)">1-A</div>
     <div class="tank-tab" onclick="switchTank(1)">1-B</div>
@@ -156,7 +176,7 @@ body { font-family: sans-serif; background: #f7f7f5; padding: 1rem 0.75rem 2rem;
     <div id="res-3" class="tank-result" style="display:none"></div>
   </div>
   <div class="tank-save-row">
-    <button class="tank-save-btn" onclick="saveTankData()">📝 記録する</button>
+    <button class="tank-save-btn" id="tank-save-btn" onclick="saveTankData()">📝 記録する</button>
     <span class="tank-saved-msg" id="tank-saved-msg">✅ 保存しました</span>
   </div>
 </div>
@@ -384,6 +404,52 @@ function switchTank(idx) {
   document.querySelectorAll('.tank-panel').forEach((p,i) => p.classList.toggle('active', i===idx));
 }
 
+// ===== オレンジ貯液タンク =====
+let orangeAmount = 0;
+let orangeRowId = null;
+
+function renderOrange() {
+  const v = Math.round(orangeAmount * 10) / 10;
+  document.getElementById('orange-amount').textContent = v % 1 === 0 ? v : v.toFixed(1);
+}
+
+async function loadOrangeTank() {
+  const { data } = await db.from('lot_notes')
+    .select('id,note').eq('crop','orange_tank').eq('sow_date','global').limit(1);
+  if (data && data[0]) {
+    orangeRowId = data[0].id;
+    try { orangeAmount = JSON.parse(data[0].note).amount || 0; } catch(e) {}
+  } else {
+    // 初期値 700L
+    orangeAmount = 700;
+    const { data: ins } = await db.from('lot_notes')
+      .insert({ crop: 'orange_tank', sow_date: 'global', note: JSON.stringify({ amount: 700 }) }).select('id');
+    if (ins?.[0]) orangeRowId = ins[0].id;
+  }
+  renderOrange();
+}
+
+async function saveOrangeAmount() {
+  const note = JSON.stringify({ amount: orangeAmount });
+  if (orangeRowId) {
+    await db.from('lot_notes').update({ note }).eq('id', orangeRowId);
+  } else {
+    const { data } = await db.from('lot_notes')
+      .insert({ crop: 'orange_tank', sow_date: 'global', note }).select('id');
+    if (data?.[0]) orangeRowId = data[0].id;
+  }
+}
+
+async function addOrangeTank() {
+  const val = parseFloat(document.getElementById('orange-add-input').value);
+  if (!val || val <= 0) return;
+  orangeAmount += val;
+  document.getElementById('orange-add-input').value = '';
+  renderOrange();
+  await saveOrangeAmount();
+}
+
+// ===== 4タンク =====
 const TANK_NAMES = ['1-A','1-B','2-A','2-B'];
 let tankRowId = null;
 
@@ -408,6 +474,24 @@ async function loadTankData() {
   }
 }
 
+function calcTotalUsed() {
+  return TANK_NAMES.reduce((sum, _, i) => {
+    const ec  = parseFloat(document.getElementById('ec-'+i).value);
+    const vol = parseFloat(document.getElementById('vl-'+i).value);
+    if (isNaN(ec) || isNaN(vol)) return sum;
+    const r = lookupTank(i < 2 ? 1 : 2, ec, vol);
+    return sum + (r ? r.f : 0);
+  }, 0);
+}
+
+function updateSaveBtnLabel() {
+  const used = calcTotalUsed();
+  const btn = document.getElementById('tank-save-btn');
+  btn.textContent = used > 0
+    ? `📝 記録する（液肥 ${used}L 貯液から引く）`
+    : '📝 記録する';
+}
+
 async function saveTankData() {
   const tanks = TANK_NAMES.map((name, i) => {
     const ph  = parseFloat(document.getElementById('ph-'+i).value);
@@ -425,7 +509,14 @@ async function saveTankData() {
       phWarn: !isNaN(ph) && ph >= 6.0,
     };
   });
-  const note = JSON.stringify({ tanks, savedAt: new Date().toISOString() });
+  // オレンジタンクから使用量を引く
+  const used = tanks.reduce((s, t) => s + (t.recF || 0), 0);
+  if (used > 0) {
+    orangeAmount = Math.max(0, orangeAmount - used);
+    renderOrange();
+    await saveOrangeAmount();
+  }
+  const note = JSON.stringify({ tanks, usedFromOrange: used, savedAt: new Date().toISOString() });
   const targetDate = toDateStr(viewDate);
   if (tankRowId) {
     await db.from('lot_notes').update({ note }).eq('id', tankRowId);
@@ -461,6 +552,7 @@ function calcTank(idx) {
   } else {
     res.style.display = 'none';
   }
+  updateSaveBtnLabel();
 }
 
 // ===== エアコン共通レンダリング =====
@@ -902,6 +994,7 @@ function renderAll() {
   loadHerbData();
   tankRowId = null;
   loadTankData();
+  loadOrangeTank();
 }
 
 renderAll();

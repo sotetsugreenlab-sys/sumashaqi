@@ -1,0 +1,264 @@
+<title>SGL日報メールプレビュー</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<style>
+/* single-theme — this is an email preview, committed to light */
+:root {
+  --bg: #f0f0ee;
+  --card: #ffffff;
+  --header: #3D7A50;
+  --header-fg: #ffffff;
+  --fg: #1a1a1a;
+  --sub: #555555;
+  --border: #e8e8e8;
+  --row-alt: #f7f7f5;
+  --blue: #185FA5;
+  --brown: #8B5A00;
+  --liquid: #185FA5;
+  --note-bg: #EEF6FF;
+  --note-border: #c5d8f0;
+  --chip-bg: #3D7A503a;
+  --chip-fg: #2a5c38;
+  color-scheme: light;
+}
+body {
+  background: var(--bg);
+  color: var(--fg);
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  margin: 0;
+  padding-block: 24px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+}
+.wrapper {
+  max-width: 560px;
+  margin: 0 auto;
+  box-shadow: 0 4px 24px rgba(0,0,0,.12);
+  border-radius: 12px;
+  overflow: hidden;
+}
+.email-header {
+  background: var(--header);
+  color: var(--header-fg);
+  padding: 18px 20px;
+}
+.email-header .eyebrow { font-size: 11px; opacity: .75; letter-spacing: .05em; text-transform: uppercase; }
+.email-header .title { font-size: 22px; font-weight: 700; margin-top: 4px; }
+.email-body { background: var(--row-alt); padding: 20px; display: flex; flex-direction: column; gap: 20px; }
+
+.section-label {
+  font-size: 13px; font-weight: 700; margin-bottom: 6px;
+}
+.section-table {
+  width: 100%; border-collapse: collapse;
+  background: var(--card); border-radius: 8px; overflow: hidden;
+  border: 1px solid var(--border); font-size: 14px;
+}
+.section-table td { padding: 7px 14px; border-bottom: 1px solid var(--border); }
+.section-table tr:last-child td { border-bottom: none; }
+.section-table td:first-child { color: var(--sub); white-space: nowrap; }
+.section-table td:last-child { font-weight: 600; }
+
+.empty { color: #999; font-style: italic; }
+
+.liquid-section .section-label { color: var(--liquid); }
+.ac-section .section-label { color: var(--header); }
+.harvest-section .section-label { color: var(--brown); }
+
+.note-box {
+  background: var(--note-bg);
+  border: 1px solid var(--note-border);
+  border-radius: 8px; padding: 10px 14px;
+}
+.note-box .note-title { font-size: 13px; font-weight: 700; color: var(--blue); }
+.note-box .note-sub { font-size: 12px; color: var(--sub); margin-top: 4px; }
+
+.memo-table {
+  width: 100%; border-collapse: collapse;
+  background: var(--card); border-radius: 8px; overflow: hidden;
+  border: 1px solid var(--border); font-size: 13px;
+}
+.memo-table th {
+  padding: 6px 10px; text-align: left; font-size: 11px;
+  color: #888; font-weight: 600; background: #f0f0ee; white-space: nowrap;
+}
+.memo-table td { padding: 7px 10px; border-bottom: 1px solid var(--border); color: var(--sub); }
+.memo-table tr:last-child td { border-bottom: none; }
+
+.footer {
+  background: #e8e8e8;
+  padding: 10px 20px;
+  font-size: 12px; color: #555;
+  text-align: center;
+}
+.footer a { color: var(--header); font-weight: 700; text-decoration: none; }
+.footer .sep { color: #bbb; margin: 0 8px; }
+
+.badge {
+  display: inline-block; font-size: 11px; font-weight: 600;
+  padding: 2px 8px; border-radius: 999px;
+  background: var(--chip-bg); color: var(--chip-fg);
+  margin-left: 6px; vertical-align: middle;
+}
+.preview-note {
+  text-align: center; font-size: 12px; color: #888;
+  margin-bottom: 12px;
+}
+</style>
+
+<p class="preview-note">※ サンプルデータによるプレビュー（今日: 2026-11-16）</p>
+
+<div class="wrapper">
+  <div class="email-header">
+    <div class="eyebrow">SGL スタッフアプリ</div>
+    <div class="title">日報 2026-11-16</div>
+  </div>
+
+  <div class="email-body">
+
+    <!-- 朝チェック -->
+    <div>
+      <div class="section-label ac-section" style="color:#3D7A50">🍅 朝チェック</div>
+      <table class="section-table">
+        <tr><td>エアコン温度</td><td>21 ℃</td></tr>
+        <tr><td>エアコン風速</td><td>中</td></tr>
+      </table>
+    </div>
+
+    <!-- 帰り際チェック -->
+    <div>
+      <div class="section-label" style="color:#185FA5">🍆 帰り際チェック</div>
+      <table class="section-table">
+        <tr><td>エアコン温度</td><td>22 ℃</td></tr>
+        <tr><td>エアコン風速</td><td>弱</td></tr>
+      </table>
+    </div>
+
+    <!-- 前借数（31日目） -->
+    <div>
+      <div class="section-label" style="color:#8B5A00">✂️ 前借数（31日目刈取 / 播種 2026-10-16）</div>
+      <table class="section-table">
+        <tr><td>前借数</td><td>95 株</td></tr>
+      </table>
+    </div>
+
+    <!-- メイン刈取（32日目） -->
+    <div>
+      <div class="section-label" style="color:#8B5A00">📦 メイン刈取（32日目刈取 / 播種 2026-10-15）</div>
+      <table class="section-table">
+        <tr><td>最小重量</td><td>82 g</td></tr>
+        <tr><td>平均重量</td><td>96 g</td></tr>
+        <tr><td>正規刈り取り</td><td>62 株</td></tr>
+        <tr><td>予備</td><td>8 株</td></tr>
+        <tr><td>翌日用株</td><td>5 株</td></tr>
+        <tr><td>シェラトン 数</td><td>3 株</td></tr>
+        <tr><td>シェラトン 重量</td><td>280 g</td></tr>
+        <tr><td>ダメ株</td><td>2 株</td></tr>
+        <tr><td>キープ</td><td>0 株</td></tr>
+        <tr><td>翌日刈取予定</td><td>85 株</td></tr>
+      </table>
+    </div>
+
+    <!-- 液肥タンク -->
+    <div id="liquid-tank-section">
+      <div class="section-label" style="color:#185FA5">⚖️ 液肥管理（0段マス）</div>
+      <div id="liquid-tank-body" style="background:var(--card);border:1px solid var(--border);border-radius:8px;padding:10px 14px;font-size:13px;color:#888;">読み込み中...</div>
+    </div>
+
+    <!-- 棚管理 -->
+    <div>
+      <div class="section-label" style="color:#6B7280">🪴 棚管理</div>
+      <div style="background:var(--card);border:1px solid var(--border);border-radius:8px;padding:12px;display:flex;gap:8px;flex-wrap:wrap;align-items:center;justify-content:center;">
+        <div style="flex:1;min-width:120px;max-width:220px;aspect-ratio:4/3;background:#e8f0eb;border-radius:6px;display:flex;align-items:center;justify-content:center;color:#3D7A50;font-size:12px;">棚1 画像</div>
+        <div style="flex:1;min-width:120px;max-width:220px;aspect-ratio:4/3;background:#e8f0eb;border-radius:6px;display:flex;align-items:center;justify-content:center;color:#3D7A50;font-size:12px;">棚2 画像</div>
+      </div>
+    </div>
+
+    <!-- メモ・アラート・液肥（液肥なし / 2026-11-17から） -->
+    <div>
+      <div class="section-label" style="color:#1a1a1a">📋 メモ・アラート・液肥</div>
+      <div style="background:var(--note-bg);border:1px solid var(--note-border);border-radius:8px;padding:10px 14px;margin-bottom:10px;">
+        <div style="font-size:13px;font-weight:700;color:#185FA5;">💧 次回液肥: 追肥（2026-11-17）</div>
+        <div style="font-size:12px;color:var(--sub);margin-top:4px;">次回入替: 2026-11-22</div>
+      </div>
+      <table class="memo-table">
+        <thead>
+          <tr>
+            <th>播種日</th>
+            <th>刈取日</th>
+            <th>内容</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>⚠️ 2026-10-18</td>
+            <td>2026-11-19</td>
+            <td>生育遅れ確認</td>
+          </tr>
+          <tr>
+            <td>📝 2026-10-25</td>
+            <td>2026-11-26</td>
+            <td>試験ロット</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+  </div>
+
+  <div class="footer">
+    <a href="#">📊 スプレッドシートで確認</a>
+    <span class="sep">|</span>
+    自動送信 — SGL スタッフアプリ
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
+<script>
+const db = supabase.createClient(
+  'https://pqoexlikdviqqgdnzuud.supabase.co',
+  'sb_publishable_9KR8h4be2Q5-4ux6g55hSg_Jkv9UYBM'
+);
+
+function todayStr() {
+  const d = new Date();
+  d.setHours(d.getHours() + 9);
+  return d.toISOString().slice(0, 10);
+}
+
+async function loadLiquidTank() {
+  const date = todayStr();
+  document.querySelector('.email-header .title').textContent = '日報 ' + date;
+  const { data } = await db.from('lot_notes')
+    .select('note').eq('crop','liquid_tank').eq('sow_date', date).limit(1);
+  const el = document.getElementById('liquid-tank-body');
+  if (!data || !data[0]) {
+    el.textContent = '本日の記録はまだありません';
+    return;
+  }
+  let saved;
+  try { saved = JSON.parse(data[0].note); } catch(e) { el.textContent = 'データエラー'; return; }
+  const tanks = saved.tanks || [];
+  const rows = tanks.map(t => {
+    const warn = t.phWarn ? '<br><span style="color:#DC2626;font-weight:700">⚠️ ダウン剤 60cc 使用</span>' : '';
+    const rec = (t.recF != null && t.recW != null) ? `液肥 <b>${t.recF}L</b> + 水 <b>${t.recW}L</b>` : '—';
+    const ph  = t.ph  != null ? t.ph  : '—';
+    const ec  = t.ec  != null ? t.ec  : '—';
+    const vol = t.vol != null ? t.vol + 'L' : '—';
+    return `<tr>
+      <td style="font-weight:700;color:#185FA5;padding:5px 8px">${t.name}</td>
+      <td style="padding:5px 8px">pH ${ph}　EC ${ec}　残量 ${vol}</td>
+      <td style="padding:5px 8px">${rec}${warn}</td>
+    </tr>`;
+  }).join('');
+  el.innerHTML = `<table style="width:100%;border-collapse:collapse;font-size:13px">
+    <thead><tr style="color:#888;font-size:11px;border-bottom:1px solid #e8e8e8">
+      <th style="text-align:left;padding:4px 8px">タンク</th>
+      <th style="text-align:left;padding:4px 8px">測定値</th>
+      <th style="text-align:left;padding:4px 8px">追加量</th>
+    </tr></thead>
+    <tbody>${rows}</tbody>
+  </table>`;
+}
+
+loadLiquidTank();
+</script>

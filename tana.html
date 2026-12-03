@@ -138,6 +138,15 @@ body { font-family: sans-serif; background: #f7f7f5; min-height: 100vh; }
 .dc-text { font-size: 12px; color: #E24B4A; flex: 1; }
 .btn-dc-yes { padding: 6px 14px; background: #E24B4A; color: #fff; border: none; border-radius: 8px; font-size: 12px; cursor: pointer; }
 .btn-dc-no { padding: 6px 8px; background: none; border: none; font-size: 12px; color: #aaa; cursor: pointer; }
+
+/* ロットメモ */
+.tana-memo-section { padding: 0 12px 32px; }
+.tana-memo-title { font-size: 12px; font-weight: 700; color: #aaa; letter-spacing: 0.06em; text-transform: uppercase; margin-bottom: 10px; }
+.tana-memo-row { background: #fff; border-radius: 12px; padding: 10px 12px; margin-bottom: 8px; box-shadow: 0 1px 3px rgba(0,0,0,0.07); }
+.tana-memo-label { font-size: 12px; font-weight: 700; color: #3D7A50; margin-bottom: 6px; }
+.tana-memo-date { font-size: 11px; font-weight: 400; color: #888; margin-left: 4px; }
+.tana-memo-input { width: 100%; font-size: 14px; padding: 8px 10px; border: 1.5px solid #e5e5e3; border-radius: 8px; background: #fafafa; color: #1a1a1a; resize: vertical; font-family: inherit; box-sizing: border-box; }
+.tana-memo-input:focus { outline: none; border-color: #3D7A50; background: #fff; }
 </style>
 </head>
 <body>
@@ -185,6 +194,12 @@ body { font-family: sans-serif; background: #f7f7f5; min-height: 100vh; }
       <div class="row-grid" id="row-1"></div>
     </div>
   </div>
+</div>
+
+<!-- スマシャキ播種置場メモ（棚2のみ） -->
+<div class="tana-memo-section" id="tana-memo-section" style="display:none">
+  <div class="tana-memo-title">🥬 スマシャキ播種置場メモ</div>
+  <div id="tana-memo-list"></div>
 </div>
 
 <!-- Modal -->
@@ -310,6 +325,7 @@ async function init() {
   });
   renderGrid();
   renderAllReflectorRows();
+  loadTanaMemos();
 }
 
 function switchShelf(n) {
@@ -317,6 +333,7 @@ function switchShelf(n) {
   document.getElementById('tab-1').classList.toggle('active', n === 1);
   document.getElementById('tab-2').classList.toggle('active', n === 2);
   renderGrid();
+  renderTanaMemos();
   renderAllReflectorRows();
 }
 
@@ -507,16 +524,83 @@ async function saveLot() {
 
   closeModal();
   renderGrid();
+  renderTanaMemos();
 }
 
 function showDeleteConfirm() { document.getElementById('delete-confirm').classList.add('show'); }
 function hideDeleteConfirm() { document.getElementById('delete-confirm').classList.remove('show'); }
 
 async function deleteLot() {
+  const lot = lots.find(l => l.id === editId);
   await db.from('shelf_lots').delete().eq('id', editId);
+  // 32穴移植: 該当ロットのメモを削除
+  if (lot?.sow_date && tanaMemos[lot.sow_date]) {
+    await db.from('lot_notes').delete().eq('id', tanaMemos[lot.sow_date].id);
+    delete tanaMemos[lot.sow_date];
+  }
   lots = lots.filter(l => l.id !== editId);
   closeModal();
   renderGrid();
+  renderTanaMemos();
+}
+
+// ===== ロットメモ =====
+let tanaMemos = {};
+
+async function loadTanaMemos() {
+  const { data } = await db.from('lot_notes').select('id,sow_date,note').eq('crop','tana_memo');
+  tanaMemos = {};
+  (data || []).forEach(r => { tanaMemos[r.sow_date] = { id: r.id, note: r.note }; });
+  renderTanaMemos();
+}
+
+function renderTanaMemos() {
+  const section = document.getElementById('tana-memo-section');
+  const container = document.getElementById('tana-memo-list');
+  if (!container) return;
+  if (currentShelf !== 2) { section.style.display = 'none'; return; }
+  section.style.display = 'block';
+  const shelfLots = lots.filter(l => l.shelf === 2);
+  const seen = new Set();
+  const uniqueLots = [];
+  shelfLots.forEach(l => {
+    const key = `${l.crop}::${l.sow_date}`;
+    if (!seen.has(key)) { seen.add(key); uniqueLots.push(l); }
+  });
+  uniqueLots.sort((a, b) => (a.sow_date || '').localeCompare(b.sow_date || ''));
+  if (uniqueLots.length === 0) {
+    container.innerHTML = '<div style="color:#bbb;font-size:13px;text-align:center;padding:16px 0">ロットがありません</div>';
+    return;
+  }
+  container.innerHTML = uniqueLots.map(l => {
+    const memo = tanaMemos[l.sow_date]?.note || '';
+    return `<div class="tana-memo-row">
+      <div class="tana-memo-label">${esc(l.crop)}<span class="tana-memo-date">${harvestDisplay(l.crop, l.sow_date)}</span></div>
+      <textarea class="tana-memo-input" rows="2" placeholder="メモを入力..."
+        data-sow="${l.sow_date}"
+        onblur="saveTanaMemo(this)">${esc(memo)}</textarea>
+    </div>`;
+  }).join('');
+}
+
+async function saveTanaMemo(el) {
+  const sowDate = el.dataset.sow;
+  const note = el.value.trim();
+  const existing = tanaMemos[sowDate];
+  if (!note && !existing) return;
+  if (!note && existing) {
+    await db.from('lot_notes').delete().eq('id', existing.id);
+    delete tanaMemos[sowDate];
+    return;
+  }
+  if (existing) {
+    if (existing.note === note) return;
+    await db.from('lot_notes').update({ note }).eq('id', existing.id);
+    tanaMemos[sowDate].note = note;
+  } else {
+    const { data } = await db.from('lot_notes').insert({ crop: 'tana_memo', sow_date: sowDate, note }).select('id');
+    if (data?.[0]) tanaMemos[sowDate] = { id: data[0].id, note };
+  }
 }
 
 init();

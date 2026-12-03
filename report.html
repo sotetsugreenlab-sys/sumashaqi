@@ -49,18 +49,24 @@ body { font-family: sans-serif; background: #f7f7f5; padding: 1rem 0.75rem 2rem;
 .ac-speed .mc-box { width: 20px; height: 20px; }
 .ac-speed .mc-label { font-size: 12px; }
 
-/* 液肥 */
-.liquid-current { font-size: 13px; color: #666; margin-bottom: 12px; }
-.liquid-current strong { font-size: 22px; font-weight: 700; color: #185FA5; margin: 0 2px; }
-.liquid-action { display: flex; align-items: center; gap: 10px; padding: 10px 0; border-bottom: 1px solid #f0f0ee; }
-.liquid-action:last-child { border-bottom: none; }
-.liquid-input { width: 70px; font-size: 16px; font-weight: 600; padding: 6px 8px; border: 1.5px solid #ddd; border-radius: 10px; text-align: center; background: #fafafa; color: #1a1a1a; }
-.liquid-input:focus { outline: none; border-color: #185FA5; }
-.liquid-action-label { font-size: 14px; color: #444; flex: 1; }
-.liquid-btn { font-size: 13px; padding: 7px 16px; border-radius: 10px; border: none; cursor: pointer; font-weight: 700; flex-shrink: 0; }
-.liquid-btn-minus { background: #E6F1FB; color: #185FA5; }
-.liquid-btn-plus  { background: #EAF3DE; color: #3B6D11; }
-.liquid-btn:active { opacity: 0.75; }
+/* 液肥管理 */
+.tank-tabs { display: flex; gap: 6px; margin-bottom: 12px; }
+.tank-tab { flex: 1; padding: 8px 4px; font-size: 14px; font-weight: 700; text-align: center; border-radius: 10px; border: 2px solid #e5e5e3; color: #888; background: #f7f7f5; cursor: pointer; transition: all 0.15s; }
+.tank-tab.active { background: #185FA5; border-color: #185FA5; color: #fff; }
+.tank-panel { display: none; }
+.tank-panel.active { display: block; }
+.tank-input-row { display: flex; align-items: center; gap: 8px; padding: 8px 0; border-bottom: 1px solid #f0f0ee; }
+.tank-input-row:last-of-type { border-bottom: none; }
+.tank-lbl { font-size: 13px; color: #555; width: 36px; flex-shrink: 0; }
+.tank-num { width: 80px; font-size: 16px; font-weight: 600; padding: 6px 8px; border: 1.5px solid #ddd; border-radius: 10px; text-align: center; background: #fafafa; color: #1a1a1a; }
+.tank-num:focus { outline: none; border-color: #185FA5; }
+.tank-unit { font-size: 13px; color: #aaa; }
+.tank-ph-warn { font-size: 13px; font-weight: 700; color: #DC2626; background: #FEF2F2; border-radius: 8px; padding: 4px 10px; flex: 1; display: none; }
+.tank-result { margin-top: 10px; padding: 12px; border-radius: 12px; background: #EBF4FF; }
+.tank-result-title { font-size: 11px; font-weight: 700; color: #185FA5; letter-spacing: 0.06em; margin-bottom: 8px; }
+.tank-add-row { font-size: 15px; font-weight: 600; color: #1a1a1a; margin-bottom: 4px; }
+.tank-add-row strong { font-size: 20px; color: #185FA5; margin: 0 2px; }
+.tank-out-range { font-size: 13px; color: #DC2626; }
 
 /* 刈り取り入力 */
 .hc-day-header { font-size: 12px; font-weight: 700; color: #fff; background: #993C1D; border-radius: 8px; padding: 4px 10px; margin: 8px 0 6px; display: inline-block; }
@@ -113,17 +119,36 @@ body { font-family: sans-serif; background: #f7f7f5; padding: 1rem 0.75rem 2rem;
 <div class="section" id="evening-check-wrap"></div>
 
 <div class="section">
-  <div class="section-label">⚖️ 液肥</div>
-  <div class="liquid-current">現在 貯液 <strong id="liquid-display">--</strong> ℓ</div>
-  <div class="liquid-action">
-    <input type="number" id="liquid-used" class="liquid-input" placeholder="0" min="0" step="0.1">
-    <span class="liquid-action-label">ℓ 使用</span>
-    <button class="liquid-btn liquid-btn-minus" onclick="adjustLiquid(-1)">送信 −</button>
+  <div class="section-label">⚖️ 液肥管理</div>
+  <div class="tank-tabs">
+    <div class="tank-tab active" onclick="switchTank(0)">1-A</div>
+    <div class="tank-tab" onclick="switchTank(1)">1-B</div>
+    <div class="tank-tab" onclick="switchTank(2)">2-A</div>
+    <div class="tank-tab" onclick="switchTank(3)">2-B</div>
   </div>
-  <div class="liquid-action">
-    <input type="number" id="liquid-made" class="liquid-input" placeholder="0" min="0" step="0.1">
-    <span class="liquid-action-label">ℓ 追加</span>
-    <button class="liquid-btn liquid-btn-plus" onclick="adjustLiquid(1)">送信 ＋</button>
+  <div class="tank-panel active" id="tp-0">
+    <div class="tank-input-row"><span class="tank-lbl">pH</span><input type="number" id="ph-0" class="tank-num" step="0.1" placeholder="—" oninput="calcTank(0)"><div id="phw-0" class="tank-ph-warn">⚠️ ダウン剤 60cc 使用</div></div>
+    <div class="tank-input-row"><span class="tank-lbl">EC</span><input type="number" id="ec-0" class="tank-num" step="0.01" placeholder="—" oninput="calcTank(0)"></div>
+    <div class="tank-input-row"><span class="tank-lbl">残量</span><input type="number" id="vl-0" class="tank-num" step="10" placeholder="—" oninput="calcTank(0)"><span class="tank-unit">ℓ</span></div>
+    <div id="res-0" class="tank-result" style="display:none"></div>
+  </div>
+  <div class="tank-panel" id="tp-1">
+    <div class="tank-input-row"><span class="tank-lbl">pH</span><input type="number" id="ph-1" class="tank-num" step="0.1" placeholder="—" oninput="calcTank(1)"><div id="phw-1" class="tank-ph-warn">⚠️ ダウン剤 60cc 使用</div></div>
+    <div class="tank-input-row"><span class="tank-lbl">EC</span><input type="number" id="ec-1" class="tank-num" step="0.01" placeholder="—" oninput="calcTank(1)"></div>
+    <div class="tank-input-row"><span class="tank-lbl">残量</span><input type="number" id="vl-1" class="tank-num" step="10" placeholder="—" oninput="calcTank(1)"><span class="tank-unit">ℓ</span></div>
+    <div id="res-1" class="tank-result" style="display:none"></div>
+  </div>
+  <div class="tank-panel" id="tp-2">
+    <div class="tank-input-row"><span class="tank-lbl">pH</span><input type="number" id="ph-2" class="tank-num" step="0.1" placeholder="—" oninput="calcTank(2)"><div id="phw-2" class="tank-ph-warn">⚠️ ダウン剤 60cc 使用</div></div>
+    <div class="tank-input-row"><span class="tank-lbl">EC</span><input type="number" id="ec-2" class="tank-num" step="0.01" placeholder="—" oninput="calcTank(2)"></div>
+    <div class="tank-input-row"><span class="tank-lbl">残量</span><input type="number" id="vl-2" class="tank-num" step="10" placeholder="—" oninput="calcTank(2)"><span class="tank-unit">ℓ</span></div>
+    <div id="res-2" class="tank-result" style="display:none"></div>
+  </div>
+  <div class="tank-panel" id="tp-3">
+    <div class="tank-input-row"><span class="tank-lbl">pH</span><input type="number" id="ph-3" class="tank-num" step="0.1" placeholder="—" oninput="calcTank(3)"><div id="phw-3" class="tank-ph-warn">⚠️ ダウン剤 60cc 使用</div></div>
+    <div class="tank-input-row"><span class="tank-lbl">EC</span><input type="number" id="ec-3" class="tank-num" step="0.01" placeholder="—" oninput="calcTank(3)"></div>
+    <div class="tank-input-row"><span class="tank-lbl">残量</span><input type="number" id="vl-3" class="tank-num" step="10" placeholder="—" oninput="calcTank(3)"><span class="tank-unit">ℓ</span></div>
+    <div id="res-3" class="tank-result" style="display:none"></div>
   </div>
 </div>
 
@@ -310,36 +335,69 @@ function renderHeader() {
     ? '' : `<button class="back-today" onclick="goToday()">今日に戻る</button>`;
 }
 
-// ===== 液肥 =====
-let liquidAmount = 0;
+// ===== 液肥管理 =====
+const LQ_T1 = [
+  {mn:2.25,mx:2.30,f:[40,35,35,30,30,25,25,20,20],w:[60,55,45,40,30,25,15,10,0]},
+  {mn:2.31,mx:2.35,f:[35,35,30,30,25,25,20,20,15],w:[65,55,50,40,35,25,20,10,5]},
+  {mn:2.36,mx:2.40,f:[35,30,30,25,25,20,20,15,15],w:[65,60,50,45,35,30,20,15,5]},
+  {mn:2.41,mx:2.45,f:[30,30,25,20,20,15,15,10,10],w:[70,60,55,50,40,35,25,20,10]},
+  {mn:2.46,mx:2.50,f:[30,25,20,20,20,15,10,10,5], w:[70,65,60,50,40,35,30,20,15]},
+  {mn:2.51,mx:2.55,f:[25,20,20,15,15,10,10,5,5],  w:[75,70,60,55,45,40,30,25,15]},
+  {mn:2.56,mx:2.60,f:[20,20,15,15,10,10,5,5,0],   w:[80,70,65,55,50,40,35,25,20]},
+  {mn:2.61,mx:2.65,f:[20,15,15,10,10,5,5,0,0],    w:[80,75,65,60,50,45,35,30,20]},
+  {mn:2.66,mx:2.70,f:[15,15,10,10,5,5,0,0,0],     w:[85,75,70,60,55,45,40,30,20]},
+  {mn:2.71,mx:2.75,f:[15,10,10,5,5,0,0,0,0],      w:[85,80,70,65,55,50,40,30,20]},
+];
+const LQ_T2 = [
+  {mn:2.06,mx:2.10,f:[35,35,30,30,30,25,25,20,20],w:[65,55,50,40,30,25,15,10,0]},
+  {mn:2.11,mx:2.15,f:[35,30,30,25,25,20,20,20,15],w:[65,60,50,45,35,30,20,10,5]},
+  {mn:2.16,mx:2.20,f:[30,30,25,25,20,20,20,15,10],w:[70,60,55,45,40,30,20,15,10]},
+  {mn:2.21,mx:2.25,f:[30,25,25,20,20,15,15,10,10],w:[70,65,55,50,40,35,25,20,10]},
+  {mn:2.26,mx:2.30,f:[25,25,20,20,15,15,10,10,5], w:[75,65,60,50,45,35,30,20,15]},
+  {mn:2.31,mx:2.35,f:[25,20,20,15,15,10,10,5,5],  w:[75,70,60,55,45,40,30,25,15]},
+  {mn:2.36,mx:2.40,f:[20,15,15,10,10,5,5,0,0],    w:[80,75,65,60,50,45,35,30,20]},
+  {mn:2.41,mx:2.45,f:[20,15,10,10,10,5,0,0,0],    w:[80,75,70,60,50,45,40,30,20]},
+  {mn:2.46,mx:2.50,f:[15,10,10,5,5,0,0,0,0],      w:[85,80,70,65,55,50,40,30,20]},
+  {mn:2.51,mx:2.55,f:[10,10,10,5,0,0,0,0,0],      w:[90,80,70,65,60,50,40,30,20]},
+];
 
-async function loadLiquid() {
-  const { data } = await db.from('liquid_log').select('delta');
-  liquidAmount = (data || []).reduce((s, r) => s + (r.delta || 0), 0);
-  renderLiquid();
+function lookupTank(tableNum, ec, vol) {
+  const table = tableNum === 1 ? LQ_T1 : LQ_T2;
+  const row = table.find(r => ec >= r.mn - 0.001 && ec <= r.mx + 0.001);
+  if (!row) return null;
+  const clamped = Math.max(400, Math.min(480, Math.round(vol / 10) * 10));
+  const idx = (clamped - 400) / 10;
+  return { f: row.f[idx], w: row.w[idx] };
 }
 
-function renderLiquid() {
-  const v = Math.round(liquidAmount * 10) / 10;
-  document.getElementById('liquid-display').textContent = v % 1 === 0 ? v : v.toFixed(1);
+function switchTank(idx) {
+  document.querySelectorAll('.tank-tab').forEach((t,i) => t.classList.toggle('active', i===idx));
+  document.querySelectorAll('.tank-panel').forEach((p,i) => p.classList.toggle('active', i===idx));
 }
 
-async function adjustLiquid(sign) {
-  const inputId = sign < 0 ? 'liquid-used' : 'liquid-made';
-  const val = parseFloat(document.getElementById(inputId).value);
-  if (!val || val <= 0) return;
-  const { error } = await db.from('liquid_log').insert({ delta: sign * val });
-  if (error) { console.error(error); return; }
-  document.getElementById(inputId).value = '';
-  liquidAmount += sign * val;
-  renderLiquid();
+function calcTank(idx) {
+  const ph  = parseFloat(document.getElementById('ph-'+idx).value);
+  const ec  = parseFloat(document.getElementById('ec-'+idx).value);
+  const vol = parseFloat(document.getElementById('vl-'+idx).value);
+  const phw = document.getElementById('phw-'+idx);
+  phw.style.display = (!isNaN(ph) && ph >= 6.0) ? 'block' : 'none';
+  const res = document.getElementById('res-'+idx);
+  const tbl = idx < 2 ? 1 : 2;
+  if (!isNaN(ec) && !isNaN(vol)) {
+    const r = lookupTank(tbl, ec, vol);
+    if (r) {
+      res.style.display = 'block';
+      res.innerHTML = `<div class="tank-result-title">やるべき管理</div>
+        <div class="tank-add-row">液肥 <strong>${r.f}</strong> L 足す</div>
+        <div class="tank-add-row">水　 <strong>${r.w}</strong> L 足す</div>`;
+    } else {
+      res.style.display = 'block';
+      res.innerHTML = `<div class="tank-out-range">EC値が範囲外です（栽培棚${tbl}の表: ${tbl===1?'2.25〜2.75':'2.06〜2.55'}）</div>`;
+    }
+  } else {
+    res.style.display = 'none';
+  }
 }
-
-db.channel('liquid_changes')
-  .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'liquid_log' }, p => {
-    liquidAmount += p.new.delta;
-    renderLiquid();
-  }).subscribe();
 
 // ===== エアコン共通レンダリング =====
 function renderAcRow(itemId, state, toggleFn, tempFn) {
@@ -780,7 +838,6 @@ function renderAll() {
   loadHerbData();
 }
 
-loadLiquid();
 renderAll();
 </script>
 </body>

@@ -83,6 +83,24 @@ body { font-family: sans-serif; background: #f7f7f5; padding: 1rem 0.75rem 2rem;
 .tank-saved-msg { font-size: 13px; color: #3D7A50; font-weight: 600; display: none; }
 .tank-saved-msg.show { display: block; }
 
+/* 播種 */
+.sow-crop { padding: 10px 0; border-bottom: 1px solid #f0f0ee; }
+.sow-crop:last-of-type { border-bottom: none; }
+.sow-crop-name { font-size: 13px; font-weight: 700; color: #3D7A50; margin-bottom: 8px; }
+.sow-row { display: flex; align-items: center; gap: 8px; margin-bottom: 6px; flex-wrap: wrap; }
+.sow-lbl { font-size: 12px; color: #777; min-width: 36px; }
+.sow-input { font-size: 15px; padding: 6px 10px; border: 1.5px solid #ddd; border-radius: 10px; background: #fafafa; color: #1a1a1a; flex: 1; min-width: 80px; }
+.sow-input:focus { outline: none; border-color: #3D7A50; }
+.sow-num { width: 68px; font-size: 15px; padding: 6px 8px; border: 1.5px solid #ddd; border-radius: 10px; text-align: center; background: #fafafa; color: #1a1a1a; }
+.sow-num:focus { outline: none; border-color: #3D7A50; }
+.sow-select { font-size: 14px; padding: 6px 10px; border: 1.5px solid #ddd; border-radius: 10px; background: #fafafa; color: #1a1a1a; flex: 1; }
+.sow-select:focus { outline: none; border-color: #3D7A50; }
+.sow-save-row { margin-top: 12px; display: flex; align-items: center; gap: 10px; }
+.sow-save-btn { flex: 1; padding: 11px; font-size: 14px; font-weight: 700; background: #3D7A50; color: #fff; border: none; border-radius: 12px; cursor: pointer; }
+.sow-save-btn:active { opacity: 0.75; }
+.sow-saved-msg { font-size: 13px; color: #3D7A50; font-weight: 600; display: none; }
+.sow-saved-msg.show { display: block; }
+
 /* 刈り取り入力 */
 .hc-day-header { font-size: 12px; font-weight: 700; color: #fff; background: #993C1D; border-radius: 8px; padding: 4px 10px; margin: 8px 0 6px; display: inline-block; }
 .hc-sow-label { font-size: 11px; color: #999; margin-bottom: 8px; }
@@ -132,6 +150,54 @@ body { font-family: sans-serif; background: #f7f7f5; padding: 1rem 0.75rem 2rem;
 
 <div class="section" id="morning-check-wrap"></div>
 <div class="section" id="evening-check-wrap"></div>
+
+<div class="section">
+  <div class="section-label">🌱 播種</div>
+
+  <div class="sow-crop">
+    <div class="sow-crop-name">🥬 スマシャキ</div>
+    <div class="sow-row">
+      <span class="sow-lbl">担当</span>
+      <input type="text" id="sow-sm-staff" class="sow-input" placeholder="名前">
+    </div>
+    <div class="sow-row">
+      <span class="sow-lbl">水温</span>
+      <input type="number" id="sow-sm-temp" class="sow-num" step="0.1" placeholder="—">
+      <span style="font-size:13px;color:#aaa">℃</span>
+    </div>
+    <div class="sow-row">
+      <span class="sow-lbl">置き場所</span>
+      <select id="sow-sm-loc" class="sow-select" onchange="onSowLocChange()">
+        <option value="">— 選択 —</option>
+        <option>1段目A</option><option>1段目B</option>
+        <option>2段目A</option><option>2段目B</option>
+        <option>3段目A</option><option>3段目B</option>
+        <option>4段目A</option><option>4段目B</option>
+      </select>
+    </div>
+  </div>
+
+  <div class="sow-crop">
+    <div class="sow-crop-name">🌿 バジル</div>
+    <div class="sow-row">
+      <span class="sow-lbl">担当</span>
+      <input type="text" id="sow-ba-staff" class="sow-input" placeholder="名前">
+    </div>
+  </div>
+
+  <div class="sow-crop">
+    <div class="sow-crop-name">🌱 ワイルドルッコラ</div>
+    <div class="sow-row">
+      <span class="sow-lbl">担当</span>
+      <input type="text" id="sow-wr-staff" class="sow-input" placeholder="名前">
+    </div>
+  </div>
+
+  <div class="sow-save-row">
+    <button class="sow-save-btn" onclick="saveSowing()">📝 記録する</button>
+    <span class="sow-saved-msg" id="sow-saved-msg">✅ 保存しました</span>
+  </div>
+</div>
 
 <div class="section">
   <div class="section-label">⚖️ 液肥管理</div>
@@ -402,6 +468,76 @@ function lookupTank(tableNum, ec, vol) {
 function switchTank(idx) {
   document.querySelectorAll('.tank-tab').forEach((t,i) => t.classList.toggle('active', i===idx));
   document.querySelectorAll('.tank-panel').forEach((p,i) => p.classList.toggle('active', i===idx));
+}
+
+// ===== 播種 =====
+let sowRowId = null;
+let sowLocNoteId = null; // lot_notes id for the placement note in tana
+
+async function loadSowing() {
+  sowRowId = null;
+  sowLocNoteId = null;
+  const targetDate = toDateStr(viewDate);
+  // 播種記録
+  const { data } = await db.from('lot_notes')
+    .select('id,note').eq('crop','sowing_record').eq('sow_date', targetDate).limit(1);
+  if (toDateStr(viewDate) !== targetDate) return;
+  const fields = { 'sow-sm-staff':'', 'sow-sm-temp':'', 'sow-sm-loc':'', 'sow-ba-staff':'', 'sow-wr-staff':'' };
+  if (data?.[0]) {
+    sowRowId = data[0].id;
+    try {
+      const s = JSON.parse(data[0].note);
+      if (s.sm_staff) fields['sow-sm-staff'] = s.sm_staff;
+      if (s.sm_temp)  fields['sow-sm-temp']  = s.sm_temp;
+      if (s.sm_loc)   fields['sow-sm-loc']   = s.sm_loc;
+      if (s.ba_staff) fields['sow-ba-staff'] = s.ba_staff;
+      if (s.wr_staff) fields['sow-wr-staff'] = s.wr_staff;
+    } catch(e) {}
+  }
+  Object.entries(fields).forEach(([id, val]) => {
+    const el = document.getElementById(id);
+    if (el && document.activeElement !== el) el.value = val;
+  });
+  // 置き場所ノートのID（更新用）
+  const { data: nd } = await db.from('lot_notes')
+    .select('id').eq('crop','sumashaqi').eq('sow_date', targetDate)
+    .like('note', '置き場所:%').limit(1);
+  if (nd?.[0]) sowLocNoteId = nd[0].id;
+}
+
+function onSowLocChange() {
+  // リアルタイム変更通知（保存は記録するボタン）
+}
+
+async function saveSowing() {
+  const targetDate = toDateStr(viewDate);
+  const sm_staff = document.getElementById('sow-sm-staff').value.trim();
+  const sm_temp  = document.getElementById('sow-sm-temp').value;
+  const sm_loc   = document.getElementById('sow-sm-loc').value;
+  const ba_staff = document.getElementById('sow-ba-staff').value.trim();
+  const wr_staff = document.getElementById('sow-wr-staff').value.trim();
+  const note = JSON.stringify({ sm_staff, sm_temp: sm_temp ? parseFloat(sm_temp) : null, sm_loc, ba_staff, wr_staff });
+  if (sowRowId) {
+    await db.from('lot_notes').update({ note }).eq('id', sowRowId);
+  } else {
+    const { data } = await db.from('lot_notes')
+      .insert({ crop: 'sowing_record', sow_date: targetDate, note }).select('id');
+    if (data?.[0]) sowRowId = data[0].id;
+  }
+  // 置き場所 → tana.htmlのメモ（crop: 'sumashaqi'）に自動反映
+  if (sm_loc) {
+    const locNote = `置き場所: ${sm_loc}`;
+    if (sowLocNoteId) {
+      await db.from('lot_notes').update({ note: locNote }).eq('id', sowLocNoteId);
+    } else {
+      const { data: nd } = await db.from('lot_notes')
+        .insert({ crop: 'sumashaqi', sow_date: targetDate, note: locNote }).select('id');
+      if (nd?.[0]) sowLocNoteId = nd[0].id;
+    }
+  }
+  const msg = document.getElementById('sow-saved-msg');
+  msg.classList.add('show');
+  setTimeout(() => msg.classList.remove('show'), 2000);
 }
 
 // ===== オレンジ貯液タンク =====
@@ -993,6 +1129,9 @@ function renderAll() {
   loadHarvestCounts();
   loadHerbData();
   tankRowId = null;
+  sowRowId = null;
+  sowLocNoteId = null;
+  loadSowing();
   loadTankData();
   loadOrangeTank();
 }

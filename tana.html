@@ -196,9 +196,9 @@ body { font-family: sans-serif; background: #f7f7f5; min-height: 100vh; }
   </div>
 </div>
 
-<!-- ロットメモ -->
-<div class="tana-memo-section">
-  <div class="tana-memo-title">📝 ロットメモ</div>
+<!-- スマシャキ播種置場メモ（棚2のみ） -->
+<div class="tana-memo-section" id="tana-memo-section" style="display:none">
+  <div class="tana-memo-title">🥬 スマシャキ播種置場メモ</div>
   <div id="tana-memo-list"></div>
 </div>
 
@@ -555,9 +555,12 @@ async function loadTanaMemos() {
 }
 
 function renderTanaMemos() {
+  const section = document.getElementById('tana-memo-section');
   const container = document.getElementById('tana-memo-list');
   if (!container) return;
-  const shelfLots = lots.filter(l => l.shelf === currentShelf);
+  if (currentShelf !== 2) { section.style.display = 'none'; return; }
+  section.style.display = 'block';
+  const shelfLots = lots.filter(l => l.shelf === 2);
   const seen = new Set();
   const uniqueLots = [];
   shelfLots.forEach(l => {

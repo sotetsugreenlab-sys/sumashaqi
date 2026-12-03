@@ -133,6 +133,12 @@ body {
       </table>
     </div>
 
+    <!-- 播種 -->
+    <div id="sowing-section" style="display:none">
+      <div class="section-label" style="color:#3D7A50">🌱 播種</div>
+      <table class="section-table" id="sowing-table"></table>
+    </div>
+
     <!-- 前借数（31日目） -->
     <div>
       <div class="section-label" style="color:#8B5A00">✂️ 前借数（31日目刈取 / 播種 2026-10-16）</div>
@@ -275,4 +281,26 @@ async function loadLiquidTank() {
 }
 
 loadLiquidTank();
+loadSowingData();
+
+async function loadSowingData() {
+  const date = todayStr();
+  const { data } = await db.from('lot_notes')
+    .select('note').eq('crop','sowing_record').eq('sow_date', date).limit(1);
+  if (!data?.[0]) return;
+  let s;
+  try { s = JSON.parse(data[0].note); } catch(e) { return; }
+  const rows = [];
+  if (s.sm_staff || s.sm_temp || s.sm_loc) {
+    rows.push(['🥬 スマシャキ 担当', s.sm_staff || '—']);
+    if (s.sm_temp) rows.push(['水温', s.sm_temp + ' ℃']);
+    if (s.sm_loc)  rows.push(['置き場所', s.sm_loc]);
+  }
+  if (s.ba_staff) rows.push(['🌿 バジル 担当', s.ba_staff]);
+  if (s.wr_staff) rows.push(['🌱 ワイルドルッコラ 担当', s.wr_staff]);
+  if (rows.length === 0) return;
+  const tbody = rows.map(([k,v]) => `<tr><td>${k}</td><td>${v}</td></tr>`).join('');
+  document.getElementById('sowing-table').innerHTML = tbody;
+  document.getElementById('sowing-section').style.display = 'block';
+}
 </script>

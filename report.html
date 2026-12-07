@@ -1347,47 +1347,44 @@ async function loadTransplant() {
 const TRANS_CROP_NAME = { basil: 'バジル', wild: 'ワイルドロケット' };
 const TRANS_NOTE_PREFIX = '🌿移植:';
 
-function buildTransNoteText(phase, cr) {
-  const sub = transState[`t${phase}`][cr];
-  const workMD = fmtMD(viewDate);
-  let status = '';
-  if (sub.ok && sub.borrows.length === 0) {
-    status = '◎ 完了';
-  } else if (sub.borrows.length > 0) {
-    const bs = sub.borrows.filter(b => b.date && b.count > 0).map(b => {
-      const d = new Date(b.date + 'T00:00:00');
-      return `${d.getMonth()+1}/${d.getDate()}播種から${b.count}株`;
-    });
-    status = bs.length ? bs.join('・') + ' 借用' : '';
+function transWorkShort() {
+  const d = viewDate;
+  return `${d.getMonth()+1}/${d.getDate()}`;
+}
+
+async function upsertTransNote(cropName, sowDate, matchKey, noteText) {
+  const { data: existing } = await db.from('lot_notes')
+    .select('id,note').eq('crop', cropName).eq('sow_date', sowDate);
+  const match = (existing || []).find(r => r.note && r.note.includes(matchKey));
+  if (match) {
+    await db.from('lot_notes').update({ note: noteText }).eq('id', match.id);
+  } else {
+    await db.from('lot_notes').insert({ crop: cropName, sow_date: sowDate, note: noteText });
   }
-  return status ? `${TRANS_NOTE_PREFIX} [${workMD}] ${phase}穴移植: ${status}` : null;
 }
 
 async function syncTransNoteToLotNotes(ph, cr) {
   const sub = transState[`t${ph}`][cr];
-  const baseDate = sub.base;
-  if (!baseDate) return;
+  if (!sub.base) return;
   const cropName = TRANS_CROP_NAME[cr];
-  const text = buildTransNoteText(ph, cr);
-  if (!text) return;
+  const ws = transWorkShort();
+  const matchKey = `[${ws}] ${ph}穴`;
 
-  // 既存の移植メモを探して更新 or 新規挿入
-  const { data: existing } = await db.from('lot_notes')
-    .select('id,note')
-    .eq('crop', cropName)
-    .eq('sow_date', baseDate);
-  const prefix = `${TRANS_NOTE_PREFIX} [`;
-  const phPrefix = `${TRANS_NOTE_PREFIX} [`;
-  const matchPattern = `${TRANS_NOTE_PREFIX} [`;
-  // 同じ穴数・同じ日付の既存メモを探す
-  const phTag = `${ph}穴移植:`;
-  const workMD = fmtMD(viewDate);
-  const targetPrefix = `${TRANS_NOTE_PREFIX} [${workMD}] ${ph}穴移植:`;
-  const existing_match = (existing || []).find(r => r.note && r.note.startsWith(targetPrefix));
-  if (existing_match) {
-    await db.from('lot_notes').update({ note: text }).eq('id', existing_match.id);
-  } else {
-    await db.from('lot_notes').insert({ crop: cropName, sow_date: baseDate, note: text });
+  // 基準ロット（今日使う側）: ◎ or 借用した場合は借用数を添える
+  const valid = sub.borrows.filter(b => b.date && b.count > 0);
+  if (sub.ok || valid.length > 0) {
+    const extra = valid.length > 0
+      ? ` (+${valid.reduce((s,b)=>s+(parseInt(b.count)||0),0)}株借用)`
+      : '';
+    await upsertTransNote(cropName, sub.base, matchKey,
+      `${TRANS_NOTE_PREFIX} [${ws}] ${ph}穴: ◎${extra}`);
+  }
+
+  // 貸し出し側のロット: 何株取られたかを表示
+  for (const b of valid) {
+    const lent = parseInt(b.count) || 0;
+    await upsertTransNote(cropName, b.date, matchKey,
+      `${TRANS_NOTE_PREFIX} [${ws}] ${ph}穴: ${lent}株貸出`);
   }
 }
 

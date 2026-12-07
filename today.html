@@ -557,18 +557,35 @@ async function deleteNote(noteId, type, key) {
 function showDeleteConfirm(noteId) { document.getElementById('dc-'+noteId).style.display = 'flex'; }
 function hideDeleteConfirm(noteId) { document.getElementById('dc-'+noteId).style.display = 'none'; }
 
+// 移植チップHTML群を生成（貸出の合計残株数を計算して全チップに反映）
+function transChipsHtml(notes, baseCount, deleteType, deleteKey) {
+  const transNotes = notes.filter(n => n.note.startsWith('🌿移植:'));
+  // 全貸出の合計を集計
+  const totalLent = transNotes.reduce((sum, n) => {
+    const m = n.note.match(/(\d+)株貸出/);
+    return sum + (m ? parseInt(m[1]) : 0);
+  }, 0);
+  const remaining = baseCount - totalLent;
+
+  return transNotes.map(n => {
+    const text = n.note.replace('🌿移植:', '').trim();
+    const isLent = /\d+株貸出/.test(text);
+    // 貸出チップには合計残株数を付加
+    const displayText = (isLent && totalLent > 0) ? `${text} → 残${remaining}株` : text;
+    const escapedText = displayText.replace(/'/g, "\\'");
+    return `<div class="trans-note-chip" onclick="showChipModal('${escapedText}')">
+      <span>🌿</span><span class="chip-text">${displayText}</span>
+      <button class="chip-del" title="削除" onclick="event.stopPropagation();deleteNote(${n.id},'${deleteType}','${deleteKey}')">×</button>
+    </div>`;
+  }).join('');
+}
+
 function smNotesHtml(sowDate) {
   const notes = smNotes[sowDate] || [];
   const id = 'smni-' + sowDate;
   const isAlert = !!smAlerts[sowDate];
-  const items = notes.map(n => {
-    if (n.note.startsWith('🌿移植:')) {
-      const text = n.note.replace('🌿移植:', '').trim();
-      return `<div class="trans-note-chip" onclick="showChipModal('${text.replace(/'/g,"\\'")}')">
-        <span>🌿</span><span class="chip-text">${text}</span>
-        <button class="chip-del" title="削除" onclick="event.stopPropagation();deleteNote(${n.id},'sm','${sowDate}')">×</button>
-      </div>`;
-    }
+  const transChips = transChipsHtml(notes, 230, 'sm', sowDate);
+  const items = notes.filter(n => !n.note.startsWith('🌿移植:')).map(n => {
     return `<div class="card-note-item">📝 ${n.note}
       <button class="btn-note-edit" onclick="deleteNote(${n.id},'sm','${sowDate}')">削除</button>
     </div>
@@ -579,7 +596,7 @@ function smNotesHtml(sowDate) {
     </div>`;
   }).join('');
   return `<div class="card-notes">
-    ${items}
+    ${transChips}${items}
     <div id="${id}" class="note-input-wrap">
       <input class="note-input" id="${id}-t" placeholder="メモを入力…" onkeydown="if(event.key==='Enter')submitSmNote('${sowDate}')">
       <button class="btn-note-save" onclick="submitSmNote('${sowDate}')">保存</button>
@@ -594,21 +611,14 @@ function herbNotesHtml(herbName, sowDateStr) {
   const key = herbName + ':' + sowDateStr;
   const notes = herbNotes[key] || [];
   const id = 'hni-' + herbName + '-' + sowDateStr;
-  const items = notes.map(n => {
-    if (n.note.startsWith('🌿移植:')) {
-      // 移植メモはコンパクトなチップ表示
-      const text = n.note.replace('🌿移植:', '').trim();
-      return `<div class="trans-note-chip" onclick="showChipModal('${text.replace(/'/g,"\\'")}')">
-        <span>🌿</span><span class="chip-text">${text}</span>
-        <button class="chip-del" title="削除" onclick="event.stopPropagation();deleteNote(${n.id},'herb','${key}')">×</button>
-      </div>`;
-    }
+  const transChips = transChipsHtml(notes, 90, 'herb', key);
+  const items = notes.filter(n => !n.note.startsWith('🌿移植:')).map(n => {
     return `<div class="card-note-item">📝 ${n.note}
       <button class="btn-note-edit" onclick="deleteNote(${n.id},'herb','${key}')">削除</button>
     </div>`;
   }).join('');
   return `<div class="card-notes">
-    ${items}
+    ${transChips}${items}
     <div id="${id}" class="note-input-wrap">
       <input class="note-input" id="${id}-t" placeholder="メモを入力…" onkeydown="if(event.key==='Enter')submitHerbNote('${herbName}','${sowDateStr}')">
       <button class="btn-note-save" onclick="submitHerbNote('${herbName}','${sowDateStr}')">保存</button>

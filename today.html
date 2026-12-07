@@ -574,7 +574,7 @@ function transChipsHtml(notes, baseCount, deleteType, deleteKey) {
     const displayText = (isLent && totalLent > 0) ? `${text} → 残${remaining}株` : text;
     const escapedText = displayText.replace(/'/g, "\\'");
     return `<div class="trans-note-chip" onclick="showChipModal('${escapedText}')">
-      <span>🌿</span><span class="chip-text">${displayText}</span>
+      <span class="chip-text">${displayText}</span>
       <button class="chip-del" title="削除" onclick="event.stopPropagation();deleteNote(${n.id},'${deleteType}','${deleteKey}')">×</button>
     </div>`;
   }).join('');
@@ -893,7 +893,7 @@ document.getElementById('chip-modal-overlay').addEventListener('click', function
 
 <div class="chip-modal-overlay" id="chip-modal-overlay">
   <div class="chip-modal">
-    <div class="chip-modal-label">🌿 移植記録</div>
+    <div class="chip-modal-label">移植記録</div>
     <div class="chip-modal-text" id="chip-modal-text"></div>
     <button class="chip-modal-close" onclick="closeChipModal()">閉じる</button>
   </div>

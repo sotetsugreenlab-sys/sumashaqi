@@ -118,6 +118,23 @@ body { font-family: sans-serif; background: #f7f7f5; padding: 1rem 0.75rem 2rem;
 .hc-total.over { color: #993C1D; background: #FAECE7; }
 .hc-divider { border: none; border-top: 2px dashed #e0e0dc; margin: 14px 0; }
 
+/* 移植記録 */
+.trans-tab-btn { padding: 6px 16px; border: 1.5px solid #3B6D11; border-radius: 20px; background: #fff; color: #3B6D11; font-size: 13px; font-weight: 700; cursor: pointer; }
+.trans-tab-btn.active { background: #3B6D11; color: #fff; }
+.trans-avail { font-size: 13px; padding: 5px 10px; border-radius: 8px; margin: 6px 0; background: #EAF3DE; color: #3B6D11; display: inline-block; }
+.trans-avail.warn { background: #FEF3C7; color: #92400E; }
+.trans-ok-btn { background: #f5f5f3; color: #555; border: 1.5px solid #ccc; border-radius: 10px; padding: 7px 18px; font-size: 14px; font-weight: 700; cursor: pointer; margin: 6px 0; }
+.trans-ok-btn.selected { background: #3B6D11; color: #fff; border-color: #3B6D11; }
+.borrow-row { display: flex; align-items: center; gap: 6px; padding: 4px 0; }
+.borrow-date-in { font-size: 14px; border: 1.5px solid #ddd; border-radius: 8px; padding: 5px 8px; background: #fafafa; color: #1a1a1a; }
+.borrow-count-in { width: 65px; font-size: 16px; font-weight: 600; border: 1.5px solid #ddd; border-radius: 8px; padding: 5px 8px; text-align: center; background: #fafafa; color: #1a1a1a; }
+.borrow-del-btn { background: none; border: none; color: #ccc; font-size: 18px; cursor: pointer; padding: 0 4px; }
+.add-borrow-btn { background: none; border: 1.5px dashed #3B6D11; color: #3B6D11; border-radius: 10px; padding: 5px 14px; font-size: 13px; cursor: pointer; margin-top: 4px; }
+.trans-saved { font-size: 12px; color: #3B6D11; background: #EAF3DE; border-radius: 8px; padding: 5px 10px; margin: 6px 0; display: none; }
+.trans-saved.show { display: block; }
+.trans-save-btn { width: 100%; padding: 11px; font-size: 14px; font-weight: 700; background: #3B6D11; color: #fff; border: none; border-radius: 12px; cursor: pointer; margin-top: 12px; }
+.trans-save-btn:active { opacity: 0.75; }
+
 /* ハーブ刈取 */
 .herb-header { font-size: 12px; font-weight: 700; color: #fff; background: #3B6D11; border-radius: 8px; padding: 4px 10px; margin: 8px 0 6px; display: inline-block; }
 .herb-row { display: flex; align-items: center; gap: 8px; padding: 7px 0; border-bottom: 1px solid #f0f0ee; }
@@ -386,6 +403,71 @@ body { font-family: sans-serif; background: #f7f7f5; padding: 1rem 0.75rem 2rem;
   </div>
 
   <div class="herb-saved" id="herb-saved">保存しました ✓</div>
+</div>
+
+<div class="section">
+  <div class="section-label">🌿 移植記録</div>
+  <div style="display:flex;gap:8px;margin-bottom:12px">
+    <button class="trans-tab-btn active" id="trans-tab-32" onclick="switchTransTab('32')">32穴移植</button>
+    <button class="trans-tab-btn" id="trans-tab-10" onclick="switchTransTab('10')">10穴移植</button>
+  </div>
+
+  <!-- 32穴パネル -->
+  <div id="trans-32-panel">
+    <div class="herb-header">バジル</div>
+    <div style="display:flex;align-items:center;gap:8px;margin:6px 0">
+      <span style="font-size:12px;color:#777">基準播種日</span>
+      <input type="date" id="trans-32-basil-base" class="borrow-date-in" onchange="onBaseChange('32','basil')">
+    </div>
+    <div id="trans-32-basil-avail" class="trans-avail">読み込み中...</div>
+    <div style="margin:6px 0">
+      <button class="trans-ok-btn" id="trans-32-basil-ok" onclick="toggleTransOk('32','basil')">◎ 基準日のみで完了</button>
+    </div>
+    <div id="trans-32-basil-borrows"></div>
+    <button class="add-borrow-btn" onclick="addBorrow('32','basil')">＋ 借用追加</button>
+
+    <div class="herb-header" style="margin-top:12px">ワイルドルッコラ</div>
+    <div style="display:flex;align-items:center;gap:8px;margin:6px 0">
+      <span style="font-size:12px;color:#777">基準播種日</span>
+      <input type="date" id="trans-32-wild-base" class="borrow-date-in" onchange="onBaseChange('32','wild')">
+    </div>
+    <div id="trans-32-wild-avail" class="trans-avail">読み込み中...</div>
+    <div style="margin:6px 0">
+      <button class="trans-ok-btn" id="trans-32-wild-ok" onclick="toggleTransOk('32','wild')">◎ 基準日のみで完了</button>
+    </div>
+    <div id="trans-32-wild-borrows"></div>
+    <button class="add-borrow-btn" onclick="addBorrow('32','wild')">＋ 借用追加</button>
+  </div>
+
+  <!-- 10穴パネル -->
+  <div id="trans-10-panel" style="display:none">
+    <div class="herb-header">バジル</div>
+    <div style="display:flex;align-items:center;gap:8px;margin:6px 0">
+      <span style="font-size:12px;color:#777">基準播種日</span>
+      <input type="date" id="trans-10-basil-base" class="borrow-date-in" onchange="onBaseChange('10','basil')">
+    </div>
+    <div id="trans-10-basil-avail" class="trans-avail">読み込み中...</div>
+    <div style="margin:6px 0">
+      <button class="trans-ok-btn" id="trans-10-basil-ok" onclick="toggleTransOk('10','basil')">◎ 基準日のみで完了</button>
+    </div>
+    <div id="trans-10-basil-borrows"></div>
+    <button class="add-borrow-btn" onclick="addBorrow('10','basil')">＋ 借用追加</button>
+
+    <div class="herb-header" style="margin-top:12px">ワイルドルッコラ</div>
+    <div style="display:flex;align-items:center;gap:8px;margin:6px 0">
+      <span style="font-size:12px;color:#777">基準播種日</span>
+      <input type="date" id="trans-10-wild-base" class="borrow-date-in" onchange="onBaseChange('10','wild')">
+    </div>
+    <div id="trans-10-wild-avail" class="trans-avail">読み込み中...</div>
+    <div style="margin:6px 0">
+      <button class="trans-ok-btn" id="trans-10-wild-ok" onclick="toggleTransOk('10','wild')">◎ 基準日のみで完了</button>
+    </div>
+    <div id="trans-10-wild-borrows"></div>
+    <button class="add-borrow-btn" onclick="addBorrow('10','wild')">＋ 借用追加</button>
+  </div>
+
+  <button class="trans-save-btn" onclick="saveTransplant()">保存</button>
+  <div class="trans-saved" id="trans-saved">保存しました ✓</div>
 </div>
 
 <script>
@@ -1117,6 +1199,223 @@ function updateHerbTotal(herb) {
   }
 }
 
+// ===== 移植記録 =====
+let transRowId = null;
+let transState = {
+  t32: { basil: { ok: false, borrows: [] }, wild: { ok: false, borrows: [] } },
+  t10: { basil: { ok: false, borrows: [] }, wild: { ok: false, borrows: [] } }
+};
+
+function switchTransTab(tab) {
+  document.getElementById('trans-32-panel').style.display = tab === '32' ? '' : 'none';
+  document.getElementById('trans-10-panel').style.display = tab === '10' ? '' : 'none';
+  document.getElementById('trans-tab-32').classList.toggle('active', tab === '32');
+  document.getElementById('trans-tab-10').classList.toggle('active', tab === '10');
+}
+
+function getTransBaseDefault(phase) {
+  const days = phase === '32' ? -12 : -17;
+  return toDateStr(addDays(viewDate, days));
+}
+
+function toggleTransOk(phase, crop) {
+  const c = transState[`t${phase}`][crop];
+  c.ok = !c.ok;
+  document.getElementById(`trans-${phase}-${crop}-ok`).classList.toggle('selected', c.ok);
+}
+
+function updateBorrowDate(phase, crop, idx, val) {
+  transState[`t${phase}`][crop].borrows[idx].date = val;
+  updateTransAvail(phase, crop);
+}
+function updateBorrowCount(phase, crop, idx, val) {
+  transState[`t${phase}`][crop].borrows[idx].count = parseInt(val) || 0;
+  updateTransAvail(phase, crop);
+}
+
+function addBorrow(phase, crop) {
+  transState[`t${phase}`][crop].borrows.push({ date: '', count: 0 });
+  renderTransBorrows(phase, crop);
+}
+function removeBorrow(phase, crop, idx) {
+  transState[`t${phase}`][crop].borrows.splice(idx, 1);
+  renderTransBorrows(phase, crop);
+  updateTransAvail(phase, crop);
+}
+
+function renderTransBorrows(phase, crop) {
+  const borrows = transState[`t${phase}`][crop].borrows;
+  const container = document.getElementById(`trans-${phase}-${crop}-borrows`);
+  container.innerHTML = borrows.map((b, i) => `
+    <div class="borrow-row">
+      <input type="date" class="borrow-date-in" value="${b.date}"
+        onchange="updateBorrowDate('${phase}','${crop}',${i},this.value)">
+      <input type="number" class="borrow-count-in" value="${b.count || ''}" placeholder="株数" min="1"
+        oninput="updateBorrowCount('${phase}','${crop}',${i},this.value)">
+      <span style="font-size:13px;color:#777">株借用</span>
+      <button class="borrow-del-btn" onclick="removeBorrow('${phase}','${crop}',${i})">✕</button>
+    </div>
+  `).join('');
+}
+
+async function updateTransAvail(phase, crop) {
+  const baseDate = document.getElementById(`trans-${phase}-${crop}-base`).value;
+  const el = document.getElementById(`trans-${phase}-${crop}-avail`);
+  if (!baseDate) { el.textContent = '播種日を選択してください'; el.className = 'trans-avail'; return; }
+
+  // 過去30日分のtransplant_recordを検索し、このbaseDate播種分が借用されていないか確認
+  const rangeFrom = toDateStr(addDays(new Date(baseDate + 'T00:00:00'), -30));
+  const rangeTo   = toDateStr(addDays(new Date(baseDate + 'T00:00:00'), 30));
+  const { data } = await db.from('lot_notes')
+    .select('note,sow_date')
+    .eq('crop', 'transplant_record')
+    .gte('sow_date', rangeFrom)
+    .lte('sow_date', rangeTo);
+
+  let borrowed = 0;
+  if (data) {
+    for (const row of data) {
+      if (row.sow_date === toDateStr(viewDate)) continue; // 今日の自分自身は除く
+      try {
+        const n = JSON.parse(row.note);
+        const sub = n[`t${phase}`]?.[crop];
+        if (sub?.borrows) {
+          for (const b of sub.borrows) {
+            if (b.date === baseDate) borrowed += (parseInt(b.count) || 0);
+          }
+        }
+      } catch(e) {}
+    }
+  }
+
+  const available = 90 - borrowed;
+  el.textContent = available === 90
+    ? `利用可能: 90株`
+    : `利用可能: ${available}株 (${borrowed}株が他日に借用済)`;
+  el.className = 'trans-avail' + (available < 70 ? ' warn' : '');
+}
+
+function onBaseChange(phase, crop) {
+  updateTransAvail(phase, crop);
+}
+
+async function loadTransplant() {
+  transRowId = null;
+  transState = {
+    t32: { basil: { ok: false, borrows: [] }, wild: { ok: false, borrows: [] } },
+    t10: { basil: { ok: false, borrows: [] }, wild: { ok: false, borrows: [] } }
+  };
+  // デフォルト基準播種日をセット
+  for (const ph of ['32','10']) {
+    const def = getTransBaseDefault(ph);
+    for (const cr of ['basil','wild']) {
+      document.getElementById(`trans-${ph}-${cr}-base`).value = def;
+      document.getElementById(`trans-${ph}-${cr}-ok`).classList.remove('selected');
+      document.getElementById(`trans-${ph}-${cr}-borrows`).innerHTML = '';
+    }
+  }
+
+  const { data } = await db.from('lot_notes')
+    .select('id,note')
+    .eq('crop', 'transplant_record')
+    .eq('sow_date', toDateStr(viewDate))
+    .limit(1);
+
+  if (data?.[0]) {
+    transRowId = data[0].id;
+    try {
+      const n = JSON.parse(data[0].note);
+      for (const ph of ['32','10']) {
+        for (const cr of ['basil','wild']) {
+          const sub = n[`t${ph}`]?.[cr];
+          if (sub) {
+            transState[`t${ph}`][cr] = sub;
+            if (sub.base) document.getElementById(`trans-${ph}-${cr}-base`).value = sub.base;
+            document.getElementById(`trans-${ph}-${cr}-ok`).classList.toggle('selected', !!sub.ok);
+            renderTransBorrows(ph, cr);
+          }
+        }
+      }
+    } catch(e) {}
+  }
+
+  for (const ph of ['32','10']) {
+    for (const cr of ['basil','wild']) updateTransAvail(ph, cr);
+  }
+}
+
+const TRANS_CROP_NAME = { basil: 'バジル', wild: 'ワイルドロケット' };
+const TRANS_NOTE_PREFIX = '🌿移植:';
+
+function buildTransNoteText(phase, cr) {
+  const sub = transState[`t${phase}`][cr];
+  const workMD = fmtMD(viewDate);
+  let status = '';
+  if (sub.ok && sub.borrows.length === 0) {
+    status = '◎ 完了';
+  } else if (sub.borrows.length > 0) {
+    const bs = sub.borrows.filter(b => b.date && b.count > 0).map(b => {
+      const d = new Date(b.date + 'T00:00:00');
+      return `${d.getMonth()+1}/${d.getDate()}播種から${b.count}株`;
+    });
+    status = bs.length ? bs.join('・') + ' 借用' : '';
+  }
+  return status ? `${TRANS_NOTE_PREFIX} [${workMD}] ${phase}穴移植: ${status}` : null;
+}
+
+async function syncTransNoteToLotNotes(ph, cr) {
+  const sub = transState[`t${ph}`][cr];
+  const baseDate = sub.base;
+  if (!baseDate) return;
+  const cropName = TRANS_CROP_NAME[cr];
+  const text = buildTransNoteText(ph, cr);
+  if (!text) return;
+
+  // 既存の移植メモを探して更新 or 新規挿入
+  const { data: existing } = await db.from('lot_notes')
+    .select('id,note')
+    .eq('crop', cropName)
+    .eq('sow_date', baseDate);
+  const prefix = `${TRANS_NOTE_PREFIX} [`;
+  const phPrefix = `${TRANS_NOTE_PREFIX} [`;
+  const matchPattern = `${TRANS_NOTE_PREFIX} [`;
+  // 同じ穴数・同じ日付の既存メモを探す
+  const phTag = `${ph}穴移植:`;
+  const workMD = fmtMD(viewDate);
+  const targetPrefix = `${TRANS_NOTE_PREFIX} [${workMD}] ${ph}穴移植:`;
+  const existing_match = (existing || []).find(r => r.note && r.note.startsWith(targetPrefix));
+  if (existing_match) {
+    await db.from('lot_notes').update({ note: text }).eq('id', existing_match.id);
+  } else {
+    await db.from('lot_notes').insert({ crop: cropName, sow_date: baseDate, note: text });
+  }
+}
+
+async function saveTransplant() {
+  for (const ph of ['32','10']) {
+    for (const cr of ['basil','wild']) {
+      transState[`t${ph}`][cr].base = document.getElementById(`trans-${ph}-${cr}-base`).value;
+    }
+  }
+  const note = JSON.stringify(transState);
+  if (transRowId) {
+    await db.from('lot_notes').update({ note }).eq('id', transRowId);
+  } else {
+    const { data } = await db.from('lot_notes')
+      .insert({ crop: 'transplant_record', sow_date: toDateStr(viewDate), note }).select('id');
+    if (data?.[0]) transRowId = data[0].id;
+  }
+  // today.html の +メモ欄にも反映
+  for (const ph of ['32','10']) {
+    for (const cr of ['basil','wild']) {
+      await syncTransNoteToLotNotes(ph, cr);
+    }
+  }
+  const msg = document.getElementById('trans-saved');
+  msg.classList.add('show');
+  setTimeout(() => msg.classList.remove('show'), 2000);
+}
+
 // ===== メイン =====
 function renderAll() {
   renderHeader();
@@ -1134,6 +1433,8 @@ function renderAll() {
   loadSowing();
   loadTankData();
   loadOrangeTank();
+  transRowId = null;
+  loadTransplant();
 }
 
 renderAll();

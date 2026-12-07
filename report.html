@@ -1349,18 +1349,24 @@ const TRANS_NOTE_PREFIX = '🌿移植:';
 
 function buildTransNoteText(phase, cr) {
   const sub = transState[`t${phase}`][cr];
-  const workMD = fmtMD(viewDate);
+  const d = viewDate;
+  const workShort = `${d.getMonth()+1}/${d.getDate()}`;
   let status = '';
   if (sub.ok && sub.borrows.length === 0) {
-    status = '◎ 完了';
+    status = '◎';
   } else if (sub.borrows.length > 0) {
-    const bs = sub.borrows.filter(b => b.date && b.count > 0).map(b => {
-      const d = new Date(b.date + 'T00:00:00');
-      return `${d.getMonth()+1}/${d.getDate()}播種から${b.count}株`;
-    });
-    status = bs.length ? bs.join('・') + ' 借用' : '';
+    const valid = sub.borrows.filter(b => b.date && b.count > 0);
+    if (valid.length > 0) {
+      const totalBorrowed = valid.reduce((s, b) => s + (parseInt(b.count) || 0), 0);
+      const remaining = 90 - totalBorrowed;
+      const bs = valid.map(b => {
+        const bd = new Date(b.date + 'T00:00:00');
+        return `${bd.getMonth()+1}/${bd.getDate()}から${b.count}株`;
+      });
+      status = `${bs.join('・')} → 残${remaining}株`;
+    }
   }
-  return status ? `${TRANS_NOTE_PREFIX} [${workMD}] ${phase}穴移植: ${status}` : null;
+  return status ? `${TRANS_NOTE_PREFIX} [${workShort}] ${phase}穴: ${status}` : null;
 }
 
 async function syncTransNoteToLotNotes(ph, cr) {

@@ -1344,6 +1344,53 @@ async function loadTransplant() {
   }
 }
 
+const TRANS_CROP_NAME = { basil: 'バジル', wild: 'ワイルドロケット' };
+const TRANS_NOTE_PREFIX = '🌿移植:';
+
+function buildTransNoteText(phase, cr) {
+  const sub = transState[`t${phase}`][cr];
+  const workMD = fmtMD(viewDate);
+  let status = '';
+  if (sub.ok && sub.borrows.length === 0) {
+    status = '◎ 完了';
+  } else if (sub.borrows.length > 0) {
+    const bs = sub.borrows.filter(b => b.date && b.count > 0).map(b => {
+      const d = new Date(b.date + 'T00:00:00');
+      return `${d.getMonth()+1}/${d.getDate()}播種から${b.count}株`;
+    });
+    status = bs.length ? bs.join('・') + ' 借用' : '';
+  }
+  return status ? `${TRANS_NOTE_PREFIX} [${workMD}] ${phase}穴移植: ${status}` : null;
+}
+
+async function syncTransNoteToLotNotes(ph, cr) {
+  const sub = transState[`t${ph}`][cr];
+  const baseDate = sub.base;
+  if (!baseDate) return;
+  const cropName = TRANS_CROP_NAME[cr];
+  const text = buildTransNoteText(ph, cr);
+  if (!text) return;
+
+  // 既存の移植メモを探して更新 or 新規挿入
+  const { data: existing } = await db.from('lot_notes')
+    .select('id,note')
+    .eq('crop', cropName)
+    .eq('sow_date', baseDate);
+  const prefix = `${TRANS_NOTE_PREFIX} [`;
+  const phPrefix = `${TRANS_NOTE_PREFIX} [`;
+  const matchPattern = `${TRANS_NOTE_PREFIX} [`;
+  // 同じ穴数・同じ日付の既存メモを探す
+  const phTag = `${ph}穴移植:`;
+  const workMD = fmtMD(viewDate);
+  const targetPrefix = `${TRANS_NOTE_PREFIX} [${workMD}] ${ph}穴移植:`;
+  const existing_match = (existing || []).find(r => r.note && r.note.startsWith(targetPrefix));
+  if (existing_match) {
+    await db.from('lot_notes').update({ note: text }).eq('id', existing_match.id);
+  } else {
+    await db.from('lot_notes').insert({ crop: cropName, sow_date: baseDate, note: text });
+  }
+}
+
 async function saveTransplant() {
   for (const ph of ['32','10']) {
     for (const cr of ['basil','wild']) {
@@ -1357,6 +1404,12 @@ async function saveTransplant() {
     const { data } = await db.from('lot_notes')
       .insert({ crop: 'transplant_record', sow_date: toDateStr(viewDate), note }).select('id');
     if (data?.[0]) transRowId = data[0].id;
+  }
+  // today.html の +メモ欄にも反映
+  for (const ph of ['32','10']) {
+    for (const cr of ['basil','wild']) {
+      await syncTransNoteToLotNotes(ph, cr);
+    }
   }
   const msg = document.getElementById('trans-saved');
   msg.classList.add('show');

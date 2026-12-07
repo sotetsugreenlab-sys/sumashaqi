@@ -158,10 +158,6 @@ body { font-family: sans-serif; background: #fff; padding: 1rem 0.5rem; }
 /* ヘッダー内 シフト・液肥 */
 .header-info { margin-top: 8px; display: flex; flex-direction: column; align-items: center; gap: 5px; }
 .staff-line { font-size: 14px; font-weight: 500; color: #1a1a1a; }
-.ekihi-line { font-size: 13px; padding: 2px 12px; border-radius: 20px; display: inline-block; }
-.ekihi-line.tsuihi { color: #185FA5; background: rgba(255,255,255,0.65); }
-.ekihi-line.irekae { color: #993C1D; background: rgba(255,255,255,0.65); }
-.ekihi-line.normal  { color: #666; background: rgba(255,255,255,0.45); }
 .sheet-line { font-size: 12px; padding: 2px 10px; border-radius: 20px; display: inline-block; color: #0E7490; background: rgba(255,255,255,0.65); margin-top: 3px; }
 .remain-badge { font-size: 11px; font-weight: 700; color: #3D7A50; background: #EAF3DE; border-radius: 6px; padding: 2px 7px; margin-top: 4px; display: inline-block; }
 </style>
@@ -179,7 +175,6 @@ body { font-family: sans-serif; background: #fff; padding: 1rem 0.5rem; }
   <div id="back-today-wrap"></div>
   <div class="header-info">
     <div id="staff-line" class="staff-line"></div>
-    <div id="ekihi-line" class="ekihi-line normal"></div>
     <div id="sheet-line" class="sheet-line" style="display:none"></div>
   </div>
 </div>
@@ -390,20 +385,6 @@ function sheetWashPeriod(d) {
   }
 }
 
-const EKIHI_BASE = new Date(2026, 10, 17); // 2026-11-17 追肥の基準日
-const EKIHI_EVENTS = [
-  { label: '追肥', offset: 0 },
-  { label: '入替', offset: 5 },
-];
-
-function getEkihiLabel(date) {
-  const ms = new Date(date.getFullYear(), date.getMonth(), date.getDate()).getTime();
-  const daysSinceBase = Math.round((ms - EKIHI_BASE.getTime()) / 86400000);
-  if (daysSinceBase < 0) return '通常';
-  const cycleNum = Math.floor(daysSinceBase / 10);
-  const hit = EKIHI_EVENTS.find(e => (cycleNum * 10 + e.offset) === daysSinceBase);
-  return hit ? hit.label : '通常';
-}
 
 function renderInfoBar() {
   const dateStr = toDateStr(viewDate);
@@ -421,12 +402,6 @@ function renderInfoBar() {
   } else {
     staffEl.innerHTML = '';
   }
-
-  // 液肥管理（ヘッダー内、常時表示）
-  const ekihi = getEkihiLabel(viewDate);
-  const ekihiEl = document.getElementById('ekihi-line');
-  ekihiEl.textContent = `液肥管理：${ekihi}`;
-  ekihiEl.className = 'ekihi-line ' + (ekihi === '追肥' ? 'tsuihi' : ekihi === '入替' ? 'irekae' : 'normal');
 
   // シート洗い期間
   const sp = sheetWashPeriod(viewDate);

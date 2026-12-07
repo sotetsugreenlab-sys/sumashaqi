@@ -90,10 +90,17 @@ body { font-family: sans-serif; background: #fff; padding: 1rem 0.5rem; }
 /* Notes */
 .card-notes { margin-top: 6px; padding-top: 5px; border-top: 1px solid rgba(0,0,0,0.07); }
 .card-note-item { font-size: 11px; color: #C0392B; line-height: 1.5; margin-bottom: 2px; font-weight: 500; }
-.trans-note-chip { display: flex; align-items: flex-start; gap: 3px; font-size: 11px; font-weight: 600; background: #EAF3DE; color: #2E5F0E; border-radius: 8px; padding: 4px 7px; margin-bottom: 3px; width: 100%; }
+.trans-note-chip { display: flex; align-items: flex-start; gap: 3px; font-size: 11px; font-weight: 600; background: #EAF3DE; color: #2E5F0E; border-radius: 8px; padding: 4px 7px; margin-bottom: 3px; width: 100%; cursor: pointer; }
 .trans-note-chip .chip-text { flex: 1; min-width: 0; white-space: normal; word-break: break-all; line-height: 1.4; }
 .trans-note-chip .chip-del { flex-shrink: 0; color: #aaa; background: none; border: none; cursor: pointer; font-size: 13px; line-height: 1; padding: 0; margin-left: 2px; }
 .trans-note-chip .chip-del:active { color: #E24B4A; }
+/* 移植チップ拡大モーダル */
+.chip-modal-overlay { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.4); z-index: 1000; align-items: flex-end; }
+.chip-modal-overlay.open { display: flex; }
+.chip-modal { background: #fff; border-radius: 20px 20px 0 0; padding: 20px 20px 32px; width: 100%; }
+.chip-modal-label { font-size: 11px; color: #3B6D11; font-weight: 700; margin-bottom: 8px; }
+.chip-modal-text { font-size: 17px; font-weight: 700; color: #1a1a1a; line-height: 1.6; word-break: break-all; }
+.chip-modal-close { margin-top: 16px; width: 100%; padding: 12px; background: #f0f0ed; border: none; border-radius: 12px; font-size: 14px; color: #555; cursor: pointer; }
 .btn-note-add { font-size: 10px; color: #aaa; background: none; border: 1px dashed #ccc; border-radius: 10px; padding: 2px 8px; cursor: pointer; margin-top: 3px; }
 .btn-alert { font-size: 10px; color: #aaa; background: none; border: 1px dashed #ccc; border-radius: 10px; padding: 2px 8px; cursor: pointer; margin-top: 3px; margin-left: 4px; }
 .btn-alert.active { color: #E24B4A; border-color: #E24B4A; background: #FDE8E8; }
@@ -557,9 +564,9 @@ function smNotesHtml(sowDate) {
   const items = notes.map(n => {
     if (n.note.startsWith('🌿移植:')) {
       const text = n.note.replace('🌿移植:', '').trim();
-      return `<div class="trans-note-chip">
+      return `<div class="trans-note-chip" onclick="showChipModal('${text.replace(/'/g,"\\'")}')">
         <span>🌿</span><span class="chip-text">${text}</span>
-        <button class="chip-del" title="削除" onclick="deleteNote(${n.id},'sm','${sowDate}')">×</button>
+        <button class="chip-del" title="削除" onclick="event.stopPropagation();deleteNote(${n.id},'sm','${sowDate}')">×</button>
       </div>`;
     }
     return `<div class="card-note-item">📝 ${n.note}
@@ -591,9 +598,9 @@ function herbNotesHtml(herbName, sowDateStr) {
     if (n.note.startsWith('🌿移植:')) {
       // 移植メモはコンパクトなチップ表示
       const text = n.note.replace('🌿移植:', '').trim();
-      return `<div class="trans-note-chip">
+      return `<div class="trans-note-chip" onclick="showChipModal('${text.replace(/'/g,"\\'")}')">
         <span>🌿</span><span class="chip-text">${text}</span>
-        <button class="chip-del" title="削除" onclick="deleteNote(${n.id},'herb','${key}')">×</button>
+        <button class="chip-del" title="削除" onclick="event.stopPropagation();deleteNote(${n.id},'herb','${key}')">×</button>
       </div>`;
     }
     return `<div class="card-note-item">📝 ${n.note}
@@ -861,6 +868,25 @@ function todayCalcFromHarvest() {
 document.getElementById('today-sow-input').value = toDateStr(realToday);
 document.getElementById('today-harvest-input').value = toDateStr(realToday);
 initTodayHerbTabs();
+
+function showChipModal(text) {
+  document.getElementById('chip-modal-text').textContent = text;
+  document.getElementById('chip-modal-overlay').classList.add('open');
+}
+function closeChipModal() {
+  document.getElementById('chip-modal-overlay').classList.remove('open');
+}
+document.getElementById('chip-modal-overlay').addEventListener('click', function(e) {
+  if (e.target === this) closeChipModal();
+});
 </script>
+
+<div class="chip-modal-overlay" id="chip-modal-overlay">
+  <div class="chip-modal">
+    <div class="chip-modal-label">🌿 移植記録</div>
+    <div class="chip-modal-text" id="chip-modal-text"></div>
+    <button class="chip-modal-close" onclick="closeChipModal()">閉じる</button>
+  </div>
+</div>
 </body>
 </html>

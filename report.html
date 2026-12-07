@@ -491,6 +491,55 @@ body { font-family: sans-serif; background: #f7f7f5; padding: 1rem 0.75rem 2rem;
   <div class="trans-saved" id="trans-saved">保存しました ✓</div>
 </div>
 
+<div class="section">
+  <div class="section-label">🥬 スマシャキ移植記録</div>
+  <div style="display:flex;gap:8px;margin-bottom:12px">
+    <button class="trans-tab-btn active" id="sm-tab-32" onclick="switchSmTab('32')">32穴移植</button>
+    <button class="trans-tab-btn" id="sm-tab-4" onclick="switchSmTab('4')">4穴移植</button>
+  </div>
+
+  <!-- 32穴パネル -->
+  <div id="sm-32-panel">
+    <div class="trans-crop-card">
+      <div class="trans-crop-head">
+        <span class="trans-crop-name">🥬 スマシャキ</span>
+        <span id="sm-32-avail" class="trans-avail">読み込み中...</span>
+      </div>
+      <div class="trans-base-row">
+        <span class="trans-base-lbl">基準播種日</span>
+        <input type="date" id="sm-32-base" class="borrow-date-in" onchange="onSmBaseChange('32')">
+      </div>
+      <div class="trans-action-row">
+        <button class="trans-ok-btn" id="sm-32-ok" onclick="toggleSmOk('32')">◎ 基準日のみ</button>
+        <button class="add-borrow-btn" onclick="addSmBorrow('32')">＋ 借用追加</button>
+      </div>
+      <div id="sm-32-borrows"></div>
+    </div>
+  </div>
+
+  <!-- 4穴パネル -->
+  <div id="sm-4-panel" style="display:none">
+    <div class="trans-crop-card">
+      <div class="trans-crop-head">
+        <span class="trans-crop-name">🥬 スマシャキ</span>
+        <span id="sm-4-avail" class="trans-avail">読み込み中...</span>
+      </div>
+      <div class="trans-base-row">
+        <span class="trans-base-lbl">基準播種日</span>
+        <input type="date" id="sm-4-base" class="borrow-date-in" onchange="onSmBaseChange('4')">
+      </div>
+      <div class="trans-action-row">
+        <button class="trans-ok-btn" id="sm-4-ok" onclick="toggleSmOk('4')">◎ 基準日のみ</button>
+        <button class="add-borrow-btn" onclick="addSmBorrow('4')">＋ 借用追加</button>
+      </div>
+      <div id="sm-4-borrows"></div>
+    </div>
+  </div>
+
+  <button class="trans-save-btn" onclick="saveSmTransplant()">保存</button>
+  <div class="trans-saved" id="sm-trans-saved">保存しました ✓</div>
+</div>
+
 <script>
 const db = supabase.createClient(
   'https://pqoexlikdviqqgdnzuud.supabase.co',
@@ -1440,6 +1489,182 @@ async function saveTransplant() {
   setTimeout(() => msg.classList.remove('show'), 2000);
 }
 
+// ===== スマシャキ移植記録 =====
+const SM_BASE_COUNT = 230;
+const SM_TARGETS = { '32': 192, '4': 180 };
+const SM_BASE_DAYS = { '32': 6, '4': 17 };
+const SM_NOTE_PREFIX = '🌿移植:';
+
+let smTransRowId = null;
+let smTransState = {
+  t32: { ok: false, borrows: [] },
+  t4:  { ok: false, borrows: [] }
+};
+
+function switchSmTab(tab) {
+  ['32','4'].forEach(t => {
+    document.getElementById(`sm-${t}-panel`).style.display = t === tab ? '' : 'none';
+    document.getElementById(`sm-tab-${t}`).classList.toggle('active', t === tab);
+  });
+}
+
+function getSmBaseDefault(ph) {
+  return toDateStr(addDays(viewDate, -SM_BASE_DAYS[ph]));
+}
+
+function toggleSmOk(ph) {
+  const sub = smTransState[`t${ph}`];
+  sub.ok = !sub.ok;
+  document.getElementById(`sm-${ph}-ok`).classList.toggle('selected', sub.ok);
+}
+
+function addSmBorrow(ph) {
+  smTransState[`t${ph}`].borrows.push({ date: getSmBaseDefault(ph), count: 0 });
+  renderSmBorrows(ph);
+}
+
+function removeSmBorrow(ph, idx) {
+  smTransState[`t${ph}`].borrows.splice(idx, 1);
+  renderSmBorrows(ph);
+  updateSmAvail(ph);
+}
+
+function updateSmBorrowDate(ph, idx, val) {
+  smTransState[`t${ph}`].borrows[idx].date = val;
+  updateSmAvail(ph);
+}
+
+function updateSmBorrowCount(ph, idx, val) {
+  smTransState[`t${ph}`].borrows[idx].count = parseInt(val) || 0;
+  updateSmAvail(ph);
+}
+
+function renderSmBorrows(ph) {
+  const borrows = smTransState[`t${ph}`].borrows;
+  document.getElementById(`sm-${ph}-borrows`).innerHTML = borrows.map((b, i) => `
+    <div class="borrow-row">
+      <input type="date" class="borrow-date-in" value="${b.date||''}" onchange="updateSmBorrowDate('${ph}',${i},this.value)">
+      <input type="number" class="borrow-count-in" min="0" max="${SM_BASE_COUNT}" value="${b.count||''}" placeholder="株数" onchange="updateSmBorrowCount('${ph}',${i},this.value)">
+      <button class="borrow-del-btn" onclick="removeSmBorrow('${ph}',${i})">✕</button>
+    </div>`).join('');
+}
+
+function onSmBaseChange(ph) {
+  updateSmAvail(ph);
+}
+
+async function updateSmAvail(ph) {
+  const baseDate = document.getElementById(`sm-${ph}-base`).value;
+  const el = document.getElementById(`sm-${ph}-avail`);
+  if (!baseDate) { el.textContent = '播種日を選択'; return; }
+  // 過去30日のtransplant_sm_recordからこの播種日が貸し出された分を集計
+  const from = toDateStr(addDays(new Date(baseDate + 'T00:00:00'), -30));
+  const { data } = await db.from('lot_notes')
+    .select('note').eq('crop', 'transplant_sm_record')
+    .gte('sow_date', from);
+  let borrowed = 0;
+  (data || []).forEach(r => {
+    try {
+      const n = JSON.parse(r.note);
+      for (const p of ['32','4']) {
+        const sub = n[`t${p}`];
+        if (!sub) continue;
+        (sub.borrows || []).forEach(b => {
+          if (b.date === baseDate && b.count > 0) borrowed += parseInt(b.count) || 0;
+        });
+      }
+    } catch(e) {}
+  });
+  const available = SM_BASE_COUNT - borrowed;
+  el.textContent = available === SM_BASE_COUNT ? `利用可能: ${SM_BASE_COUNT}株` : `利用可能: ${available}株 (${borrowed}株が他日に借用済)`;
+  el.className = 'trans-avail' + (available < SM_TARGETS[ph] ? ' warn' : '');
+}
+
+async function upsertSmNote(sowDate, matchKey, noteText) {
+  const { data: existing } = await db.from('lot_notes')
+    .select('id,note').eq('crop', 'sumashaqi').eq('sow_date', sowDate);
+  const match = (existing || []).find(r => r.note && r.note.includes(matchKey));
+  if (match) {
+    await db.from('lot_notes').update({ note: noteText }).eq('id', match.id);
+  } else {
+    await db.from('lot_notes').insert({ crop: 'sumashaqi', sow_date: sowDate, note: noteText });
+  }
+}
+
+async function syncSmNoteToLotNotes(ph) {
+  const sub = smTransState[`t${ph}`];
+  const baseDate = document.getElementById(`sm-${ph}-base`).value;
+  if (!baseDate) return;
+  const ws = transWorkShort();
+  const matchKey = `[${ws}] ${ph}穴`;
+  const target = SM_TARGETS[ph];
+  const valid = sub.borrows.filter(b => b.date && b.count > 0);
+  if (sub.ok || valid.length > 0) {
+    let baseNote;
+    if (valid.length > 0) {
+      const borrowDesc = valid.map(b => {
+        const d = new Date(b.date);
+        const label = `${d.getMonth()+1}/${d.getDate()}`;
+        return `${label}から前借り${parseInt(b.count)||0}株`;
+      }).join('・');
+      baseNote = `${SM_NOTE_PREFIX} [${ws}] ${ph}穴: ${borrowDesc}：${target}株OK`;
+    } else {
+      baseNote = `${SM_NOTE_PREFIX} [${ws}] ${ph}穴: ◎ ${target}株OK`;
+    }
+    await upsertSmNote(baseDate, matchKey, baseNote);
+  }
+  for (const b of valid) {
+    const lent = parseInt(b.count) || 0;
+    await upsertSmNote(b.date, matchKey,
+      `${SM_NOTE_PREFIX} [${ws}] ${ph}穴: ${lent}株貸出`);
+  }
+}
+
+async function saveSmTransplant() {
+  const note = JSON.stringify(smTransState);
+  if (smTransRowId) {
+    await db.from('lot_notes').update({ note }).eq('id', smTransRowId);
+  } else {
+    const { data } = await db.from('lot_notes')
+      .insert({ crop: 'transplant_sm_record', sow_date: toDateStr(viewDate), note }).select('id');
+    if (data?.[0]) smTransRowId = data[0].id;
+  }
+  for (const ph of ['32','4']) {
+    await syncSmNoteToLotNotes(ph);
+  }
+  const msg = document.getElementById('sm-trans-saved');
+  msg.classList.add('show');
+  setTimeout(() => msg.classList.remove('show'), 2000);
+}
+
+async function loadSmTransplant() {
+  smTransRowId = null;
+  smTransState = { t32: { ok: false, borrows: [] }, t4: { ok: false, borrows: [] } };
+  for (const ph of ['32','4']) {
+    document.getElementById(`sm-${ph}-base`).value = getSmBaseDefault(ph);
+    document.getElementById(`sm-${ph}-ok`).classList.remove('selected');
+    document.getElementById(`sm-${ph}-borrows`).innerHTML = '';
+  }
+  const { data } = await db.from('lot_notes')
+    .select('id,note').eq('crop', 'transplant_sm_record')
+    .eq('sow_date', toDateStr(viewDate)).limit(1);
+  if (data?.[0]) {
+    smTransRowId = data[0].id;
+    try {
+      const n = JSON.parse(data[0].note);
+      for (const ph of ['32','4']) {
+        const sub = n[`t${ph}`];
+        if (sub) {
+          smTransState[`t${ph}`] = sub;
+          document.getElementById(`sm-${ph}-ok`).classList.toggle('selected', !!sub.ok);
+          renderSmBorrows(ph);
+        }
+      }
+    } catch(e) {}
+  }
+  for (const ph of ['32','4']) updateSmAvail(ph);
+}
+
 // ===== メイン =====
 function renderAll() {
   renderHeader();
@@ -1459,6 +1684,8 @@ function renderAll() {
   loadOrangeTank();
   transRowId = null;
   loadTransplant();
+  smTransRowId = null;
+  loadSmTransplant();
 }
 
 renderAll();

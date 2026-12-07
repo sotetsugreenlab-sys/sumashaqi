@@ -554,15 +554,23 @@ function smNotesHtml(sowDate) {
   const notes = smNotes[sowDate] || [];
   const id = 'smni-' + sowDate;
   const isAlert = !!smAlerts[sowDate];
-  const items = notes.map(n => `
-    <div class="card-note-item">📝 ${n.note}
+  const items = notes.map(n => {
+    if (n.note.startsWith('🌿移植:')) {
+      const text = n.note.replace('🌿移植:', '').trim();
+      return `<div class="trans-note-chip">
+        <span>🌿</span><span class="chip-text">${text}</span>
+        <button class="chip-del" title="削除" onclick="deleteNote(${n.id},'sm','${sowDate}')">×</button>
+      </div>`;
+    }
+    return `<div class="card-note-item">📝 ${n.note}
       <button class="btn-note-edit" onclick="deleteNote(${n.id},'sm','${sowDate}')">削除</button>
     </div>
     <div class="note-delete-confirm" id="dc-${n.id}" style="display:none">
       <span class="note-delete-label">本当に削除？</span>
       <button class="btn-note-save" style="background:#E24B4A" onclick="deleteNote(${n.id},'sm','${sowDate}')">はい</button>
       <button class="btn-note-cancel" onclick="hideDeleteConfirm(${n.id})">いいえ</button>
-    </div>`).join('');
+    </div>`;
+  }).join('');
   return `<div class="card-notes">
     ${items}
     <div id="${id}" class="note-input-wrap">

@@ -1389,14 +1389,22 @@ async function syncTransNoteToLotNotes(ph, cr) {
   const ws = transWorkShort();
   const matchKey = `[${ws}] ${ph}穴`;
 
-  // 基準ロット（今日使う側）: ◎ or 借用した場合は借用数を添える
+  // 基準ロット（今日使う側）: ◎ or 借用した場合は借用元日付・株数を表示
   const valid = sub.borrows.filter(b => b.date && b.count > 0);
+  const target = ph === '32' ? 64 : 60;
   if (sub.ok || valid.length > 0) {
-    const extra = valid.length > 0
-      ? ` (+${valid.reduce((s,b)=>s+(parseInt(b.count)||0),0)}株借用)`
-      : '';
-    await upsertTransNote(cropName, sub.base, matchKey,
-      `${TRANS_NOTE_PREFIX} [${ws}] ${ph}穴: ◎${extra}`);
+    let baseNote;
+    if (valid.length > 0) {
+      const borrowDesc = valid.map(b => {
+        const d = new Date(b.date);
+        const label = `${d.getMonth()+1}/${d.getDate()}`;
+        return `${label}から前借り${parseInt(b.count)||0}株`;
+      }).join('・');
+      baseNote = `${TRANS_NOTE_PREFIX} [${ws}] ${ph}穴: ${borrowDesc}：${target}株OK`;
+    } else {
+      baseNote = `${TRANS_NOTE_PREFIX} [${ws}] ${ph}穴: ◎ ${target}株OK`;
+    }
+    await upsertTransNote(cropName, sub.base, matchKey, baseNote);
   }
 
   // 貸し出し側のロット: 何株取られたかを表示

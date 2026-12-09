@@ -1,10 +1,10 @@
 {
-  "updated_at": "2026/12/8 15:56:47",
+  "updated_at": "2026/12/9 14:13:22",
   "orders": [
     {
       "order_id": "978979",
       "delivery_date": "2026/12/10",
-      "is_new": true,
+      "is_new": false,
       "hotel": "横浜ベイシェラトンホテル&タワーズ",
       "items": [],
       "total": ""
@@ -20,7 +20,7 @@
     {
       "order_id": "978096",
       "delivery_date": "2026/12/10",
-      "is_new": true,
+      "is_new": false,
       "hotel": "横浜ベイシェラトンホテル&タワーズ",
       "items": [],
       "total": ""

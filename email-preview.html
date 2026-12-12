@@ -151,6 +151,18 @@ body {
       <div id="liquid-tank-body" style="background:var(--card);border:1px solid var(--border);border-radius:8px;padding:10px 14px;font-size:13px;color:#888;">読み込み中...</div>
     </div>
 
+    <!-- 移植記録 -->
+    <div id="transplant-section" style="display:none">
+      <div class="section-label" style="color:#3B6D11">🌿 移植記録</div>
+      <table class="section-table" id="transplant-table"></table>
+    </div>
+
+    <!-- スマシャキ移植記録 -->
+    <div id="sm-transplant-section" style="display:none">
+      <div class="section-label" style="color:#3B6D11">🥬 スマシャキ移植</div>
+      <table class="section-table" id="sm-transplant-table"></table>
+    </div>
+
     <!-- 棚管理 -->
     <div>
       <div class="section-label" style="color:#6B7280">🪴 棚管理</div>
@@ -395,10 +407,80 @@ async function loadSowingData() {
   document.getElementById('sowing-section').style.display = 'block';
 }
 
+// ===== ハーブ移植記録 =====
+async function loadTransplantData() {
+  const date = todayStr();
+  const { data } = await db.from('lot_notes')
+    .select('note').eq('crop','transplant_record').eq('sow_date', date).limit(1);
+  if (!data?.[0]) return;
+  let s; try { s = JSON.parse(data[0].note); } catch(e) { return; }
+  const CROP = { basil: 'バジル', wild: 'ワイルドルッコラ' };
+  const rows = [];
+  for (const ph of ['32','10']) {
+    for (const cr of ['basil','wild']) {
+      const sub = s[`t${ph}`]?.[cr];
+      if (!sub) continue;
+      const target = ph === '32' ? 64 : 60;
+      const valid = (sub.borrows || []).filter(b => b.date && b.count > 0);
+      if (sub.ok || valid.length > 0) {
+        let val;
+        if (valid.length > 0) {
+          const desc = valid.map(b => {
+            const d = new Date(b.date);
+            return `${d.getMonth()+1}/${d.getDate()}から${b.count}株前借り`;
+          }).join('・');
+          val = `${desc}：${target}株OK`;
+        } else {
+          val = `◎ ${target}株OK`;
+        }
+        rows.push([`${CROP[cr]} ${ph}穴移植`, val]);
+      }
+    }
+  }
+  if (rows.length === 0) return;
+  document.getElementById('transplant-table').innerHTML = tableRows(rows);
+  document.getElementById('transplant-section').style.display = 'block';
+}
+
+// ===== スマシャキ移植記録 =====
+async function loadSmTransplantData() {
+  const date = todayStr();
+  const { data } = await db.from('lot_notes')
+    .select('note').eq('crop','transplant_sm_record').eq('sow_date', date).limit(1);
+  if (!data?.[0]) return;
+  let s; try { s = JSON.parse(data[0].note); } catch(e) { return; }
+  const TARGETS = { '32': 192, '4': 180 };
+  const rows = [];
+  for (const ph of ['32','4']) {
+    const sub = s[`t${ph}`];
+    if (!sub) continue;
+    const target = TARGETS[ph];
+    const valid = (sub.borrows || []).filter(b => b.date && b.count > 0);
+    if (sub.ok || valid.length > 0) {
+      let val;
+      if (valid.length > 0) {
+        const desc = valid.map(b => {
+          const d = new Date(b.date);
+          return `${d.getMonth()+1}/${d.getDate()}から${b.count}株前借り`;
+        }).join('・');
+        val = `${desc}：${target}株OK`;
+      } else {
+        val = `◎ ${target}株OK`;
+      }
+      rows.push([`スマシャキ ${ph}穴移植`, val]);
+    }
+  }
+  if (rows.length === 0) return;
+  document.getElementById('sm-transplant-table').innerHTML = tableRows(rows);
+  document.getElementById('sm-transplant-section').style.display = 'block';
+}
+
 loadLiquidTank();
 loadMorningCheck();
 loadEveningCheck();
 loadSowingData();
 loadHarvestData();
 loadHerbData();
+loadTransplantData();
+loadSmTransplantData();
 </script>

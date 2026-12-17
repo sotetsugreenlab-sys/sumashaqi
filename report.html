@@ -1268,6 +1268,11 @@ function updateHerbTotal(herb) {
 }
 
 // ===== 移植記録 =====
+// バジル: 播種90株・32穴12日・64株目標 / ルッコラ: 播種130株・32穴11日・96株目標
+const TRANS_BASE_COUNT = { basil: 90, wild: 130 };
+const TRANS_TARGETS    = { '32': { basil: 64, wild: 96 }, '10': { basil: 60, wild: 60 } };
+const TRANS_BASE_DAYS  = { '32': { basil: 12, wild: 11 }, '10': { basil: 17, wild: 17 } };
+
 let transRowId = null;
 let transState = {
   t32: { basil: { ok: false, borrows: [] }, wild: { ok: false, borrows: [] } },
@@ -1281,9 +1286,9 @@ function switchTransTab(tab) {
   document.getElementById('trans-tab-10').classList.toggle('active', tab === '10');
 }
 
-function getTransBaseDefault(phase) {
-  const days = phase === '32' ? -12 : -17;
-  return toDateStr(addDays(viewDate, days));
+function getTransBaseDefault(phase, crop) {
+  const days = TRANS_BASE_DAYS[phase][crop];
+  return toDateStr(addDays(viewDate, -days));
 }
 
 function toggleTransOk(phase, crop) {
@@ -1356,11 +1361,12 @@ async function updateTransAvail(phase, crop) {
     }
   }
 
-  const available = 90 - borrowed;
-  el.textContent = available === 90
-    ? `利用可能: 90株`
+  const baseCount = TRANS_BASE_COUNT[crop];
+  const available = baseCount - borrowed;
+  el.textContent = available === baseCount
+    ? `利用可能: ${baseCount}株`
     : `利用可能: ${available}株 (${borrowed}株が他日に借用済)`;
-  el.className = 'trans-avail' + (available < 70 ? ' warn' : '');
+  el.className = 'trans-avail' + (available < TRANS_TARGETS[phase][crop] ? ' warn' : '');
 }
 
 function onBaseChange(phase, crop) {
@@ -1375,8 +1381,8 @@ async function loadTransplant() {
   };
   // デフォルト基準播種日をセット
   for (const ph of ['32','10']) {
-    const def = getTransBaseDefault(ph);
     for (const cr of ['basil','wild']) {
+      const def = getTransBaseDefault(ph, cr);
       document.getElementById(`trans-${ph}-${cr}-base`).value = def;
       document.getElementById(`trans-${ph}-${cr}-ok`).classList.remove('selected');
       document.getElementById(`trans-${ph}-${cr}-borrows`).innerHTML = '';
@@ -1440,7 +1446,7 @@ async function syncTransNoteToLotNotes(ph, cr) {
 
   // 基準ロット（今日使う側）: ◎ or 借用した場合は借用元日付・株数を表示
   const valid = sub.borrows.filter(b => b.date && b.count > 0);
-  const target = ph === '32' ? 64 : 60;
+  const target = TRANS_TARGETS[ph][cr];
   if (sub.ok || valid.length > 0) {
     let baseNote;
     if (valid.length > 0) {

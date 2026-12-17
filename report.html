@@ -223,8 +223,12 @@ body { font-family: sans-serif; background: #f7f7f5; padding: 1rem 0.75rem 2rem;
   </div>
 </div>
 
-<div class="section">
+<div class="section" id="liquid-section">
   <div class="section-label">⚖️ 液肥管理</div>
+  <div id="liquid-replace-banner" style="display:none;background:#FEF3C7;border:1.5px solid #F59E0B;border-radius:10px;padding:12px 14px;margin-bottom:12px;font-size:14px;color:#92400E;font-weight:600;">
+    🔄 今日は液肥入替の日です。通常の液肥管理は不要です。
+  </div>
+  <div id="liquid-inputs-wrap">
   <div class="orange-tank">
     <div class="orange-tank-label">🟠 オレンジ貯液タンク 残量</div>
     <div class="orange-tank-amount" id="orange-amount">--</div>
@@ -269,6 +273,7 @@ body { font-family: sans-serif; background: #f7f7f5; padding: 1rem 0.75rem 2rem;
     <button class="tank-save-btn" id="tank-save-btn" onclick="saveTankData()">📝 記録する</button>
     <span class="tank-saved-msg" id="tank-saved-msg">✅ 保存しました</span>
   </div>
+  </div><!-- /liquid-inputs-wrap -->
 </div>
 
 <div class="section">
@@ -744,7 +749,23 @@ async function addOrangeTank() {
 const TANK_NAMES = ['1-A','1-B','2-A','2-B'];
 let tankRowId = null;
 
+function isLiquidReplaceDay(date) {
+  const base = new Date('2026-12-12T00:00:00');
+  const d = date instanceof Date ? date : new Date(date + 'T00:00:00');
+  const diff = Math.round((d - base) / 86400000);
+  return diff >= 0 && diff % 14 === 0;
+}
+
+function applyLiquidReplaceState() {
+  const isReplace = isLiquidReplaceDay(viewDate);
+  document.getElementById('liquid-replace-banner').style.display = isReplace ? '' : 'none';
+  const wrap = document.getElementById('liquid-inputs-wrap');
+  wrap.style.opacity = isReplace ? '0.4' : '';
+  wrap.querySelectorAll('input, button').forEach(el => { el.disabled = isReplace; });
+}
+
 async function loadTankData() {
+  applyLiquidReplaceState();
   const targetDate = toDateStr(viewDate);
   const { data } = await db.from('lot_notes')
     .select('id,note').eq('crop','liquid_tank').eq('sow_date', targetDate).limit(1);

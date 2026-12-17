@@ -228,7 +228,7 @@ const HERBS = [
       { label: '収穫',       days: 40, cls: 'card-harvest'          },
       { label: '10穴へ移植', days: 22, cls: 'card-green'            },
       { label: '32穴へ移植', days: 12, cls: 'card-30', boards: 2   },
-      { label: '追肥開始',   days: 9,  cls: 'card-kuro'             },
+      { label: '追肥',       days: 9,  rangeEnd: 11, cls: 'card-kuro' },
       { label: '黒板を外す', days: 3,  cls: 'card-kuro'             },
     ]
   },
@@ -256,7 +256,7 @@ const HERBS = [
       { label: '収穫',       days: 39, cls: 'card-harvest'          },
       { label: '10穴へ移植', days: 21, cls: 'card-green'            },
       { label: '32穴へ移植', days: 11, cls: 'card-30', boards: 2   },
-      { label: '追肥開始',   days: 9,  cls: 'card-kuro'             },
+      { label: '追肥',       days: 9,  rangeEnd: 10, cls: 'card-kuro' },
       { label: '黒板を外す', days: 3,  cls: 'card-kuro'             },
     ]
   },
@@ -699,27 +699,49 @@ function renderHerbs() {
     const otherCells = refStages.map(refStage => {
       const cards = [];
       const seenSow = new Set();
-      allStageSets.forEach(stageSet => {
-        const stage = stageSet.slice(1).find(s => s.days === refStage.days);
-        if (!stage) return;
-        const sow = addDays(viewDate, -stage.days);
-        const sowStr = toDateStr(sow);
-        if (seenSow.has(sowStr) || !isValidSow(herb, sow)) return;
-        const appStages = getStagesForSow(herb, sow);
-        const match = appStages.slice(1).find(s => s.days === stage.days);
-        if (match) {
-          seenSow.add(sowStr);
-          const st = sowTrayStyle(sow);
-          const borderStyle = st.border ? `;border:${st.border}` : '';
-          cards.push(`<div class="card ${match.cls}" style="background:${st.bg}${borderStyle}">
-            <div class="card-task">${match.label}</div>
-            <div class="card-sow">${fmtShort(sow)}播種</div>
-            <div class="card-sub">${match.days}日目</div>
-            ${match.boards ? `<div class="card-sub" style="color:#534AB7;font-weight:700;font-size:11px">${match.boards}ボード</div>` : ''}
-            ${herbNotesHtml(herb.name, sowStr)}
-          </div>`);
+      if (refStage.rangeEnd) {
+        // 範囲表示（追肥など毎日続くタスク）: days〜rangeEnd の全播種バッチを表示
+        for (let d = refStage.days; d <= refStage.rangeEnd; d++) {
+          const sow = addDays(viewDate, -d);
+          const sowStr = toDateStr(sow);
+          if (seenSow.has(sowStr) || !isValidSow(herb, sow)) continue;
+          const appStages = getStagesForSow(herb, sow);
+          const match = appStages.slice(1).find(s => s.days === refStage.days);
+          if (match) {
+            seenSow.add(sowStr);
+            const st = sowTrayStyle(sow);
+            const borderStyle = st.border ? `;border:${st.border}` : '';
+            cards.push(`<div class="card ${match.cls}" style="background:${st.bg}${borderStyle}">
+              <div class="card-task">${match.label}</div>
+              <div class="card-sow">${fmtShort(sow)}播種</div>
+              <div class="card-sub">${d}日目</div>
+              ${herbNotesHtml(herb.name, sowStr)}
+            </div>`);
+          }
         }
-      });
+      } else {
+        allStageSets.forEach(stageSet => {
+          const stage = stageSet.slice(1).find(s => s.days === refStage.days);
+          if (!stage) return;
+          const sow = addDays(viewDate, -stage.days);
+          const sowStr = toDateStr(sow);
+          if (seenSow.has(sowStr) || !isValidSow(herb, sow)) return;
+          const appStages = getStagesForSow(herb, sow);
+          const match = appStages.slice(1).find(s => s.days === stage.days);
+          if (match) {
+            seenSow.add(sowStr);
+            const st = sowTrayStyle(sow);
+            const borderStyle = st.border ? `;border:${st.border}` : '';
+            cards.push(`<div class="card ${match.cls}" style="background:${st.bg}${borderStyle}">
+              <div class="card-task">${match.label}</div>
+              <div class="card-sow">${fmtShort(sow)}播種</div>
+              <div class="card-sub">${match.days}日目</div>
+              ${match.boards ? `<div class="card-sub" style="color:#534AB7;font-weight:700;font-size:11px">${match.boards}ボード</div>` : ''}
+              ${herbNotesHtml(herb.name, sowStr)}
+            </div>`);
+          }
+        });
+      }
       const inner = cards.length
         ? `<div class="harvest-stack">${cards.join('')}</div>`
         : `<div class="card-empty"><span class="card-empty-text">−</span></div>`;

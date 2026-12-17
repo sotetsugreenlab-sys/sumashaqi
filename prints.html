@@ -309,8 +309,8 @@ function renderList() {
         ${d.desc ? `<div class="pdf-desc">${escHtml(d.desc)}</div>` : ''}
       </div>
       <div class="pdf-actions">
-        <button class="btn-print" onclick="openModal(${JSON.stringify(d.title)}, ${JSON.stringify(d.url)})">🖨️ 印刷</button>
-        <button class="btn-delete" onclick="deletePdf(${JSON.stringify(d.key)})" title="削除">🗑</button>
+        <button class="btn-print" onclick="openModal(${escHtml(JSON.stringify(d.title))}, ${escHtml(JSON.stringify(d.url))})">🖨️ 印刷</button>
+        <button class="btn-delete" onclick="deletePdf(${escHtml(JSON.stringify(d.key))})" title="削除">🗑</button>
       </div>
     </div>
   `).join('');

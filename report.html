@@ -495,7 +495,7 @@ body { font-family: sans-serif; background: #f7f7f5; padding: 1rem 0.75rem 2rem;
   <div class="section-label">🥬 スマシャキ移植記録</div>
   <div style="display:flex;gap:8px;margin-bottom:12px">
     <button class="trans-tab-btn active" id="sm-tab-32" onclick="switchSmTab('32')">32穴移植</button>
-    <button class="trans-tab-btn" id="sm-tab-4" onclick="switchSmTab('4')">4穴移植</button>
+    <button class="trans-tab-btn" id="sm-tab-4" onclick="switchSmTab('4')">4穴/5穴移植</button>
   </div>
 
   <!-- 32穴パネル -->
@@ -517,8 +517,11 @@ body { font-family: sans-serif; background: #f7f7f5; padding: 1rem 0.75rem 2rem;
     </div>
   </div>
 
-  <!-- 4穴パネル -->
+  <!-- 4穴/5穴パネル -->
   <div id="sm-4-panel" style="display:none">
+    <div id="sm-board-banner" style="text-align:center;font-size:15px;font-weight:700;padding:8px 12px;border-radius:8px;margin-bottom:10px;background:#E8F5E9;color:#2E7D32">
+      今日の移植: 読み込み中...
+    </div>
     <div class="trans-crop-card">
       <div class="trans-crop-head">
         <span class="trans-crop-name">🥬 スマシャキ</span>
@@ -1272,7 +1275,7 @@ function updateHerbTotal(herb) {
 // 32穴期間: バジル12日・ルッコラ11日
 const TRANS_BASE_COUNT = { basil: 90, wild: 90 };
 const TRANS_TARGETS    = { '32': { basil: 64, wild: 64 }, '10': { basil: 60, wild: 60 } };
-const TRANS_BASE_DAYS  = { '32': { basil: 12, wild: 11 }, '10': { basil: 17, wild: 17 } };
+const TRANS_BASE_DAYS  = { '32': { basil: 12, wild: 11 }, '10': { basil: 22, wild: 21 } };
 
 let transRowId = null;
 let transState = {
@@ -1499,8 +1502,15 @@ async function saveTransplant() {
 // ===== スマシャキ移植記録 =====
 const SM_BASE_COUNT = 230;
 const SM_TARGETS = { '32': 192, '4': 180 };
-const SM_BASE_DAYS = { '32': 6, '4': 17 };
+const SM_BASE_DAYS = { '32': 6, '4': 16 };
 const SM_NOTE_PREFIX = '🌿移植:';
+// 4穴/5穴 交互スケジュール: 12/17=4穴, 12/18=5穴, 以降交互（1月最終決定予定）
+const SM_BOARD_BASE = new Date('2026-12-17T00:00:00');
+function getSmBoardType(date) {
+  const d = date instanceof Date ? date : new Date(date + 'T00:00:00');
+  const diff = Math.round((d - SM_BOARD_BASE) / 86400000);
+  return diff % 2 === 0 ? '4穴' : '5穴';
+}
 
 let smTransRowId = null;
 let smTransState = {
@@ -1508,11 +1518,22 @@ let smTransState = {
   t4:  { ok: false, borrows: [] }
 };
 
+function updateSmBoardBanner() {
+  const board = getSmBoardType(viewDate);
+  const el = document.getElementById('sm-board-banner');
+  if (!el) return;
+  const is4 = board === '4穴';
+  el.textContent = `今日の移植: ${board}ボード（32穴 10日栽培）`;
+  el.style.background = is4 ? '#E8F5E9' : '#E3F2FD';
+  el.style.color = is4 ? '#2E7D32' : '#1565C0';
+}
+
 function switchSmTab(tab) {
   ['32','4'].forEach(t => {
     document.getElementById(`sm-${t}-panel`).style.display = t === tab ? '' : 'none';
     document.getElementById(`sm-tab-${t}`).classList.toggle('active', t === tab);
   });
+  if (tab === '4') updateSmBoardBanner();
 }
 
 function getSmBaseDefault(ph) {
@@ -1603,7 +1624,9 @@ async function syncSmNoteToLotNotes(ph) {
   const baseDate = document.getElementById(`sm-${ph}-base`).value;
   if (!baseDate) return;
   const ws = transWorkShort();
-  const matchKey = `[${ws}] ${ph}穴`;
+  // 4穴フェーズの場合、実際の日付から4穴/5穴を判定してノートに記録
+  const boardLabel = ph === '4' ? getSmBoardType(viewDate) : `${ph}穴`;
+  const matchKey = `[${ws}] ${boardLabel}`;
   const target = SM_TARGETS[ph];
   const valid = sub.borrows.filter(b => b.date && b.count > 0);
   if (sub.ok || valid.length > 0) {
@@ -1614,9 +1637,9 @@ async function syncSmNoteToLotNotes(ph) {
         const label = `${d.getMonth()+1}/${d.getDate()}`;
         return `${label}から前借り${parseInt(b.count)||0}株`;
       }).join('・');
-      baseNote = `${SM_NOTE_PREFIX} [${ws}] ${ph}穴: ${borrowDesc}：${target}株OK`;
+      baseNote = `${SM_NOTE_PREFIX} [${ws}] ${boardLabel}: ${borrowDesc}：${target}株OK`;
     } else {
-      baseNote = `${SM_NOTE_PREFIX} [${ws}] ${ph}穴: ◎ ${target}株OK`;
+      baseNote = `${SM_NOTE_PREFIX} [${ws}] ${boardLabel}: ◎ ${target}株OK`;
     }
     await upsertSmNote(baseDate, matchKey, baseNote);
   }
@@ -1647,6 +1670,7 @@ async function saveSmTransplant() {
 async function loadSmTransplant() {
   smTransRowId = null;
   smTransState = { t32: { ok: false, borrows: [] }, t4: { ok: false, borrows: [] } };
+  updateSmBoardBanner();
   for (const ph of ['32','4']) {
     document.getElementById(`sm-${ph}-base`).value = getSmBaseDefault(ph);
     document.getElementById(`sm-${ph}-ok`).classList.remove('selected');

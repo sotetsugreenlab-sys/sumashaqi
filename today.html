@@ -228,6 +228,7 @@ const HERBS = [
       { label: '収穫',       days: 40, cls: 'card-harvest'          },
       { label: '10穴へ移植', days: 22, cls: 'card-green'            },
       { label: '32穴へ移植', days: 12, cls: 'card-30', boards: 2   },
+      { label: '追肥開始',   days: 9,  cls: 'card-kuro'             },
       { label: '黒板を外す', days: 3,  cls: 'card-kuro'             },
     ]
   },
@@ -255,6 +256,7 @@ const HERBS = [
       { label: '収穫',       days: 39, cls: 'card-harvest'          },
       { label: '10穴へ移植', days: 21, cls: 'card-green'            },
       { label: '32穴へ移植', days: 11, cls: 'card-30', boards: 2   },
+      { label: '追肥開始',   days: 9,  cls: 'card-kuro'             },
       { label: '黒板を外す', days: 3,  cls: 'card-kuro'             },
     ]
   },
@@ -606,10 +608,11 @@ function herbNotesHtml(herbName, sowDateStr) {
 // ===== スマシャキ レンダリング =====
 // 今日作業が発生する節目の日数
 const SM_STAGES = [
-  { days: 32, label: '刈取',      cls: 'card-harvest' },
-  { days: 31, label: '前借り',    cls: 'card-yellow'  },
-  { days: 16, label: '4穴/5穴へ移植', cls: 'card-5ana' },
-  { days: 6,  label: '32穴へ移植',cls: 'card-30'      },
+  { days: 32, label: '刈取',           cls: 'card-harvest' },
+  { days: 31, label: '前借り',         cls: 'card-yellow'  },
+  { days: 16, label: '4穴/5穴へ移植', cls: 'card-5ana'    },
+  { days: 6,  label: '32穴へ移植',    cls: 'card-30'      },
+  { days: 3,  label: 'クリアファイルを外す', cls: 'card-kuro' },
 ];
 // 4穴/5穴 交互スケジュール: 12/17=4穴, 12/18=5穴, 以降交互（1月最終決定予定）
 const SM_BOARD_BASE = new Date('2026-12-17T00:00:00');

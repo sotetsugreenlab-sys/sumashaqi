@@ -411,7 +411,7 @@ async function uploadToGitHub(file) {
     return null;
   }
 
-  return `https://raw.githubusercontent.com/${REPO}/${BRANCH}/${filename}`;
+  return filename;
 }
 
 function fileToBase64(file) {
@@ -471,8 +471,8 @@ let currentPdfUrl = '';
 function openModal(title, url) {
   currentPdfUrl = url;
   document.getElementById('modal-title').textContent = title;
-  const viewerUrl = 'https://docs.google.com/viewer?url=' + encodeURIComponent(url) + '&embedded=true';
-  document.getElementById('modal-iframe').src = viewerUrl;
+  currentPdfUrl = toPagesUrl(url);
+  document.getElementById('modal-iframe').src = currentPdfUrl;
   document.getElementById('modal').classList.add('open');
   document.body.style.overflow = 'hidden';
 }
@@ -483,8 +483,15 @@ function closeModal() {
   document.body.style.overflow = '';
 }
 
+function toPagesUrl(url) {
+  const m = url.match(/^https:\/\/raw\.githubusercontent\.com\/[^/]+\/[^/]+\/[^/]+\/(.+)$/);
+  return m ? m[1] : url;
+}
+
 function doPrint() {
-  window.open(currentPdfUrl, '_blank');
+  const f = document.getElementById('modal-iframe');
+  try { f.contentWindow.focus(); f.contentWindow.print(); }
+  catch(e) { window.open(currentPdfUrl, '_blank'); }
 }
 
 // ── 初期化 ────────────────────────────────

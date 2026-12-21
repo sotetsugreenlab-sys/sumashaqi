@@ -387,9 +387,9 @@ const INITIAL_SHIFTS = {
   '2027-01-02': {cultivation:[],                 delivery:[],          other:["星野"]},
   '2027-01-03': {cultivation:[],                 delivery:[],          other:["かりまた"]},
   '2027-01-04': {cultivation:["下田","布川"],    delivery:["宮本"],    other:["かりまた"]},
-  '2027-01-05': {cultivation:["星野"],           delivery:["前島"],    other:["下田"]},
+  '2027-01-05': {cultivation:["星野","北島"],    delivery:["前島"],    other:["下田"]},
   '2027-01-06': {cultivation:["布川"],           delivery:["かりまた"],other:["星野"]},
-  '2027-01-07': {cultivation:["星野"],           delivery:["前島"],    other:["下田"]},
+  '2027-01-07': {cultivation:["星野","鷲山"],    delivery:["前島"],    other:["下田"]},
   '2027-01-08': {cultivation:["布川"], delivery:["星野"], other:["かりまた"]},
   '2027-01-09': {cultivation:["星野","布川"], delivery:["前島"], other:["下田"]},
   '2027-01-10': {cultivation:["下田","北島"], delivery:["宮本"], other:["かりまた"]},
@@ -483,7 +483,8 @@ async function loadShifts() {
     }
     // 1/5・1/7を「緑:下田 / 黒:星野S」に修正（旧データのままの場合のみ）
     const fix57 = ['2027-01-05', '2027-01-07'].filter(d =>
-      shifts[d] && (shifts[d].other || []).includes('星野') && !(shifts[d].other || []).includes('下田'));
+      shifts[d] && ((((shifts[d].other || []).includes('星野') && !(shifts[d].other || []).includes('下田')))
+        || ((shifts[d].other || []).includes('下田') && (shifts[d].cultivation || []).join() === '星野')));
     if (fix57.length) await patchShiftDates(fix57.map(d => [d, INITIAL_SHIFTS[d]]));
     // 1/8〜1/31分がSupabaseにない場合は投入
     if (!shifts['2027-01-08']) {

@@ -71,7 +71,7 @@ body { font-family: sans-serif; background: #f7f7f5; min-height: 100vh; padding-
 <div class="modal-overlay" id="modal">
   <div class="modal-header">
     <div class="modal-title" id="modal-title"></div>
-    <button class="btn-modal-print" onclick="doPrint()">🖨️ 印刷</button>
+    <button class="btn-modal-print" onclick="doPrint()">🖨️ 開いて印刷</button>
     <button class="btn-modal-close" onclick="closeModal()">✕</button>
   </div>
   <div class="modal-body">
@@ -121,9 +121,13 @@ function closeModal() {
 }
 
 function doPrint() {
-  const f = document.getElementById('modal-iframe');
-  try { f.contentWindow.focus(); f.contentWindow.print(); }
-  catch (e) { window.open(currentPdfUrl, '_blank'); }
+  const a = document.createElement('a');
+  a.href = currentPdfUrl;
+  a.target = '_blank';
+  a.rel = 'noopener';
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
 }
 
 loadDocs();

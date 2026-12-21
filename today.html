@@ -685,7 +685,7 @@ function renderHerbs() {
 
     // 収穫カード：今日から逆算した3日分（harvest_days〜harvest_days+2）を範囲表示
     const harvestDayValues = [...new Set(allStageSets.map(s => s[0].days))];
-    const hDays = harvestDayValues[0];
+    const hDays = (herb.stages2 || herb.stages)[0].days;
     const appStagesRef = getStagesForSow(herb, addDays(viewDate, -hDays));
     const harvestCls = appStagesRef[0].cls;
     const sowNewest = addDays(viewDate, -hDays);

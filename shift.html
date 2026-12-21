@@ -390,6 +390,30 @@ const INITIAL_SHIFTS = {
   '2027-01-05': {cultivation:["下田","北島"],    delivery:["前島"],    other:["星野"]},
   '2027-01-06': {cultivation:["布川"],           delivery:["かりまた"],other:["星野"]},
   '2027-01-07': {cultivation:["下田","鷲山"],    delivery:["前島"],    other:["星野"]},
+  '2027-01-08': {cultivation:["布川"], delivery:["星野"], other:["かりまた"]},
+  '2027-01-09': {cultivation:["星野","布川"], delivery:["前島"], other:["下田"]},
+  '2027-01-10': {cultivation:["下田","北島"], delivery:["宮本"], other:["かりまた"]},
+  '2027-01-11': {cultivation:["布川","鷲山"], delivery:["宮本"], other:["星野"]},
+  '2027-01-12': {cultivation:["星野","北島"], delivery:["前島"], other:["下田"]},
+  '2027-01-13': {cultivation:["布川"], delivery:["かりまた"], other:["星野"]},
+  '2027-01-14': {cultivation:["かりまた","布川"], delivery:["前島"], other:["下田"]},
+  '2027-01-15': {cultivation:["鷲山"], delivery:["星野"], other:["下田"]},
+  '2027-01-16': {cultivation:["かりまた","北島"], delivery:["前島"], other:["星野"]},
+  '2027-01-17': {cultivation:["星野","布川"], delivery:["宮本"], other:["かりまた"]},
+  '2027-01-18': {cultivation:["下田","布川"], delivery:["宮本"], other:["かりまた"]},
+  '2027-01-19': {cultivation:["星野","北島"], delivery:["前島"], other:["下田"]},
+  '2027-01-20': {cultivation:["布川"], delivery:["かりまた"], other:["星野"]},
+  '2027-01-21': {cultivation:["かりまた","布川"], delivery:["前島"], other:["下田"]},
+  '2027-01-22': {cultivation:["鷲山"], delivery:["星野"], other:["下田"]},
+  '2027-01-23': {cultivation:["かりまた","北島"], delivery:["前島"], other:["下田"]},
+  '2027-01-24': {cultivation:["星野","布川"], delivery:["宮本"], other:["かりまた"]},
+  '2027-01-25': {cultivation:["下田","布川"], delivery:["宮本"], other:["かりまた"]},
+  '2027-01-26': {cultivation:["星野","北島"], delivery:["前島"], other:["下田"]},
+  '2027-01-27': {cultivation:["布川"], delivery:["かりまた"], other:["星野"]},
+  '2027-01-28': {cultivation:["かりまた","布川"], delivery:["前島"], other:["下田"]},
+  '2027-01-29': {cultivation:["鷲山"], delivery:["星野"], other:["下田"]},
+  '2027-01-30': {cultivation:["星野","北島"], delivery:["前島"], other:["かりまた"]},
+  '2027-01-31': {cultivation:["布川","北島"], delivery:["宮本"], other:["かりまた"]},
 };
 
 let shifts = {};
@@ -456,6 +480,12 @@ async function loadShifts() {
       const novDates = Object.entries(INITIAL_SHIFTS)
         .filter(([d]) => d.startsWith('2026-11-'));
       await patchShiftDates(novDates);
+    }
+    // 1/8〜1/31分がSupabaseにない場合は投入
+    if (!shifts['2027-01-08']) {
+      const jan2 = Object.entries(INITIAL_SHIFTS)
+        .filter(([d]) => d >= '2027-01-08' && d <= '2027-01-31');
+      await patchShiftDates(jan2);
     }
     // 12月・1月分がSupabaseにない場合は投入
     if (!shifts['2026-12-01']) {
@@ -547,7 +577,8 @@ function render() {
       const wasabiSet = new Set(data.other || []);
       const isOctTTS = viewYear === 2026 && viewMonth === 9 && [2,4,6].includes(dow);
       const sNames = new Set(['かりまた', '星野']);
-      const nameTag = (n, cls) => isOctTTS && sNames.has(n)
+      const isJanTTS = ds >= '2027-01-08' && [2,4,6].includes(dow);
+      const nameTag = (n, cls) => (isOctTTS || (isJanTTS && cls === 'cultivation')) && sNames.has(n)
         ? `<div class="staff-name ${cls}"><span style="color:#D62B7A;font-weight:700">S</span>${n}</div>`
         : `<div class="staff-name ${cls}">${n}</div>`;
       (data.other || []).forEach(n => { html += nameTag(n, 'other'); });

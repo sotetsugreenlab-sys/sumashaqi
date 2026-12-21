@@ -365,7 +365,11 @@ function renderBatchSummary() {
   const iso = d => `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
   const tot = { '4穴': 0, '5穴': 0 };
   let rows = '';
+  // 刈取日を過ぎた日は表示しない（刈取日当日までは表示）
+  const nowJ = new Date(new Date().toLocaleString('en-US', { timeZone: 'Asia/Tokyo' }));
+  const today0 = new Date(nowJ.getFullYear(), nowJ.getMonth(), nowJ.getDate()).getTime();
   for (let t = first.getTime(); t <= last.getTime(); t += day) {
+    if (t + SM_SUMMARY_HARVEST_DAYS * day < today0) continue;
     const d = new Date(t);
     const v = sums[iso(d)] || 0;
     const b = smBoardForSow(d);
@@ -379,7 +383,7 @@ function renderBatchSummary() {
     <tr class="total"><td colspan="3">5穴 合計</td><td>${tot['5穴']}</td></tr>
     <tr class="total"><td colspan="3">4穴 合計</td><td>${tot['4穴']}</td></tr>
     </tbody></table>
-    <div class="batch-note">1a・1bなど1枠＝0.5バッチ。穴は播種6日後の移植日から自動判定。赤い行は棚に1枚もない日。</div>`;
+    <div class="batch-note">1a・1bなど1枠＝0.5バッチ。穴は播種6日後の移植日から自動判定。赤い行は棚に1枚もない日。刈取日を過ぎた日は自動で消えます。</div>`;
 }
 
 function switchShelf(n) {

@@ -476,12 +476,29 @@ async function toggleSmAlert(sowDate) {
 
 // ===== ハーブ ノート =====
 let herbNotes = {};
+let herbAlerts = {};   // 'バジル:2026-12-04' → lot_notes.id（注意ロット）
+const HERB_ALERT_CROPS = ['バジル', 'ワイルドロケット'];
+function herbAlertStyle(name, sowStr) { return herbAlerts[name + ':' + sowStr] ? ';outline:2px solid #E24B4A' : ''; }
+async function toggleHerbAlert(crop, sowDate) {
+  const key = crop + ':' + sowDate;
+  if (herbAlerts[key]) {
+    await db.from('lot_notes').delete().eq('id', herbAlerts[key]);
+    delete herbAlerts[key];
+  } else {
+    const { data } = await db.from('lot_notes').insert({ crop: crop + '_alert', sow_date: sowDate, note: '1' }).select('id');
+    if (data?.[0]) herbAlerts[key] = data[0].id;
+  }
+  renderHerbs();
+}
 
 async function loadHerbNotes() {
   const cropNames = HERBS.filter(h => !h.nameOnly).map(h => h.name);
-  const { data } = await db.from('lot_notes').select('id,crop,sow_date,note').in('crop', cropNames);
+  const { data } = await db.from('lot_notes').select('id,crop,sow_date,note')
+    .in('crop', [...cropNames, ...cropNames.map(n => n + '_alert')]);
   herbNotes = {};
+  herbAlerts = {};
   (data || []).forEach(r => {
+    if (r.crop.endsWith('_alert')) { herbAlerts[r.crop.slice(0, -6) + ':' + r.sow_date] = r.id; return; }
     const key = r.crop + ':' + r.sow_date;
     if (!herbNotes[key]) herbNotes[key] = [];
     herbNotes[key].push({ id: r.id, note: r.note });
@@ -594,7 +611,10 @@ function herbNotesHtml(herbName, sowDateStr) {
       <button class="btn-note-edit" onclick="deleteNote(${n.id},'herb','${key}')">削除</button>
     </div>`;
   }).join('');
+  const canAlert = HERB_ALERT_CROPS.includes(herbName);
+  const isAlert = !!herbAlerts[key];
   return `<div class="card-notes">
+    ${isAlert ? '<div class="card-alert-badge">⚠️ 注意ロット</div>' : ''}
     ${transChips}${items}
     <div id="${id}" class="note-input-wrap">
       <input class="note-input" id="${id}-t" placeholder="メモを入力…" onkeydown="if(event.key==='Enter')submitHerbNote('${herbName}','${sowDateStr}')">
@@ -602,6 +622,7 @@ function herbNotesHtml(herbName, sowDateStr) {
       <button class="btn-note-cancel" onclick="closeNote('${id}')">✕</button>
     </div>
     <button class="btn-note-add" onclick="openNote('${id}')">＋ メモ</button>
+    ${canAlert ? `<button class="btn-alert${isAlert?' active':''}" onclick="toggleHerbAlert('${herbName}','${sowDateStr}')">⚠️ 注意</button>` : ''}
   </div>`;
 }
 
@@ -717,7 +738,7 @@ function renderHerbs() {
             seenSow.add(sowStr);
             const st = sowTrayStyle(sow);
             const borderStyle = st.border ? `;border:${st.border}` : '';
-            cards.push(`<div class="card ${match.cls}" style="background:${st.bg}${borderStyle}">
+            cards.push(`<div class="card ${match.cls}" style="background:${st.bg}${borderStyle}${herbAlertStyle(herb.name, sowStr)}">
               <div class="card-task">${match.label}</div>
               <div class="card-sow">${fmtShort(sow)}播種</div>
               <div class="card-sub">${d}日目</div>
@@ -738,7 +759,7 @@ function renderHerbs() {
             seenSow.add(sowStr);
             const st = sowTrayStyle(sow);
             const borderStyle = st.border ? `;border:${st.border}` : '';
-            cards.push(`<div class="card ${match.cls}" style="background:${st.bg}${borderStyle}">
+            cards.push(`<div class="card ${match.cls}" style="background:${st.bg}${borderStyle}${herbAlertStyle(herb.name, sowStr)}">
               <div class="card-task">${match.label}</div>
               <div class="card-sow">${fmtShort(sow)}播種</div>
               <div class="card-sub">${match.days}日目</div>

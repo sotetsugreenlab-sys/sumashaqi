@@ -199,6 +199,10 @@ body { font-family: sans-serif; background: #f7f7f5; padding: 1rem 0.75rem 2rem;
         <option>4段目A</option><option>4段目B</option>
       </select>
     </div>
+    <div class="sow-row">
+      <span class="sow-lbl">メモ</span>
+      <input type="text" id="sow-sm-memo" class="sow-input" placeholder="例：実験で6粒播種 30穴のまま刈取まで成長">
+    </div>
   </div>
 
   <div class="sow-crop">
@@ -207,6 +211,10 @@ body { font-family: sans-serif; background: #f7f7f5; padding: 1rem 0.75rem 2rem;
       <span class="sow-lbl">担当</span>
       <input type="text" id="sow-ba-staff" class="sow-input" placeholder="名前">
     </div>
+    <div class="sow-row">
+      <span class="sow-lbl">メモ</span>
+      <input type="text" id="sow-ba-memo" class="sow-input" placeholder="例：実験で6粒播種 30穴のまま刈取まで成長">
+    </div>
   </div>
 
   <div class="sow-crop">
@@ -214,6 +222,10 @@ body { font-family: sans-serif; background: #f7f7f5; padding: 1rem 0.75rem 2rem;
     <div class="sow-row">
       <span class="sow-lbl">担当</span>
       <input type="text" id="sow-wr-staff" class="sow-input" placeholder="名前">
+    </div>
+    <div class="sow-row">
+      <span class="sow-lbl">メモ</span>
+      <input type="text" id="sow-wr-memo" class="sow-input" placeholder="例：実験で6粒播種 30穴のまま刈取まで成長">
     </div>
   </div>
 
@@ -662,6 +674,22 @@ function switchTank(idx) {
 let sowRowId = null;
 let sowLocNoteId = null; // lot_notes id for the placement note in tana
 
+const SOW_MEMO_PREFIX = '播種メモ: ';
+const SOW_MEMO_CROP = { sm: 'sumashaqi', ba: 'バジル', wr: 'ワイルドロケット' };
+
+async function saveSowMemos(targetDate) {
+  for (const k of Object.keys(SOW_MEMO_CROP)) {
+    const text = document.getElementById('sow-' + k + '-memo').value.trim();
+    const crop = SOW_MEMO_CROP[k];
+    const { data } = await db.from('lot_notes').select('id')
+      .eq('crop', crop).eq('sow_date', targetDate).like('note', SOW_MEMO_PREFIX + '%').limit(1);
+    const id = data?.[0]?.id;
+    if (text && id) await db.from('lot_notes').update({ note: SOW_MEMO_PREFIX + text }).eq('id', id);
+    else if (text) await db.from('lot_notes').insert({ crop, sow_date: targetDate, note: SOW_MEMO_PREFIX + text });
+    else if (id) await db.from('lot_notes').delete().eq('id', id);
+  }
+}
+
 async function loadSowing() {
   sowRowId = null;
   sowLocNoteId = null;
@@ -686,6 +714,13 @@ async function loadSowing() {
     const el = document.getElementById(id);
     if (el && document.activeElement !== el) el.value = val;
   });
+  // 播種メモ（今日の作業のカードと連動）
+  for (const k of Object.keys(SOW_MEMO_CROP)) {
+    const { data: md } = await db.from('lot_notes').select('note')
+      .eq('crop', SOW_MEMO_CROP[k]).eq('sow_date', targetDate).like('note', SOW_MEMO_PREFIX + '%').limit(1);
+    const el = document.getElementById('sow-' + k + '-memo');
+    if (el && document.activeElement !== el) el.value = md?.[0] ? md[0].note.slice(SOW_MEMO_PREFIX.length) : '';
+  }
   // 置き場所ノートのID（更新用）
   const { data: nd } = await db.from('lot_notes')
     .select('id').eq('crop','sumashaqi').eq('sow_date', targetDate)
@@ -723,6 +758,7 @@ async function saveSowing() {
       if (nd?.[0]) sowLocNoteId = nd[0].id;
     }
   }
+  await saveSowMemos(targetDate);
   const msg = document.getElementById('sow-saved-msg');
   msg.classList.add('show');
   setTimeout(() => msg.classList.remove('show'), 2000);

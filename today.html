@@ -690,9 +690,15 @@ function renderHerbs() {
     const harvestCls = appStagesRef[0].cls;
     const sowNewest = addDays(viewDate, -hDays);
     const sowOldest = addDays(viewDate, -(hDays + 2));
+    const harvestMemos = [0,1,2].flatMap(k => {
+      const sd = toDateStr(addDays(viewDate, -(hDays + k)));
+      return (herbNotes[herb.name + ':' + sd] || []).filter(n => n.note.startsWith('播種メモ:'))
+        .map(n => `<div class="card-note-item">📝 ${fmtShort(parseDate(sd))}播種 ${n.note}</div>`);
+    }).join('');
     const harvestCellHtml = `<div class="card ${harvestCls}">
       <div class="card-task">収穫</div>
       <div class="card-sub">${hDays}日目</div>
+      ${harvestMemos ? `<div class="card-notes">${harvestMemos}</div>` : ''}
     </div>`;
 
     const refStages = (herb.stages2 || herb.stages).slice(1);

@@ -1551,12 +1551,12 @@ const SM_BASE_COUNT = 230;
 const SM_TARGETS = { '32': 192, '4': 180 };
 const SM_BASE_DAYS = { '32': 6, '4': 16 };
 const SM_NOTE_PREFIX = '🌿移植:';
-// 4穴/5穴 交互スケジュール: 12/17=4穴, 12/18=5穴, 以降交互（1月最終決定予定）
+// 4穴/5穴 交互スケジュール: 12/17=5穴, 12/18=4穴, 以降交互（1月最終決定予定）
 const SM_BOARD_BASE = new Date('2026-12-17T00:00:00');
 function getSmBoardType(date) {
   const d = date instanceof Date ? date : new Date(date + 'T00:00:00');
   const diff = Math.round((d - SM_BOARD_BASE) / 86400000);
-  return diff % 2 === 0 ? '4穴' : '5穴';
+  return diff % 2 === 0 ? '5穴' : '4穴';
 }
 
 let smTransRowId = null;

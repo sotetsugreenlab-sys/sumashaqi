@@ -94,6 +94,7 @@ body { font-family: sans-serif; background: #f7f7f5; min-height: 100vh; padding-
 let docs = [];
 let currentPdfUrl = '';
 let currentIndex = 0;
+let pdfFile = null;
 
 function escHtml(s) {
   return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
@@ -121,6 +122,8 @@ function openModal(i) {
   const d = docs[i];
   currentPdfUrl = d.pdf;
   currentIndex = i;
+  pdfFile = null;
+  fetch(d.pdf).then(r => r.blob()).then(b => { pdfFile = new File([b], d.title + '.pdf', { type: 'application/pdf' }); }).catch(() => {});
   document.getElementById('modal-title').textContent = d.title;
   document.getElementById('modal-iframe').src = d.pdf;
   document.getElementById('modal').classList.add('open');
@@ -144,6 +147,11 @@ function openPdf() {
 }
 
 function doPrint() {
+  const standalone = window.navigator.standalone === true;
+  if (standalone && pdfFile && navigator.canShare && navigator.canShare({ files: [pdfFile] })) {
+    navigator.share({ files: [pdfFile], title: pdfFile.name }).catch(() => {});
+    return;
+  }
   const d = docs[currentIndex];
   if (!d || !d.pages || !d.pages.length) { openPdf(); return; }
   const area = document.getElementById('print-area');

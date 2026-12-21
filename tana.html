@@ -146,6 +146,13 @@ body { font-family: sans-serif; background: #f7f7f5; min-height: 100vh; }
 .tana-memo-label { font-size: 12px; font-weight: 700; color: #3D7A50; margin-bottom: 6px; }
 .tana-memo-date { font-size: 11px; font-weight: 400; color: #888; margin-left: 4px; }
 .tana-memo-input { width: 100%; font-size: 14px; padding: 8px 10px; border: 1.5px solid #e5e5e3; border-radius: 8px; background: #fafafa; color: #1a1a1a; resize: vertical; font-family: inherit; box-sizing: border-box; }
+.batch-table { width: 100%; border-collapse: collapse; background: #fff; border-radius: 12px; overflow: hidden; box-shadow: 0 1px 3px rgba(0,0,0,0.07); font-size: 13px; font-variant-numeric: tabular-nums; }
+.batch-table th { background: #f5f5f3; color: #666; font-size: 11px; font-weight: 600; padding: 6px 8px; text-align: left; }
+.batch-table td { padding: 7px 8px; border-top: 1px solid #f0f0ee; color: #333; }
+.batch-table td:last-child, .batch-table th:last-child { text-align: right; }
+.batch-table .zero td { color: #E24B4A; }
+.batch-table .total td { font-weight: 700; background: #fafaf8; }
+.batch-note { font-size: 11px; color: #888; margin-top: 6px; line-height: 1.5; }
 .tana-memo-input:focus { outline: none; border-color: #3D7A50; background: #fff; }
 </style>
 </head>
@@ -200,6 +207,12 @@ body { font-family: sans-serif; background: #f7f7f5; min-height: 100vh; }
 <div class="tana-memo-section" id="tana-memo-section" style="display:none">
   <div class="tana-memo-title">🥬 スマシャキ播種置場メモ</div>
   <div id="tana-memo-list"></div>
+</div>
+
+<!-- 播種日ごとのバッチ数（スマシャキ） -->
+<div class="tana-memo-section" id="batch-summary-section">
+  <div class="tana-memo-title">🥬 スマシャキ 播種日別バッチ数</div>
+  <div id="batch-summary"></div>
 </div>
 
 <!-- Modal -->
@@ -325,7 +338,54 @@ async function init() {
   });
   renderGrid();
   renderAllReflectorRows();
+  renderBatchSummary();
   loadTanaMemos();
+}
+
+// ── スマシャキ 播種日別バッチ数（1枠=0.5バッチ、刈取=播種+32日） ──
+const SM_SUMMARY_HARVEST_DAYS = 32;
+const SM_BOARD_BASE_TANA = new Date('2026-12-17T00:00:00'); // この日が5穴、以降1日ごとに交互
+function smBoardForSow(sow) {
+  // 12/2播種=4穴、12/3=5穴…と交互。それ以前(〜12/1播種)はすべて4穴
+  if (sow < new Date('2026-12-02T00:00:00')) return '4穴';
+  // 播種の6日後に4穴/5穴へ移植する
+  const tr = new Date(sow.getTime() + 6 * 86400000);
+  const diff = Math.round((tr - SM_BOARD_BASE_TANA) / 86400000);
+  return diff % 2 === 0 ? '5穴' : '4穴';
+}
+function renderBatchSummary() {
+  const el = document.getElementById('batch-summary');
+  const sums = {};
+  lots.filter(l => l.crop === 'スマシャキ' && l.sow_date).forEach(l => {
+    sums[l.sow_date] = (sums[l.sow_date] || 0) + l.col_span * 0.5;
+  });
+  const keys = Object.keys(sums).sort();
+  if (!keys.length) { el.innerHTML = ''; return; }
+  const day = 86400000;
+  const first = new Date(keys[0] + 'T00:00:00'), last = new Date(keys[keys.length - 1] + 'T00:00:00');
+  const md = d => `${d.getMonth()+1}/${d.getDate()}`;
+  const iso = d => `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+  const tot = { '4穴': 0, '5穴': 0 };
+  let rows = '';
+  // 刈取日を過ぎた日は表示しない（刈取日当日までは表示）
+  const nowJ = new Date(new Date().toLocaleString('en-US', { timeZone: 'Asia/Tokyo' }));
+  const today0 = new Date(nowJ.getFullYear(), nowJ.getMonth(), nowJ.getDate()).getTime();
+  for (let t = first.getTime(); t <= last.getTime(); t += day) {
+    if (t + SM_SUMMARY_HARVEST_DAYS * day < today0) continue;
+    const d = new Date(t);
+    const v = sums[iso(d)] || 0;
+    const b = smBoardForSow(d);
+    tot[b] += v;
+    const h = new Date(t + SM_SUMMARY_HARVEST_DAYS * day);
+    rows += `<tr class="${v === 0 ? 'zero' : ''}"><td>${md(d)}</td><td>${md(h)}</td><td>${b}</td><td>${v}</td></tr>`;
+  }
+  el.innerHTML = `<table class="batch-table">
+    <thead><tr><th>播種日</th><th>刈取日（${SM_SUMMARY_HARVEST_DAYS}日目）</th><th>穴</th><th>バッチ</th></tr></thead>
+    <tbody>${rows}
+    <tr class="total"><td colspan="3">5穴 合計</td><td>${tot['5穴']}</td></tr>
+    <tr class="total"><td colspan="3">4穴 合計</td><td>${tot['4穴']}</td></tr>
+    </tbody></table>
+    <div class="batch-note">1a・1bなど1枠＝0.5バッチ。穴は12/2播種=4穴から交互（それ以前は4穴）。赤い行は棚に1枚もない日。刈取日を過ぎた日は自動で消えます。</div>`;
 }
 
 function switchShelf(n) {
@@ -523,7 +583,7 @@ async function saveLot() {
   }
 
   closeModal();
-  renderGrid();
+  renderGrid(); renderBatchSummary();
   renderTanaMemos();
 }
 
@@ -540,7 +600,7 @@ async function deleteLot() {
   }
   lots = lots.filter(l => l.id !== editId);
   closeModal();
-  renderGrid();
+  renderGrid(); renderBatchSummary();
   renderTanaMemos();
 }
 

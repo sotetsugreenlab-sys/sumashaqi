@@ -614,12 +614,12 @@ const SM_STAGES = [
   { days: 6,  label: '32穴へ移植',    cls: 'card-30'      },
   { days: 3,  label: 'クリアファイルを外す', cls: 'card-kuro' },
 ];
-// 4穴/5穴 交互スケジュール: 12/17=4穴, 12/18=5穴, 以降交互（1月最終決定予定）
+// 4穴/5穴 交互スケジュール: 12/17=5穴, 12/18=4穴, 以降交互（1月最終決定予定）
 const SM_BOARD_BASE = new Date('2026-12-17T00:00:00');
 function getSmBoardType(date) {
   const d = date instanceof Date ? date : new Date(date + 'T00:00:00');
   const diff = Math.round((d - SM_BOARD_BASE) / 86400000);
-  return diff % 2 === 0 ? '4穴' : '5穴';
+  return diff % 2 === 0 ? '5穴' : '4穴';
 }
 
 function renderSumashaqi() {

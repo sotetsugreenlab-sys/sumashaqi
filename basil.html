@@ -75,7 +75,7 @@ input[type=date] { font-size: 13px; padding: 5px 8px; border: 0.5px solid #ccc; 
 <div id="tasks"></div>
 
 <div class="calc-box">
-  <div class="calc-title">栽培日程を計算（バジル：播種→30穴9日→6穴17日→収穫35日）</div>
+  <div class="calc-title">栽培日程を計算（バジル：播種→32穴12日→10穴22日→収穫40日）</div>
   <div class="calc-tabs">
     <button class="calc-tab active" id="tab-sow" onclick="switchTab('sow')">播種日 → 各日程</button>
     <button class="calc-tab" id="tab-harvest" onclick="switchTab('harvest')">収穫日 → 播種日</button>
@@ -99,10 +99,10 @@ input[type=date] { font-size: 13px; padding: 5px 8px; border: 0.5px solid #ccc; 
 </div>
 
 <script>
-// バジル: 播種(0日)→32穴(12日)→8穴(22日)→収穫(40日)
+// バジル: 播種(0日)→32穴(12日)→10穴(22日)→収穫(40日)
 const STAGES = [
   { label: '収穫',        days: 40, cls: 'card-harvest'           },
-  { label: '8穴へ移植',   days: 22, cls: 'card-mid'               },
+  { label: '10穴へ移植',  days: 22, cls: 'card-mid'               },
   { label: '32穴へ移植',  days: 12, cls: 'card-30',  boards: 2   },
 ];
 const SOW_DATES = ['2026-04-08','2026-04-14','2026-04-23','2026-05-02','2026-05-15','2026-05-18','2026-05-22','2026-05-25','2026-05-29','2026-06-01','2026-06-03','2026-06-04','2026-06-07','2026-06-08','2026-06-09','2026-06-10','2026-06-11','2026-06-14','2026-06-15','2026-06-16','2026-06-17','2026-06-18','2026-06-21','2026-06-22','2026-06-23','2026-06-26'];
@@ -191,7 +191,7 @@ function switchTab(tab) {
   document.getElementById('panel-sow').style.display = tab==='sow' ? '' : 'none';
   document.getElementById('panel-harvest').style.display = tab==='harvest' ? '' : 'none';
 }
-const CALC_STAGES = [...STAGES].reverse(); // 時系列順（30穴→6穴→収穫）
+const CALC_STAGES = [...STAGES].reverse(); // 時系列順（32穴→10穴→収穫）
 function calcFromSow() {
   const val = document.getElementById('sow-input').value;
   if (!val) return;
@@ -202,7 +202,7 @@ function calcFromSow() {
 function calcFromHarvest() {
   const val = document.getElementById('harvest-input').value;
   if (!val) return;
-  const sow = addDays(parseDate(val), -35);
+  const sow = addDays(parseDate(val), -40);
   document.getElementById('harvest-result').innerHTML =
     [chip('播種', 0, sow)].concat(CALC_STAGES.map(s => chip(s.label, s.days, addDays(sow, s.days)))).join('');
 }

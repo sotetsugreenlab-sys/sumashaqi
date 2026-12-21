@@ -229,6 +229,10 @@ body { font-family: sans-serif; background: #f7f7f5; padding: 1rem 0.75rem 2rem;
     🔄 今日は液肥入替の日です。通常の液肥管理は不要です。
   </div>
   <div id="liquid-inputs-wrap">
+  <div style="background:#FFF8E1;border:1px solid #F0D98A;border-radius:8px;padding:8px 10px;font-size:12px;line-height:1.7;color:#7A5C00;margin-bottom:12px">
+    ※ タンクごとに「記録する」を押す！<br>
+    1-Aが終わったら記録、1-Bが終わったら記録、のようにお願いします。
+  </div>
   <div class="orange-tank">
     <div class="orange-tank-label">🟠 オレンジ貯液タンク 残量</div>
     <div class="orange-tank-amount" id="orange-amount">--</div>
@@ -250,28 +254,40 @@ body { font-family: sans-serif; background: #f7f7f5; padding: 1rem 0.75rem 2rem;
     <div class="tank-input-row"><span class="tank-lbl">EC</span><input type="number" id="ec-0" class="tank-num" step="0.01" placeholder="—" oninput="calcTank(0)"></div>
     <div class="tank-input-row"><span class="tank-lbl">0段マス残量</span><input type="number" id="vl-0" class="tank-num" step="10" placeholder="—" oninput="calcTank(0)"><span class="tank-unit">ℓ</span></div>
     <div id="res-0" class="tank-result" style="display:none"></div>
+    <div class="tank-save-row">
+      <button class="tank-save-btn" id="tank-save-btn-0" onclick="saveTankData(0)">📝 記録する</button>
+      <span class="tank-saved-msg" id="tank-saved-msg-0">✅ 保存しました</span>
+    </div>
   </div>
   <div class="tank-panel" id="tp-1">
     <div class="tank-input-row"><span class="tank-lbl">pH</span><input type="number" id="ph-1" class="tank-num" step="0.1" placeholder="—" oninput="calcTank(1)"><div id="phw-1" class="tank-ph-warn">⚠️ ダウン剤 60cc 使用</div></div>
     <div class="tank-input-row"><span class="tank-lbl">EC</span><input type="number" id="ec-1" class="tank-num" step="0.01" placeholder="—" oninput="calcTank(1)"></div>
     <div class="tank-input-row"><span class="tank-lbl">0段マス残量</span><input type="number" id="vl-1" class="tank-num" step="10" placeholder="—" oninput="calcTank(1)"><span class="tank-unit">ℓ</span></div>
     <div id="res-1" class="tank-result" style="display:none"></div>
+    <div class="tank-save-row">
+      <button class="tank-save-btn" id="tank-save-btn-1" onclick="saveTankData(1)">📝 記録する</button>
+      <span class="tank-saved-msg" id="tank-saved-msg-1">✅ 保存しました</span>
+    </div>
   </div>
   <div class="tank-panel" id="tp-2">
     <div class="tank-input-row"><span class="tank-lbl">pH</span><input type="number" id="ph-2" class="tank-num" step="0.1" placeholder="—" oninput="calcTank(2)"><div id="phw-2" class="tank-ph-warn">⚠️ ダウン剤 60cc 使用</div></div>
     <div class="tank-input-row"><span class="tank-lbl">EC</span><input type="number" id="ec-2" class="tank-num" step="0.01" placeholder="—" oninput="calcTank(2)"></div>
     <div class="tank-input-row"><span class="tank-lbl">0段マス残量</span><input type="number" id="vl-2" class="tank-num" step="10" placeholder="—" oninput="calcTank(2)"><span class="tank-unit">ℓ</span></div>
     <div id="res-2" class="tank-result" style="display:none"></div>
+    <div class="tank-save-row">
+      <button class="tank-save-btn" id="tank-save-btn-2" onclick="saveTankData(2)">📝 記録する</button>
+      <span class="tank-saved-msg" id="tank-saved-msg-2">✅ 保存しました</span>
+    </div>
   </div>
   <div class="tank-panel" id="tp-3">
     <div class="tank-input-row"><span class="tank-lbl">pH</span><input type="number" id="ph-3" class="tank-num" step="0.1" placeholder="—" oninput="calcTank(3)"><div id="phw-3" class="tank-ph-warn">⚠️ ダウン剤 60cc 使用</div></div>
     <div class="tank-input-row"><span class="tank-lbl">EC</span><input type="number" id="ec-3" class="tank-num" step="0.01" placeholder="—" oninput="calcTank(3)"></div>
     <div class="tank-input-row"><span class="tank-lbl">0段マス残量</span><input type="number" id="vl-3" class="tank-num" step="10" placeholder="—" oninput="calcTank(3)"><span class="tank-unit">ℓ</span></div>
     <div id="res-3" class="tank-result" style="display:none"></div>
-  </div>
-  <div class="tank-save-row">
-    <button class="tank-save-btn" id="tank-save-btn" onclick="saveTankData()">📝 記録する</button>
-    <span class="tank-saved-msg" id="tank-saved-msg">✅ 保存しました</span>
+    <div class="tank-save-row">
+      <button class="tank-save-btn" id="tank-save-btn-3" onclick="saveTankData(3)">📝 記録する</button>
+      <span class="tank-saved-msg" id="tank-saved-msg-3">✅ 保存しました</span>
+    </div>
   </div>
   </div><!-- /liquid-inputs-wrap -->
 </div>
@@ -774,8 +790,11 @@ function applyLiquidReplaceState() {
   wrap.querySelectorAll('input, button').forEach(el => { el.disabled = isReplace; });
 }
 
+let savedTanks = [null, null, null, null];
+
 async function loadTankData() {
   applyLiquidReplaceState();
+  savedTanks = [null, null, null, null];
   const targetDate = toDateStr(viewDate);
   const { data } = await db.from('lot_notes')
     .select('id,note').eq('crop','liquid_tank').eq('sow_date', targetDate).limit(1);
@@ -785,6 +804,7 @@ async function loadTankData() {
     try {
       const saved = JSON.parse(data[0].note);
       (saved.tanks || []).forEach((t, i) => {
+        if (t.ph != null || t.ec != null || t.vol != null) savedTanks[i] = t;
         if (t.ph != null) document.getElementById('ph-'+i).value = t.ph;
         if (t.ec != null) document.getElementById('ec-'+i).value = t.ec;
         if (t.vol != null) document.getElementById('vl-'+i).value = t.vol;
@@ -796,48 +816,41 @@ async function loadTankData() {
   }
 }
 
-function calcTotalUsed() {
-  return TANK_NAMES.reduce((sum, _, i) => {
-    const ec  = parseFloat(document.getElementById('ec-'+i).value);
-    const vol = parseFloat(document.getElementById('vl-'+i).value);
-    if (isNaN(ec) || isNaN(vol)) return sum;
-    const r = lookupTank(i < 2 ? 1 : 2, ec, vol);
-    return sum + (r ? r.f : 0);
-  }, 0);
+function readTank(i) {
+  const ph  = parseFloat(document.getElementById('ph-'+i).value);
+  const ec  = parseFloat(document.getElementById('ec-'+i).value);
+  const vol = parseFloat(document.getElementById('vl-'+i).value);
+  const rec = (!isNaN(ec) && !isNaN(vol)) ? lookupTank(i < 2 ? 1 : 2, ec, vol) : null;
+  return {
+    name: TANK_NAMES[i],
+    ph:  isNaN(ph)  ? null : ph,
+    ec:  isNaN(ec)  ? null : ec,
+    vol: isNaN(vol) ? null : vol,
+    recF: rec ? rec.f : null,
+    recW: rec ? rec.w : null,
+    phWarn: !isNaN(ph) && ph >= 6.0,
+  };
 }
 
-function updateSaveBtnLabel() {
-  const used = calcTotalUsed();
-  const btn = document.getElementById('tank-save-btn');
-  btn.textContent = used > 0
-    ? `📝 記録する（液肥 ${used}L 貯液から引く）`
-    : '📝 記録する';
+function updateSaveBtnLabel(i) {
+  const f = readTank(i).recF;
+  document.getElementById('tank-save-btn-'+i).textContent = f > 0
+    ? `📝 ${TANK_NAMES[i]} を記録する（液肥 ${f}L 貯液から引く）`
+    : `📝 ${TANK_NAMES[i]} を記録する`;
 }
 
-async function saveTankData() {
-  const tanks = TANK_NAMES.map((name, i) => {
-    const ph  = parseFloat(document.getElementById('ph-'+i).value);
-    const ec  = parseFloat(document.getElementById('ec-'+i).value);
-    const vol = parseFloat(document.getElementById('vl-'+i).value);
-    const tbl = i < 2 ? 1 : 2;
-    const rec = (!isNaN(ec) && !isNaN(vol)) ? lookupTank(tbl, ec, vol) : null;
-    return {
-      name,
-      ph:  isNaN(ph)  ? null : ph,
-      ec:  isNaN(ec)  ? null : ec,
-      vol: isNaN(vol) ? null : vol,
-      recF: rec ? rec.f : null,
-      recW: rec ? rec.w : null,
-      phWarn: !isNaN(ph) && ph >= 6.0,
-    };
-  });
-  // オレンジタンクから使用量を引く
-  const used = tanks.reduce((s, t) => s + (t.recF || 0), 0);
-  if (used > 0) {
-    orangeAmount = Math.max(0, orangeAmount - used);
+async function saveTankData(i) {
+  const tank = readTank(i);
+  const prevF = (savedTanks[i] && savedTanks[i].recF) || 0;
+  const delta = (tank.recF || 0) - prevF;
+  if (delta !== 0) {
+    orangeAmount = Math.max(0, orangeAmount - delta);
     renderOrange();
     await saveOrangeAmount();
   }
+  savedTanks[i] = tank;
+  const tanks = TANK_NAMES.map((name, k) => savedTanks[k] || { name, ph: null, ec: null, vol: null, recF: null, recW: null, phWarn: false });
+  const used = tanks.reduce((sum, t) => sum + (t.recF || 0), 0);
   const note = JSON.stringify({ tanks, usedFromOrange: used, savedAt: new Date().toISOString() });
   const targetDate = toDateStr(viewDate);
   if (tankRowId) {
@@ -847,7 +860,7 @@ async function saveTankData() {
       .insert({ crop: 'liquid_tank', sow_date: targetDate, note }).select('id');
     if (data?.[0]) tankRowId = data[0].id;
   }
-  const msg = document.getElementById('tank-saved-msg');
+  const msg = document.getElementById('tank-saved-msg-'+i);
   msg.classList.add('show');
   setTimeout(() => msg.classList.remove('show'), 2000);
 }
@@ -874,7 +887,7 @@ function calcTank(idx) {
   } else {
     res.style.display = 'none';
   }
-  updateSaveBtnLabel();
+  updateSaveBtnLabel(idx);
 }
 
 // ===== エアコン共通レンダリング =====

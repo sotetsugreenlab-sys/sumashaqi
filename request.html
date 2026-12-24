@@ -29,9 +29,10 @@ h2 { font-size: 13px; color: #888; margin: 20px 0 8px; }
 .item-meta { font-size: 12px; color: #888; margin-top: 4px; }
 .item-memo { font-size: 13px; margin-top: 6px; white-space: pre-wrap; overflow-wrap: anywhere; }
 .item-memo a { color: #534AB7; }
-.actions { display: flex; gap: 8px; margin-top: 10px; justify-content: flex-end; }
+.actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; justify-content: flex-end; }
 .actions button { font-size: 13px; font-weight: 700; padding: 8px 14px; border-radius: 8px; border: 1.5px solid #e5e5e3; background: #fff; color: #888; }
 .actions button.done { border-color: #3D7A50; background: #3D7A50; color: #fff; }
+.actions button.recv { border-color: #185FA5; background: #185FA5; }
 .actions button.armed { border-color: #DC2626; background: #DC2626; color: #fff; }
 .empty { font-size: 13px; color: #aaa; text-align: center; padding: 16px; }
 details summary { font-size: 13px; color: #888; font-weight: 700; margin: 20px 0 8px; cursor: pointer; }
@@ -58,8 +59,10 @@ details .box { opacity: 0.7; }
   </form>
   <h2 id="open-title">発注待ち</h2>
   <div id="open-list"><div class="empty">読み込み中...</div></div>
+  <h2 id="ordered-title">発注完了（受取待ち）</h2>
+  <div id="ordered-list"></div>
   <details>
-    <summary id="done-title">発注完了</summary>
+    <summary id="done-title">受取完了</summary>
     <div id="done-list"></div>
   </details>
 </div>
@@ -88,27 +91,52 @@ async function load() {
   render();
 }
 
+// 状態: 発注待ち → 発注完了（受取待ち） → 受取完了
 function card(r) {
-  const done = !!r.doneAt;
+  const step = (date, label, name) => date ? `${md(date)} ${label}${name ? `（${esc(name)}）` : ''}` : '';
+  const history = [step(r.doneAt, '発注完了', r.orderedBy), step(r.receivedAt, '受取完了', r.receivedBy)].filter(Boolean);
+  const action = r.receivedAt ? `<button data-act="unreceive" data-id="${r.id}">受取待ちに戻す</button>`
+    : r.doneAt ? `<button data-act="reopen" data-id="${r.id}">発注待ちに戻す</button>
+        <button class="done recv" data-act="receive" data-id="${r.id}">📦 受取完了にする</button>`
+    : `<button class="done" data-act="done" data-id="${r.id}">✓ 発注完了にする</button>`;
   return `<div class="box">
     <div class="item-name">${esc(r.item)}${r.qty ? `　<span style="font-weight:400">${esc(r.qty)}</span>` : ''}</div>
-    <div class="item-meta">${md(r.date)} ${esc(r.by)}さんが依頼${done ? `　／　${md(r.doneAt)} 発注完了` : ''}</div>
+    <div class="item-meta">${md(r.date)} ${esc(r.by)}さんが依頼${history.map(h => `<br>${h}`).join('')}</div>
     ${r.memo ? `<div class="item-memo">${linkify(r.memo)}</div>` : ''}
     <div class="actions">
       <button data-act="delete" data-id="${r.id}">削除</button>
-      ${done ? `<button data-act="reopen" data-id="${r.id}">発注待ちに戻す</button>`
-             : `<button class="done" data-act="done" data-id="${r.id}">✓ 発注完了にする</button>`}
+      ${action}
     </div>
   </div>`;
 }
 
 function render() {
   const open = requests.filter(r => !r.doneAt);
-  const done = requests.filter(r => r.doneAt).sort((a, b) => b.doneAt.localeCompare(a.doneAt) || b.id - a.id);
+  const ordered = requests.filter(r => r.doneAt && !r.receivedAt);
+  const received = requests.filter(r => r.receivedAt).sort((a, b) => b.receivedAt.localeCompare(a.receivedAt) || b.id - a.id);
   $('open-title').textContent = `発注待ち（${open.length}件）`;
-  $('done-title').textContent = `発注完了（${done.length}件）`;
+  $('ordered-title').textContent = `発注完了・受取待ち（${ordered.length}件）`;
+  $('done-title').textContent = `受取完了（${received.length}件）`;
   $('open-list').innerHTML = open.map(card).join('') || '<div class="empty">発注待ちはありません</div>';
-  $('done-list').innerHTML = done.slice(0, 30).map(card).join('');
+  $('ordered-list').innerHTML = ordered.map(card).join('') || '<div class="empty">受取待ちはありません</div>';
+  $('done-list').innerHTML = received.slice(0, 30).map(card).join('');
+}
+
+function openStepForm(btn, r, step) {
+  render(); // 他のカードで開いている入力欄は閉じる
+  const actions = document.querySelector(`button[data-act="${step}"][data-id="${r.id}"]`).parentElement;
+  const label = step === 'done' ? '発注' : '受取';
+  let name = '';
+  try { name = localStorage.getItem('request_staff') || ''; } catch (e) {}
+  actions.outerHTML = `<div class="step-form">
+    <label>${label}した担当者</label><input class="step-name" value="${esc(name)}" placeholder="お名前">
+    <label>${label}した日</label><input class="step-date" type="date" value="${todayJST()}">
+    <div class="msg err step-err"></div>
+    <div class="actions">
+      <button data-act="cancel" data-id="${r.id}">やめる</button>
+      <button class="done${step === 'receive' ? ' recv' : ''}" data-act="confirm" data-step="${step}" data-id="${r.id}">${label}完了で確定</button>
+    </div>
+  </div>`;
 }
 
 $('form').addEventListener('submit', async e => {
@@ -116,7 +144,7 @@ $('form').addEventListener('submit', async e => {
   const item = $('f-item').value.trim(), by = $('f-by').value.trim();
   if (!item || !by) { showMsg('物品名と依頼者を入れてください', true); return; }
   $('submit').disabled = true;
-  const note = JSON.stringify({ item, qty: $('f-qty').value.trim(), by, memo: $('f-memo').value.trim(), doneAt: null });
+  const note = JSON.stringify({ item, qty: $('f-qty').value.trim(), by, memo: $('f-memo').value.trim(), doneAt: null, orderedBy: null, receivedAt: null, receivedBy: null });
   const { error } = await db.from('lot_notes').insert({ crop: CROP, sow_date: todayJST(), note });
   $('submit').disabled = false;
   if (error) { showMsg('登録できませんでした。もう一度お試しください。', true); return; }
@@ -132,11 +160,22 @@ document.addEventListener('click', async e => {
   const r = requests.find(x => x.id === +btn.dataset.id);
   if (!r) return;
   const act = btn.dataset.act;
-  // 削除と完了は2回押しで確定
-  if (act !== 'reopen' && !btn.classList.contains('armed')) {
+  // 発注完了・受取完了は担当者と日付を入れてから確定
+  if (act === 'done' || act === 'receive') { openStepForm(btn, r, act); return; }
+  if (act === 'cancel') { render(); return; }
+  let doneBy = '', doneDate = '';
+  if (act === 'confirm') {
+    const box = btn.closest('.step-form');
+    doneBy = box.querySelector('.step-name').value.trim();
+    doneDate = box.querySelector('.step-date').value;
+    if (!doneBy || !doneDate) { box.querySelector('.step-err').textContent = '担当者と日付を入れてください'; return; }
+    try { localStorage.setItem('request_staff', doneBy); } catch (e) {}
+  }
+  // 削除は2回押しで確定
+  if (act === 'delete' && !btn.classList.contains('armed')) {
     const label = btn.textContent;
     btn.classList.add('armed');
-    btn.textContent = act === 'delete' ? 'もう一度押すと削除' : 'もう一度押すと完了';
+    btn.textContent = 'もう一度押すと削除';
     setTimeout(() => { btn.classList.remove('armed'); btn.textContent = label; }, 3000);
     return;
   }
@@ -145,7 +184,14 @@ document.addEventListener('click', async e => {
   if (act === 'delete') {
     res = await db.from('lot_notes').delete().eq('id', r.id);
   } else {
-    const note = JSON.stringify({ item: r.item, qty: r.qty, by: r.by, memo: r.memo, doneAt: act === 'done' ? todayJST() : null });
+    const next = { item: r.item, qty: r.qty, by: r.by, memo: r.memo,
+      doneAt: r.doneAt, orderedBy: r.orderedBy, receivedAt: null, receivedBy: null };
+    if (act === 'reopen') { next.doneAt = null; next.orderedBy = null; }
+    if (act === 'confirm') {
+      if (btn.dataset.step === 'done') { next.doneAt = doneDate; next.orderedBy = doneBy; }
+      else { next.receivedAt = doneDate; next.receivedBy = doneBy; }
+    }
+    const note = JSON.stringify(next);
     res = await db.from('lot_notes').update({ note }).eq('id', r.id);
   }
   if (res.error) showMsg('更新できませんでした。もう一度お試しください。', true);

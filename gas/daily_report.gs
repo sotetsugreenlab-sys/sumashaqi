@@ -316,30 +316,19 @@ function fetchAlerts() {
   } catch(e) { return []; }
 }
 
-const EKIHI_BASE = '2026-11-17'; // 追肥の基準日
-const EKIHI_EVENTS = [{ label: '追肥', offset: 0 }, { label: '入替', offset: 5 }];
+const IREKAE_BASE = '2026-12-12'; // 液肥入替の基準日（土）・14日ごと
 
 function getEkihiLabel(today) {
-  const base = new Date(EKIHI_BASE + 'T00:00:00Z');
-  const d    = new Date(today + 'T00:00:00Z');
-  const daysSince = Math.round((d - base) / 86400000);
-  if (daysSince < 0) return null;
-  const cycleNum = Math.floor(daysSince / 10);
-  const hit = EKIHI_EVENTS.find(e => cycleNum * 10 + e.offset === daysSince);
-  return hit ? hit.label : null;
+  const d = new Date(today + 'T00:00:00Z');
+  const sinceIrekae = Math.round((d - new Date(IREKAE_BASE + 'T00:00:00Z')) / 86400000);
+  return sinceIrekae >= 0 && sinceIrekae % 14 === 0 ? '入替' : null;
 }
 
 function getNextEkihiEvent(today) {
-  const base = new Date(EKIHI_BASE + 'T00:00:00Z');
-  const d    = new Date(today + 'T00:00:00Z');
-  const daysSince = Math.round((d - base) / 86400000);
-  if (daysSince < 0) return { label: '追肥', date: EKIHI_BASE };
-  const cycleNum = Math.floor(daysSince / 10);
-  for (let c = cycleNum; c <= cycleNum + 1; c++) {
-    for (const evt of EKIHI_EVENTS) {
-      const evtDay = c * 10 + evt.offset;
-      if (evtDay > daysSince) return { label: evt.label, date: offsetDate(EKIHI_BASE, evtDay) };
-    }
+  for (let i = 1; i <= 15; i++) {
+    const date = offsetDate(today, i);
+    const label = getEkihiLabel(date);
+    if (label) return { label, date };
   }
   return null;
 }

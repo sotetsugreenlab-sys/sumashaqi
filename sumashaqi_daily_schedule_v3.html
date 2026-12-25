@@ -318,11 +318,7 @@ const CSV_URL = `https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq?tqx=
 // 36日コース: 播種(0日)→30穴(7日)→5穴(17日)→刈取(36日)
 
 // 液肥管理
-const EKIHI_BASE = new Date(2026, 10, 17); // 2026-11-17（追肥の基準日）
-const EKIHI_EVENTS = [
-  { label: '追肥', offset: 0 },
-  { label: '入替', offset: 5 },
-];
+const IREKAE_BASE = new Date(2026, 11, 12); // 2026-12-12（土）液肥入替の基準日・14日ごと
 
 // 日付ユーティリティ
 function fmt(date) {
@@ -1089,12 +1085,11 @@ function renderTasks() {
 
 function renderEkihi() {
   const ms = new Date(viewDate.getFullYear(), viewDate.getMonth(), viewDate.getDate()).getTime();
-  const daysSinceBase = Math.round((ms - EKIHI_BASE.getTime()) / 86400000);
-  const cycleNum = Math.floor(daysSinceBase / 10);
-  const hit = EKIHI_EVENTS.find(e => (cycleNum * 10 + e.offset) === daysSinceBase);
+  const sinceIrekae = Math.round((ms - IREKAE_BASE.getTime()) / 86400000);
+  const label = (sinceIrekae >= 0 && sinceIrekae % 14 === 0) ? '入替' : null;
   const el = document.getElementById('ekihi-line');
-  if (hit) {
-    el.textContent = `液肥管理：${hit.label}`;
+  if (label) {
+    el.textContent = `液肥管理：${label}`;
     el.style.display = '';
   } else {
     el.style.display = 'none';

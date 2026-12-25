@@ -130,8 +130,8 @@ body { font-family: sans-serif; background: #f7f7f5; min-height: 100vh; padding:
   <div class="col-card">
     <div class="col-title rocket">🥬 ワイルドルッコラ</div>
     <div class="item-list">
-      <div class="item"><div class="item-dot"></div><div>播種：<span class="num-green">130培地</span></div></div>
-      <div class="item"><div class="item-dot"></div><div>32穴へ：合格品 <span class="num-green">96培地</span>（3ボード）</div></div>
+      <div class="item"><div class="item-dot"></div><div>播種：<span class="num-green">90培地</span></div></div>
+      <div class="item"><div class="item-dot"></div><div>32穴へ：合格品 <span class="num-green">64培地</span>（2ボード）</div></div>
     </div>
   </div>
 </div>
@@ -148,7 +148,7 @@ body { font-family: sans-serif; background: #f7f7f5; min-height: 100vh; padding:
       <div class="tl-left"><div class="tl-dot dark"></div><div class="tl-line"></div></div>
       <div class="tl-day">0日目</div>
       <div class="tl-text"><strong>播種</strong>　1培地ごとに播種<br>
-        <span style="font-size:12px;color:#888">🌿 バジル <span class="num-green">10粒</span>／培地　🥬 ルッコラ <span class="num-green">8粒</span>／培地</span><br>
+        <span style="font-size:12px;color:#888">🌿 バジル <span class="num-green">10粒</span>／培地　🥬 ワイルドルッコラ <span class="num-green">8粒</span>／培地</span><br>
         水のみ・黒い板をかぶせて遮光</div>
     </div>
     <div class="tl-item">
@@ -157,8 +157,13 @@ body { font-family: sans-serif; background: #f7f7f5; min-height: 100vh; padding:
       <div class="tl-text"><strong>遮光板を外す</strong>　光に当てる<br><span style="color:#aaa;font-size:12px">例：1日播種→4日に外す</span></div>
     </div>
     <div class="tl-item">
+      <div class="tl-left"><div class="tl-dot" style="background:#1a7a5e"></div><div class="tl-line"></div></div>
+      <div class="tl-day">9日目〜</div>
+      <div class="tl-text"><strong>液肥追肥開始</strong>　液肥原液を<span class="num-green">10倍</span>に薄めた液肥で追肥<br><span style="color:#aaa;font-size:12px">10日目以降も同様に続ける</span></div>
+    </div>
+    <div class="tl-item">
       <div class="tl-left"><div class="tl-dot" style="background:#3D7A50"></div></div>
-      <div class="tl-day">12日目</div>
+      <div class="tl-day">バジル 12日目 / ワイルドルッコラ 11日目</div>
       <div class="tl-text"><strong>選別 → 32穴へ移植</strong><br>各培地から芽が<span class="num-green">5本以上</span>あるものだけ合格
         <div style="text-align:center;margin-top:8px">
           <img src="board_32hole.png" alt="32穴ボード" style="width:100%;max-width:200px;border-radius:10px;box-shadow:0 2px 8px rgba(0,0,0,0.12)">
@@ -171,26 +176,23 @@ body { font-family: sans-serif; background: #f7f7f5; min-height: 100vh; padding:
 
 <!-- 工程 -->
 <div class="section-title">③ 工程</div>
-<div class="two-col">
-  <div class="col-card">
-    <div class="col-title basil">🌿 バジル</div>
-    <div class="flow-col">
-      <div class="flow-step sow">播種<br><span class="flow-days">12</span>日間</div>
-      <div class="flow-arrow">↓</div>
-      <div class="flow-step mid">32穴<br><span class="flow-days">10</span>日間</div>
-      <div class="flow-arrow">↓</div>
-      <div class="flow-step harvest">10穴<br>刈取まで</div>
-    </div>
+<div style="display:flex;gap:4px;margin-bottom:10px;align-items:stretch">
+  <div style="flex:1;text-align:center;background:#EEEDFE;border-radius:10px;padding:0.6rem 0.3rem">
+    <div style="font-size:12px;font-weight:700;color:#534AB7">播種</div>
+    <div style="font-size:14px;font-weight:700;color:#1a1a1a;margin:2px 0">バジル <span style="font-size:16px">12</span>日<br>ワイルドルッコラ <span style="font-size:16px">11</span>日</div>
+    <div style="font-size:10px;color:#999">3日目に<br>遮光板外す</div>
   </div>
-  <div class="col-card">
-    <div class="col-title rocket">🥬 ワイルドルッコラ</div>
-    <div class="flow-col">
-      <div class="flow-step sow">播種<br><span class="flow-days">12</span>日間</div>
-      <div class="flow-arrow">↓</div>
-      <div class="flow-step mid">32穴<br><span class="flow-days">10</span>日間</div>
-      <div class="flow-arrow">↓</div>
-      <div class="flow-step harvest">10穴<br>刈取まで</div>
-    </div>
+  <div style="flex:1;text-align:center;background:#EEEDFE;border-radius:10px;padding:0.6rem 0.3rem">
+    <div style="font-size:12px;font-weight:700;color:#534AB7">32穴</div>
+    <div style="font-size:18px;font-weight:700;color:#1a1a1a;margin:2px 0">10<span style="font-size:12px">日間</span></div>
+  </div>
+  <div style="flex:1;text-align:center;background:#EEEDFE;border-radius:10px;padding:0.6rem 0.3rem">
+    <div style="font-size:12px;font-weight:700;color:#534AB7">10穴</div>
+    <div style="font-size:13px;font-weight:700;color:#1a1a1a;margin:4px 0">刈取<br>まで</div>
+  </div>
+  <div style="flex:1;text-align:center;background:#FAECE7;border-radius:10px;padding:0.6rem 0.3rem">
+    <div style="font-size:12px;font-weight:700;color:#993C1D">刈取</div>
+    <div style="font-size:11px;color:#993C1D;margin:4px 0;font-weight:600"> </div>
   </div>
 </div>
 
@@ -202,35 +204,75 @@ body { font-family: sans-serif; background: #f7f7f5; min-height: 100vh; padding:
     <div style="font-size:11px;color:#888;margin-top:4px">10穴ボード</div>
   </div>
   <div class="item-list">
-    <div class="item"><div class="item-dot blue"></div><div>バジル・ルッコラともに<strong>32穴ボード → 10穴ボード</strong>に移植</div></div>
+    <div class="item"><div class="item-dot blue"></div><div>バジル・ワイルドルッコラともに<strong>32穴ボード → 10穴ボード</strong>に移植</div></div>
+    <div class="item"><div class="item-dot"></div><div>移植目標：バジル <span class="num-green">60株</span>・ワイルドルッコラ <span class="num-green">60株</span></div></div>
     <div class="item"><div class="item-dot gray"></div><div>移植が多すぎる日は、古い順に<strong>2日に分けて移してOK</strong></div></div>
   </div>
 </div>
 
 <!-- 刈取・出荷 -->
-<div class="section-title">⑤ 刈取・出荷</div>
+<div class="section-title">⑤ 日常管理</div>
 <div class="card">
   <div class="item-list">
-    <div class="item"><div class="item-dot"></div><div>大きい順に並んでいるので<strong>大きい方から刈取</strong></div></div>
-    <div class="item"><div class="item-dot red"></div><div><strong>出さないもの（エラー）</strong>：茎の変色・黒い点があるもの</div></div>
-    <div class="item"><div class="item-dot"></div><div><span class="tag-rocket">ルッコラ</span>　蕾は袋詰め時にカット<br><span style="color:#aaa;font-size:12px">（パウチ後に見つけた場合はそのままでOK）</span></div></div>
+    <div class="item"><div class="item-dot blue"></div><div><strong>バジルLED（棚外側）</strong>：出勤時に<strong>消灯</strong>、<strong>13時に点灯</strong></div></div>
+    <div class="item"><div class="item-dot gray"></div><div>13時の液肥管理と合わせて実施（15分以内のズレはOK）</div></div>
   </div>
-  <div class="note-box">
-    📏 袋の高さは<span class="num"> 35cm </span>まで<br>
-    📦 袋詰めは<strong>縦置きで統一</strong>
+</div>
+
+<div class="section-title">⑥ 刈取・出荷</div>
+<div class="card">
+  <div class="timeline">
+    <div class="tl-item">
+      <div class="tl-left"><div class="tl-dot dark"></div><div class="tl-line"></div></div>
+      <div class="tl-day">① 刈取</div>
+      <div class="tl-text"><strong>ボードごと全量刈り取る</strong><br>
+        <span style="font-size:12px;color:#888">根の切り方はフリルレタスと同じ</span></div>
+    </div>
+    <div class="tl-item">
+      <div class="tl-left"><div class="tl-dot" style="background:#534AB7"></div><div class="tl-line"></div></div>
+      <div class="tl-day">② トリミング</div>
+      <div class="tl-text"><strong>ボードから外す前にトリミング</strong><br>
+        葉に虫がいないか確認する<br>
+        <span class="tag-basil">バジル</span>　衝撃で黒くなりやすい。パウチは<strong>刈取日</strong>に行うこと<br>
+        <span class="tag-rocket">ルッコラ</span>　蕾は袋詰め時にカット</div>
+    </div>
+    <div class="tl-item">
+      <div class="tl-left"><div class="tl-dot" style="background:#3D7A50"></div><div class="tl-line"></div></div>
+      <div class="tl-day">③ カット</div>
+      <div class="tl-text">ボードに保持したまま<strong>スポンジから5mm</strong>のところで刈り取る<br>
+        <span style="font-size:12px;color:#888">トレイを用意してトレイの上に落とす</span></div>
+    </div>
+    <div class="tl-item">
+      <div class="tl-left"><div class="tl-dot" style="background:#CC6600"></div><div class="tl-line"></div></div>
+      <div class="tl-day">④ 袋詰め</div>
+      <div class="tl-text">重量を計測して<strong>22〜25g</strong>で袋詰めしてパウチ<br>
+        <span style="font-size:12px;color:#888">📏 袋の高さは35cmまで。袋詰めは縦置きで統一</span></div>
+    </div>
+    <div class="tl-item">
+      <div class="tl-left"><div class="tl-dot" style="background:#888"></div><div class="tl-line"></div></div>
+      <div class="tl-day">⑤ スポンジ廃棄</div>
+      <div class="tl-text">スポンジは<strong>ビニール袋にまとめて</strong>入れ、口を縛って捨てる</div>
+    </div>
+    <div class="tl-item">
+      <div class="tl-left"><div class="tl-dot" style="background:#2272B5"></div></div>
+      <div class="tl-day">⑥ 洗浄</div>
+      <div class="tl-text">ボードは水で洗浄する<br>
+        <strong>流しをハイターで洗浄</strong>する（虫が残らないように）</div>
+    </div>
   </div>
-  <div class="warn-box">
-    <span class="important-badge">注意</span><span class="tag-basil">バジル</span>　衝撃で黒くなりやすい<br>
-    パウチは<strong>刈取日</strong>に行うこと
+  <div class="warn-box" style="margin-top:8px">
+    <span class="important-badge">注意</span><strong>出さないもの（エラー）</strong>：茎の変色・黒い点があるもの
   </div>
 </div>
 
 <!-- 出荷基準 -->
-<div class="section-title">⑥ 出荷基準（重量・袋詰め）</div>
+<div class="section-title">⑦ 出荷基準（重量・袋詰め）</div>
+
+<div style="font-weight:700;font-size:14px;color:#534AB7;margin:8px 0 6px;">🏨 ローゼン向け</div>
 <div class="card">
   <div class="item-list">
     <div class="item"><div class="item-dot"></div><div>パッケージの<strong>相鉄マークの上</strong>までハーブが届く高さ</div></div>
-    <div class="item"><div class="item-dot blue"></div><div>現在の目安：<span class="num-blue">1株 25g〜</span>（バジル・ワイルドルッコラ共通）</div></div>
+    <div class="item"><div class="item-dot blue"></div><div>現在の目安：<span class="num-blue">22〜25g</span>（バジル・ワイルドルッコラ共通）</div></div>
     <div class="item"><div class="item-dot gray"></div><div style="color:#888">本来の目標：40g前後。今後大きくしながら戻していく</div></div>
   </div>
   <div class="note-box" style="margin-top:10px">
@@ -241,8 +283,24 @@ body { font-family: sans-serif; background: #f7f7f5; min-height: 100vh; padding:
   </div>
 </div>
 
+<div style="font-weight:700;font-size:14px;color:#065F46;margin:12px 0 6px;">🏨 シェラトン向け</div>
+<div class="card">
+  <div class="item-list">
+    <div class="item"><div class="item-dot red"></div><div><strong>スポンジなし</strong>で出荷（12/16〜）</div></div>
+    <div class="item"><div class="item-dot"></div><div><span class="tag-rocket">ルッコラ</span>　<span class="num-blue">105〜110g</span> で袋詰めしてパウチ</div></div>
+    <div class="item"><div class="item-dot"></div><div><span class="tag-basil">バジル</span>　<span class="num-blue">20〜22g</span> で袋詰めしてパウチ</div></div>
+  </div>
+  <div class="note-box" style="margin-top:10px">
+    📦 透明ボードン袋で袋詰め・パウチ
+  </div>
+  <div class="warn-box" style="margin-top:8px">
+    <span class="important-badge">保管</span><span class="tag-rocket">ルッコラ</span>　出荷前は<strong>玄関（夜間・寒い場所）</strong>で保管<br>
+    <span style="font-size:12px;color:#aaa">鮮度維持のため。暖かくなる時期までに専用保管庫を準備予定</span>
+  </div>
+</div>
+
 <!-- 報告入力 -->
-<div class="section-title">⑦ 報告入力（アプリ）</div>
+<div class="section-title">⑧ 報告入力（アプリ）</div>
 <div class="card">
   <div class="item-list">
     <div class="item"><div class="item-dot blue"></div><div>アプリの<strong>「報告入力」→「🌿 ハーブ刈取」</strong>セクションから入力</div></div>

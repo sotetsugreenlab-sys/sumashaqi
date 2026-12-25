@@ -49,18 +49,57 @@ body { font-family: sans-serif; background: #f7f7f5; padding: 1rem 0.75rem 2rem;
 .ac-speed .mc-box { width: 20px; height: 20px; }
 .ac-speed .mc-label { font-size: 12px; }
 
-/* 液肥 */
-.liquid-current { font-size: 13px; color: #666; margin-bottom: 12px; }
-.liquid-current strong { font-size: 22px; font-weight: 700; color: #185FA5; margin: 0 2px; }
-.liquid-action { display: flex; align-items: center; gap: 10px; padding: 10px 0; border-bottom: 1px solid #f0f0ee; }
-.liquid-action:last-child { border-bottom: none; }
-.liquid-input { width: 70px; font-size: 16px; font-weight: 600; padding: 6px 8px; border: 1.5px solid #ddd; border-radius: 10px; text-align: center; background: #fafafa; color: #1a1a1a; }
-.liquid-input:focus { outline: none; border-color: #185FA5; }
-.liquid-action-label { font-size: 14px; color: #444; flex: 1; }
-.liquid-btn { font-size: 13px; padding: 7px 16px; border-radius: 10px; border: none; cursor: pointer; font-weight: 700; flex-shrink: 0; }
-.liquid-btn-minus { background: #E6F1FB; color: #185FA5; }
-.liquid-btn-plus  { background: #EAF3DE; color: #3B6D11; }
-.liquid-btn:active { opacity: 0.75; }
+/* 液肥管理 */
+.orange-tank { background: #FFF4E6; border: 2px solid #F97316; border-radius: 14px; padding: 12px 14px; margin-bottom: 14px; display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.orange-tank-label { font-size: 12px; font-weight: 700; color: #9A3412; flex: 0 0 100%; margin-bottom: 2px; }
+.orange-tank-amount { font-size: 28px; font-weight: 700; color: #EA580C; line-height: 1; }
+.orange-tank-unit { font-size: 14px; color: #9A3412; align-self: flex-end; padding-bottom: 2px; }
+.orange-tank-spacer { flex: 1; }
+.orange-add-input { width: 72px; font-size: 16px; font-weight: 600; padding: 6px 8px; border: 1.5px solid #F97316; border-radius: 10px; text-align: center; background: #fff; color: #1a1a1a; }
+.orange-add-input:focus { outline: none; border-color: #EA580C; }
+.orange-add-btn { padding: 8px 14px; font-size: 14px; font-weight: 700; background: #F97316; color: #fff; border: none; border-radius: 10px; cursor: pointer; flex-shrink: 0; }
+.orange-add-btn:active { opacity: 0.75; }
+.orange-divider { border: none; border-top: 1.5px dashed #FBD38D; margin: 10px 0 14px; }
+.tank-tabs { display: flex; gap: 6px; margin-bottom: 12px; }
+.tank-tab { flex: 1; padding: 8px 4px; font-size: 14px; font-weight: 700; text-align: center; border-radius: 10px; border: 2px solid #e5e5e3; color: #888; background: #f7f7f5; cursor: pointer; transition: all 0.15s; }
+.tank-tab.active { background: #185FA5; border-color: #185FA5; color: #fff; }
+.tank-panel { display: none; }
+.tank-panel.active { display: block; }
+.tank-input-row { display: flex; align-items: center; gap: 8px; padding: 8px 0; border-bottom: 1px solid #f0f0ee; }
+.tank-input-row:last-of-type { border-bottom: none; }
+.tank-lbl { font-size: 12px; color: #555; min-width: 72px; flex-shrink: 0; }
+.tank-num { width: 80px; font-size: 16px; font-weight: 600; padding: 6px 8px; border: 1.5px solid #ddd; border-radius: 10px; text-align: center; background: #fafafa; color: #1a1a1a; }
+.tank-num:focus { outline: none; border-color: #185FA5; }
+.tank-unit { font-size: 13px; color: #aaa; }
+.tank-ph-warn { font-size: 13px; font-weight: 700; color: #DC2626; background: #FEF2F2; border-radius: 8px; padding: 4px 10px; flex: 1; display: none; }
+.tank-result { margin-top: 10px; padding: 12px; border-radius: 12px; background: #EBF4FF; }
+.tank-result-title { font-size: 11px; font-weight: 700; color: #185FA5; letter-spacing: 0.06em; margin-bottom: 8px; }
+.tank-add-row { font-size: 15px; font-weight: 600; color: #1a1a1a; margin-bottom: 4px; }
+.tank-add-row strong { font-size: 20px; color: #185FA5; margin: 0 2px; }
+.tank-out-range { font-size: 13px; color: #DC2626; }
+.tank-save-row { margin-top: 12px; display: flex; align-items: center; gap: 10px; }
+.tank-save-btn { flex: 1; padding: 12px; font-size: 14px; font-weight: 700; background: #3D7A50; color: #fff; border: none; border-radius: 12px; cursor: pointer; }
+.tank-save-btn:active { opacity: 0.75; }
+.tank-saved-msg { font-size: 13px; color: #3D7A50; font-weight: 600; display: none; }
+.tank-saved-msg.show { display: block; }
+
+/* 播種 */
+.sow-crop { padding: 10px 0; border-bottom: 1px solid #f0f0ee; }
+.sow-crop:last-of-type { border-bottom: none; }
+.sow-crop-name { font-size: 13px; font-weight: 700; color: #3D7A50; margin-bottom: 8px; }
+.sow-row { display: flex; align-items: center; gap: 8px; margin-bottom: 6px; flex-wrap: wrap; }
+.sow-lbl { font-size: 12px; color: #777; min-width: 36px; }
+.sow-input { font-size: 15px; padding: 6px 10px; border: 1.5px solid #ddd; border-radius: 10px; background: #fafafa; color: #1a1a1a; flex: 1; min-width: 80px; }
+.sow-input:focus { outline: none; border-color: #3D7A50; }
+.sow-num { width: 68px; font-size: 15px; padding: 6px 8px; border: 1.5px solid #ddd; border-radius: 10px; text-align: center; background: #fafafa; color: #1a1a1a; }
+.sow-num:focus { outline: none; border-color: #3D7A50; }
+.sow-select { font-size: 14px; padding: 6px 10px; border: 1.5px solid #ddd; border-radius: 10px; background: #fafafa; color: #1a1a1a; flex: 1; }
+.sow-select:focus { outline: none; border-color: #3D7A50; }
+.sow-save-row { margin-top: 12px; display: flex; align-items: center; gap: 10px; }
+.sow-save-btn { flex: 1; padding: 11px; font-size: 14px; font-weight: 700; background: #3D7A50; color: #fff; border: none; border-radius: 12px; cursor: pointer; }
+.sow-save-btn:active { opacity: 0.75; }
+.sow-saved-msg { font-size: 13px; color: #3D7A50; font-weight: 600; display: none; }
+.sow-saved-msg.show { display: block; }
 
 /* 刈り取り入力 */
 .hc-day-header { font-size: 12px; font-weight: 700; color: #fff; background: #993C1D; border-radius: 8px; padding: 4px 10px; margin: 8px 0 6px; display: inline-block; }
@@ -78,6 +117,33 @@ body { font-family: sans-serif; background: #f7f7f5; padding: 1rem 0.75rem 2rem;
 .hc-total.ok   { color: #3B6D11; background: #EAF3DE; }
 .hc-total.over { color: #993C1D; background: #FAECE7; }
 .hc-divider { border: none; border-top: 2px dashed #e0e0dc; margin: 14px 0; }
+
+/* 移植記録 */
+.trans-tab-btn { padding: 6px 16px; border: 1.5px solid #3B6D11; border-radius: 20px; background: #fff; color: #3B6D11; font-size: 13px; font-weight: 700; cursor: pointer; }
+.trans-tab-btn.active { background: #3B6D11; color: #fff; }
+.trans-crop-card { border: 1.5px solid #e0e0da; border-radius: 12px; padding: 12px; margin-bottom: 10px; }
+.trans-crop-card:last-of-type { margin-bottom: 0; }
+.trans-crop-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; }
+.trans-crop-name { font-size: 13px; font-weight: 700; color: #3B6D11; }
+.trans-avail { font-size: 12px; padding: 3px 9px; border-radius: 20px; background: #EAF3DE; color: #3B6D11; }
+.trans-avail.warn { background: #FEF3C7; color: #92400E; }
+.trans-base-row { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; }
+.trans-base-lbl { font-size: 12px; color: #888; white-space: nowrap; }
+.trans-action-row { display: flex; align-items: center; gap: 8px; margin-bottom: 6px; flex-wrap: wrap; }
+.trans-ok-btn { background: #f5f5f3; color: #555; border: 1.5px solid #ccc; border-radius: 10px; padding: 6px 16px; font-size: 13px; font-weight: 700; cursor: pointer; }
+.trans-ok-btn.selected { background: #3B6D11; color: #fff; border-color: #3B6D11; }
+.borrow-row { display: flex; align-items: center; gap: 6px; padding: 4px 0; }
+.borrow-date-wrap { position: relative; display: inline-block; }
+.borrow-date-hint { position: absolute; inset: 1.5px; display: none; align-items: center; padding: 0 10px; border-radius: 7px; background: #fafafa; color: #999; font-size: 14px; pointer-events: none; }
+.borrow-date-wrap .borrow-date-in:invalid + .borrow-date-hint { display: flex; }
+.borrow-date-in { font-size: 14px; border: 1.5px solid #ddd; border-radius: 8px; padding: 5px 8px; background: #fafafa; color: #1a1a1a; }
+.borrow-count-in { width: 65px; font-size: 16px; font-weight: 600; border: 1.5px solid #ddd; border-radius: 8px; padding: 5px 8px; text-align: center; background: #fafafa; color: #1a1a1a; }
+.borrow-del-btn { background: none; border: none; color: #ccc; font-size: 18px; cursor: pointer; padding: 0 4px; }
+.add-borrow-btn { background: none; border: 1.5px dashed #3B6D11; color: #3B6D11; border-radius: 10px; padding: 4px 12px; font-size: 12px; cursor: pointer; }
+.trans-saved { font-size: 12px; color: #3B6D11; background: #EAF3DE; border-radius: 8px; padding: 5px 10px; margin: 6px 0; display: none; }
+.trans-saved.show { display: block; }
+.trans-save-btn { width: 100%; padding: 11px; font-size: 14px; font-weight: 700; background: #3B6D11; color: #fff; border: none; border-radius: 12px; cursor: pointer; margin-top: 12px; }
+.trans-save-btn:active { opacity: 0.75; }
 
 /* ハーブ刈取 */
 .herb-header { font-size: 12px; font-weight: 700; color: #fff; background: #3B6D11; border-radius: 8px; padding: 4px 10px; margin: 8px 0 6px; display: inline-block; }
@@ -113,18 +179,132 @@ body { font-family: sans-serif; background: #f7f7f5; padding: 1rem 0.75rem 2rem;
 <div class="section" id="evening-check-wrap"></div>
 
 <div class="section">
-  <div class="section-label">⚖️ 液肥</div>
-  <div class="liquid-current">現在 貯液 <strong id="liquid-display">--</strong> ℓ</div>
-  <div class="liquid-action">
-    <input type="number" id="liquid-used" class="liquid-input" placeholder="0" min="0" step="0.1">
-    <span class="liquid-action-label">ℓ 使用</span>
-    <button class="liquid-btn liquid-btn-minus" onclick="adjustLiquid(-1)">送信 −</button>
+  <div class="section-label">🌱 播種</div>
+
+  <div class="sow-crop">
+    <div class="sow-crop-name">🥬 フリルレタス（スマシャキ）</div>
+    <div class="sow-row">
+      <span class="sow-lbl">担当</span>
+      <input type="text" id="sow-sm-staff" class="sow-input" placeholder="名前">
+    </div>
+    <div class="sow-row">
+      <span class="sow-lbl">水温</span>
+      <input type="number" id="sow-sm-temp" class="sow-num" step="0.1" placeholder="—">
+      <span style="font-size:13px;color:#aaa">℃</span>
+    </div>
+    <div class="sow-row">
+      <span class="sow-lbl">置き場所</span>
+      <select id="sow-sm-loc" class="sow-select" onchange="onSowLocChange()">
+        <option value="">— 選択 —</option>
+        <option>1段目A</option><option>1段目B</option>
+        <option>2段目A</option><option>2段目B</option>
+        <option>3段目A</option><option>3段目B</option>
+        <option>4段目A</option><option>4段目B</option>
+      </select>
+    </div>
+    <div class="sow-row">
+      <span class="sow-lbl">メモ</span>
+      <input type="text" id="sow-sm-memo" class="sow-input" placeholder="例：実験で6粒播種×35キューブ、30穴のまま刈取まで成長">
+    </div>
   </div>
-  <div class="liquid-action">
-    <input type="number" id="liquid-made" class="liquid-input" placeholder="0" min="0" step="0.1">
-    <span class="liquid-action-label">ℓ 追加</span>
-    <button class="liquid-btn liquid-btn-plus" onclick="adjustLiquid(1)">送信 ＋</button>
+
+  <div class="sow-crop">
+    <div class="sow-crop-name">🌿 バジル</div>
+    <div class="sow-row">
+      <span class="sow-lbl">担当</span>
+      <input type="text" id="sow-ba-staff" class="sow-input" placeholder="名前">
+    </div>
+    <div class="sow-row">
+      <span class="sow-lbl">メモ</span>
+      <input type="text" id="sow-ba-memo" class="sow-input" placeholder="例：実験で6粒播種×35キューブ、30穴のまま刈取まで成長">
+    </div>
   </div>
+
+  <div class="sow-crop">
+    <div class="sow-crop-name">🌱 ワイルドルッコラ</div>
+    <div class="sow-row">
+      <span class="sow-lbl">担当</span>
+      <input type="text" id="sow-wr-staff" class="sow-input" placeholder="名前">
+    </div>
+    <div class="sow-row">
+      <span class="sow-lbl">メモ</span>
+      <input type="text" id="sow-wr-memo" class="sow-input" placeholder="例：実験で6粒播種×35キューブ、30穴のまま刈取まで成長">
+    </div>
+  </div>
+
+  <div class="sow-save-row">
+    <button class="sow-save-btn" onclick="saveSowing()">📝 記録する</button>
+    <span class="sow-saved-msg" id="sow-saved-msg">✅ 保存しました</span>
+  </div>
+</div>
+
+<div class="section" id="liquid-section">
+  <div class="section-label">⚖️ 液肥管理</div>
+  <div id="liquid-replace-banner" style="display:none;background:#FEF3C7;border:1.5px solid #F59E0B;border-radius:10px;padding:12px 14px;margin-bottom:12px;font-size:14px;color:#92400E;font-weight:600;">
+    🔄 今日は液肥入替の日です。通常の液肥管理は不要です。
+  </div>
+  <div id="liquid-inputs-wrap">
+  <div style="background:#FFF8E1;border:1px solid #F0D98A;border-radius:8px;padding:8px 10px;font-size:12px;line-height:1.7;color:#7A5C00;margin-bottom:12px">
+    ※ タンクごとに「記録する」を押す！<br>
+    1-Aが終わったら記録、1-Bが終わったら記録、のようにお願いします。
+  </div>
+  <div class="orange-tank">
+    <div class="orange-tank-label">🟠 オレンジ貯液タンク 残量</div>
+    <div class="orange-tank-amount" id="orange-amount">--</div>
+    <div class="orange-tank-unit">ℓ</div>
+    <div class="orange-tank-spacer"></div>
+    <input type="number" id="orange-add-input" class="orange-add-input" placeholder="0" min="0" step="1">
+    <span style="font-size:13px;color:#9A3412">ℓ</span>
+    <button class="orange-add-btn" onclick="addOrangeTank()">＋ 追加</button>
+  </div>
+  <hr class="orange-divider">
+  <div class="tank-tabs">
+    <div class="tank-tab active" onclick="switchTank(0)">1-A</div>
+    <div class="tank-tab" onclick="switchTank(1)">1-B</div>
+    <div class="tank-tab" onclick="switchTank(2)">2-A</div>
+    <div class="tank-tab" onclick="switchTank(3)">2-B</div>
+  </div>
+  <div class="tank-panel active" id="tp-0">
+    <div class="tank-input-row"><span class="tank-lbl">pH</span><input type="number" id="ph-0" class="tank-num" step="0.1" placeholder="—" oninput="calcTank(0)"><div id="phw-0" class="tank-ph-warn">⚠️ ダウン剤 60cc 使用</div></div>
+    <div class="tank-input-row"><span class="tank-lbl">EC</span><input type="number" id="ec-0" class="tank-num" step="0.01" placeholder="—" oninput="calcTank(0)"></div>
+    <div class="tank-input-row"><span class="tank-lbl">0段マス残量</span><input type="number" id="vl-0" class="tank-num" step="10" placeholder="—" oninput="calcTank(0)"><span class="tank-unit">ℓ</span></div>
+    <div id="res-0" class="tank-result" style="display:none"></div>
+    <div class="tank-save-row">
+      <button class="tank-save-btn" id="tank-save-btn-0" onclick="saveTankData(0)">📝 記録する</button>
+      <span class="tank-saved-msg" id="tank-saved-msg-0">✅ 保存しました</span>
+    </div>
+  </div>
+  <div class="tank-panel" id="tp-1">
+    <div class="tank-input-row"><span class="tank-lbl">pH</span><input type="number" id="ph-1" class="tank-num" step="0.1" placeholder="—" oninput="calcTank(1)"><div id="phw-1" class="tank-ph-warn">⚠️ ダウン剤 60cc 使用</div></div>
+    <div class="tank-input-row"><span class="tank-lbl">EC</span><input type="number" id="ec-1" class="tank-num" step="0.01" placeholder="—" oninput="calcTank(1)"></div>
+    <div class="tank-input-row"><span class="tank-lbl">0段マス残量</span><input type="number" id="vl-1" class="tank-num" step="10" placeholder="—" oninput="calcTank(1)"><span class="tank-unit">ℓ</span></div>
+    <div id="res-1" class="tank-result" style="display:none"></div>
+    <div class="tank-save-row">
+      <button class="tank-save-btn" id="tank-save-btn-1" onclick="saveTankData(1)">📝 記録する</button>
+      <span class="tank-saved-msg" id="tank-saved-msg-1">✅ 保存しました</span>
+    </div>
+  </div>
+  <div class="tank-panel" id="tp-2">
+    <div class="tank-input-row"><span class="tank-lbl">pH</span><input type="number" id="ph-2" class="tank-num" step="0.1" placeholder="—" oninput="calcTank(2)"><div id="phw-2" class="tank-ph-warn">⚠️ ダウン剤 60cc 使用</div></div>
+    <div class="tank-input-row"><span class="tank-lbl">EC</span><input type="number" id="ec-2" class="tank-num" step="0.01" placeholder="—" oninput="calcTank(2)"></div>
+    <div class="tank-input-row"><span class="tank-lbl">0段マス残量</span><input type="number" id="vl-2" class="tank-num" step="10" placeholder="—" oninput="calcTank(2)"><span class="tank-unit">ℓ</span></div>
+    <div id="res-2" class="tank-result" style="display:none"></div>
+    <div class="tank-save-row">
+      <button class="tank-save-btn" id="tank-save-btn-2" onclick="saveTankData(2)">📝 記録する</button>
+      <span class="tank-saved-msg" id="tank-saved-msg-2">✅ 保存しました</span>
+    </div>
+  </div>
+  <div class="tank-panel" id="tp-3">
+    <div class="tank-input-row"><span class="tank-lbl">pH</span><input type="number" id="ph-3" class="tank-num" step="0.1" placeholder="—" oninput="calcTank(3)"><div id="phw-3" class="tank-ph-warn">⚠️ ダウン剤 60cc 使用</div></div>
+    <div class="tank-input-row"><span class="tank-lbl">EC</span><input type="number" id="ec-3" class="tank-num" step="0.01" placeholder="—" oninput="calcTank(3)"></div>
+    <div class="tank-input-row"><span class="tank-lbl">0段マス残量</span><input type="number" id="vl-3" class="tank-num" step="10" placeholder="—" oninput="calcTank(3)"><span class="tank-unit">ℓ</span></div>
+    <div id="res-3" class="tank-result" style="display:none"></div>
+    <div class="tank-save-row">
+      <button class="tank-save-btn" id="tank-save-btn-3" onclick="saveTankData(3)">📝 記録する</button>
+      <span class="tank-saved-msg" id="tank-saved-msg-3">✅ 保存しました</span>
+    </div>
+  </div>
+  </div><!-- /liquid-inputs-wrap -->
 </div>
 
 <div class="section">
@@ -268,6 +448,149 @@ body { font-family: sans-serif; background: #f7f7f5; padding: 1rem 0.75rem 2rem;
   <div class="herb-saved" id="herb-saved">保存しました ✓</div>
 </div>
 
+<div class="section">
+  <div class="section-label">🌿 移植記録</div>
+  <div style="background:#FFF8E1;border:1px solid #F0D98A;border-radius:8px;padding:8px 10px;font-size:12px;line-height:1.7;color:#7A5C00;margin-bottom:12px">
+    ※ 問題なく移植できた時 → 「ばっちり」ボタン<br>
+    ※ 前借りなどした場合 → 「借用追加」<br>
+    ※ 必ず「保存」を押す！<br>
+    ※ 32穴や10穴はタブを切り替えて入力してください。
+  </div>
+  <div style="display:flex;gap:8px;margin-bottom:12px">
+    <button class="trans-tab-btn active" id="trans-tab-32" onclick="switchTransTab('32')">32穴移植</button>
+    <button class="trans-tab-btn" id="trans-tab-10" onclick="switchTransTab('10')">10穴移植</button>
+  </div>
+
+  <!-- 32穴パネル -->
+  <div id="trans-32-panel">
+    <div class="trans-crop-card">
+      <div class="trans-crop-head">
+        <span class="trans-crop-name">🌿 バジル</span>
+        <span id="trans-32-basil-avail" class="trans-avail">読み込み中...</span>
+      </div>
+      <div class="trans-base-row">
+        <span class="trans-base-lbl">基準播種日</span>
+        <input type="date" id="trans-32-basil-base" class="borrow-date-in" onchange="onBaseChange('32','basil')">
+      </div>
+      <div class="trans-action-row">
+        <button class="trans-ok-btn" id="trans-32-basil-ok" onclick="toggleTransOk('32','basil')">ばっちり👌</button>
+        <button class="add-borrow-btn" onclick="addBorrow('32','basil')">＋ 借用追加</button>
+      </div>
+      <div id="trans-32-basil-borrows"></div>
+    </div>
+    <div class="trans-crop-card">
+      <div class="trans-crop-head">
+        <span class="trans-crop-name">🌱 ワイルドルッコラ</span>
+        <span id="trans-32-wild-avail" class="trans-avail">読み込み中...</span>
+      </div>
+      <div class="trans-base-row">
+        <span class="trans-base-lbl">基準播種日</span>
+        <input type="date" id="trans-32-wild-base" class="borrow-date-in" onchange="onBaseChange('32','wild')">
+      </div>
+      <div class="trans-action-row">
+        <button class="trans-ok-btn" id="trans-32-wild-ok" onclick="toggleTransOk('32','wild')">ばっちり👌</button>
+        <button class="add-borrow-btn" onclick="addBorrow('32','wild')">＋ 借用追加</button>
+      </div>
+      <div id="trans-32-wild-borrows"></div>
+    </div>
+  </div>
+
+  <!-- 10穴パネル -->
+  <div id="trans-10-panel" style="display:none">
+    <div class="trans-crop-card">
+      <div class="trans-crop-head">
+        <span class="trans-crop-name">🌿 バジル</span>
+        <span id="trans-10-basil-avail" class="trans-avail">読み込み中...</span>
+      </div>
+      <div class="trans-base-row">
+        <span class="trans-base-lbl">基準播種日</span>
+        <input type="date" id="trans-10-basil-base" class="borrow-date-in" onchange="onBaseChange('10','basil')">
+      </div>
+      <div class="trans-action-row">
+        <button class="trans-ok-btn" id="trans-10-basil-ok" onclick="toggleTransOk('10','basil')">ばっちり👌</button>
+        <button class="add-borrow-btn" onclick="addBorrow('10','basil')">＋ 借用追加</button>
+      </div>
+      <div id="trans-10-basil-borrows"></div>
+    </div>
+    <div class="trans-crop-card">
+      <div class="trans-crop-head">
+        <span class="trans-crop-name">🌱 ワイルドルッコラ</span>
+        <span id="trans-10-wild-avail" class="trans-avail">読み込み中...</span>
+      </div>
+      <div class="trans-base-row">
+        <span class="trans-base-lbl">基準播種日</span>
+        <input type="date" id="trans-10-wild-base" class="borrow-date-in" onchange="onBaseChange('10','wild')">
+      </div>
+      <div class="trans-action-row">
+        <button class="trans-ok-btn" id="trans-10-wild-ok" onclick="toggleTransOk('10','wild')">ばっちり👌</button>
+        <button class="add-borrow-btn" onclick="addBorrow('10','wild')">＋ 借用追加</button>
+      </div>
+      <div id="trans-10-wild-borrows"></div>
+    </div>
+  </div>
+
+  <button class="trans-save-btn" onclick="saveTransplant()">保存</button>
+  <div class="trans-saved" id="trans-saved">保存しました ✓</div>
+</div>
+
+<div class="section">
+  <div class="section-label">🥬 フリルレタス（スマシャキ）移植記録</div>
+  <div style="background:#FFF8E1;border:1px solid #F0D98A;border-radius:8px;padding:8px 10px;font-size:12px;line-height:1.7;color:#7A5C00;margin-bottom:12px">
+    ※ 問題なく移植できた時 → 「ばっちり」ボタン<br>
+    ※ 前借りなどした場合 → 「借用追加」<br>
+    ※ 必ず「保存」を押す！<br>
+    ※ 32穴や4穴/5穴はタブを切り替えて入力してください。
+  </div>
+  <div style="display:flex;gap:8px;margin-bottom:12px">
+    <button class="trans-tab-btn active" id="sm-tab-32" onclick="switchSmTab('32')">32穴移植</button>
+    <button class="trans-tab-btn" id="sm-tab-4" onclick="switchSmTab('4')">4穴/5穴移植</button>
+  </div>
+
+  <!-- 32穴パネル -->
+  <div id="sm-32-panel">
+    <div class="trans-crop-card">
+      <div class="trans-crop-head">
+        <span class="trans-crop-name">🥬 フリルレタス（スマシャキ）</span>
+        <span id="sm-32-avail" class="trans-avail">読み込み中...</span>
+      </div>
+      <div class="trans-base-row">
+        <span class="trans-base-lbl">基準播種日</span>
+        <input type="date" id="sm-32-base" class="borrow-date-in" onchange="onSmBaseChange('32')">
+      </div>
+      <div class="trans-action-row">
+        <button class="trans-ok-btn" id="sm-32-ok" onclick="toggleSmOk('32')">ばっちり👌</button>
+        <button class="add-borrow-btn" onclick="addSmBorrow('32')">＋ 借用追加</button>
+      </div>
+      <div id="sm-32-borrows"></div>
+    </div>
+  </div>
+
+  <!-- 4穴/5穴パネル -->
+  <div id="sm-4-panel" style="display:none">
+    <div id="sm-board-banner" style="text-align:center;font-size:15px;font-weight:700;padding:8px 12px;border-radius:8px;margin-bottom:10px;background:#E8F5E9;color:#2E7D32">
+      今日の移植: 読み込み中...
+    </div>
+    <div class="trans-crop-card">
+      <div class="trans-crop-head">
+        <span class="trans-crop-name">🥬 フリルレタス（スマシャキ）</span>
+        <span id="sm-4-avail" class="trans-avail">読み込み中...</span>
+      </div>
+      <div class="trans-base-row">
+        <span class="trans-base-lbl">基準播種日</span>
+        <input type="date" id="sm-4-base" class="borrow-date-in" onchange="onSmBaseChange('4')">
+      </div>
+      <div class="trans-action-row">
+        <button class="trans-ok-btn" id="sm-4-ok" onclick="toggleSmOk('4')">ばっちり👌</button>
+        <button class="add-borrow-btn" onclick="addSmBorrow('4')">＋ 借用追加</button>
+      </div>
+      <div id="sm-4-borrows"></div>
+    </div>
+  </div>
+
+  <button class="trans-save-btn" onclick="saveSmTransplant()">保存</button>
+  <div class="trans-saved" id="sm-trans-saved">保存しました ✓</div>
+</div>
+
 <script>
 const db = supabase.createClient(
   'https://pqoexlikdviqqgdnzuud.supabase.co',
@@ -310,36 +633,303 @@ function renderHeader() {
     ? '' : `<button class="back-today" onclick="goToday()">今日に戻る</button>`;
 }
 
-// ===== 液肥 =====
-let liquidAmount = 0;
+// ===== 液肥管理 =====
+const LQ_T1 = [
+  {mn:2.25,mx:2.30,f:[40,35,35,30,30,25,25,20,20],w:[60,55,45,40,30,25,15,10,0]},
+  {mn:2.31,mx:2.35,f:[35,35,30,30,25,25,20,20,15],w:[65,55,50,40,35,25,20,10,5]},
+  {mn:2.36,mx:2.40,f:[35,30,30,25,25,20,20,15,15],w:[65,60,50,45,35,30,20,15,5]},
+  {mn:2.41,mx:2.45,f:[30,30,25,20,20,15,15,10,10],w:[70,60,55,50,40,35,25,20,10]},
+  {mn:2.46,mx:2.50,f:[30,25,20,20,20,15,10,10,5], w:[70,65,60,50,40,35,30,20,15]},
+  {mn:2.51,mx:2.55,f:[25,20,20,15,15,10,10,5,5],  w:[75,70,60,55,45,40,30,25,15]},
+  {mn:2.56,mx:2.60,f:[20,20,15,15,10,10,5,5,0],   w:[80,70,65,55,50,40,35,25,20]},
+  {mn:2.61,mx:2.65,f:[20,15,15,10,10,5,5,0,0],    w:[80,75,65,60,50,45,35,30,20]},
+  {mn:2.66,mx:2.70,f:[15,15,10,10,5,5,0,0,0],     w:[85,75,70,60,55,45,40,30,20]},
+  {mn:2.71,mx:2.75,f:[15,10,10,5,5,0,0,0,0],      w:[85,80,70,65,55,50,40,30,20]},
+];
+const LQ_T2 = [
+  {mn:2.06,mx:2.10,f:[35,35,30,30,30,25,25,20,20],w:[65,55,50,40,30,25,15,10,0]},
+  {mn:2.11,mx:2.15,f:[35,30,30,25,25,20,20,20,15],w:[65,60,50,45,35,30,20,10,5]},
+  {mn:2.16,mx:2.20,f:[30,30,25,25,20,20,20,15,10],w:[70,60,55,45,40,30,20,15,10]},
+  {mn:2.21,mx:2.25,f:[30,25,25,20,20,15,15,10,10],w:[70,65,55,50,40,35,25,20,10]},
+  {mn:2.26,mx:2.30,f:[25,25,20,20,15,15,10,10,5], w:[75,65,60,50,45,35,30,20,15]},
+  {mn:2.31,mx:2.35,f:[25,20,20,15,15,10,10,5,5],  w:[75,70,60,55,45,40,30,25,15]},
+  {mn:2.36,mx:2.40,f:[20,15,15,10,10,5,5,0,0],    w:[80,75,65,60,50,45,35,30,20]},
+  {mn:2.41,mx:2.45,f:[20,15,10,10,10,5,0,0,0],    w:[80,75,70,60,50,45,40,30,20]},
+  {mn:2.46,mx:2.50,f:[15,10,10,5,5,0,0,0,0],      w:[85,80,70,65,55,50,40,30,20]},
+  {mn:2.51,mx:2.55,f:[10,10,10,5,0,0,0,0,0],      w:[90,80,70,65,60,50,40,30,20]},
+];
 
-async function loadLiquid() {
-  const { data } = await db.from('liquid_log').select('delta');
-  liquidAmount = (data || []).reduce((s, r) => s + (r.delta || 0), 0);
-  renderLiquid();
+function lookupTank(tableNum, ec, vol) {
+  const table = tableNum === 1 ? LQ_T1 : LQ_T2;
+  const row = table.find(r => ec >= r.mn - 0.001 && ec <= r.mx + 0.001);
+  if (!row) return null;
+  const clamped = Math.max(400, Math.min(480, Math.round(vol / 10) * 10));
+  const idx = (clamped - 400) / 10;
+  return { f: row.f[idx], w: row.w[idx] };
 }
 
-function renderLiquid() {
-  const v = Math.round(liquidAmount * 10) / 10;
-  document.getElementById('liquid-display').textContent = v % 1 === 0 ? v : v.toFixed(1);
+function switchTank(idx) {
+  document.querySelectorAll('.tank-tab').forEach((t,i) => t.classList.toggle('active', i===idx));
+  document.querySelectorAll('.tank-panel').forEach((p,i) => p.classList.toggle('active', i===idx));
 }
 
-async function adjustLiquid(sign) {
-  const inputId = sign < 0 ? 'liquid-used' : 'liquid-made';
-  const val = parseFloat(document.getElementById(inputId).value);
+// ===== 播種 =====
+let sowRowId = null;
+let sowLocNoteId = null; // lot_notes id for the placement note in tana
+
+const SOW_MEMO_PREFIX = '播種メモ: ';
+const SOW_MEMO_CROP = { sm: 'sumashaqi', ba: 'バジル', wr: 'ワイルドロケット' };
+
+async function saveSowMemos(targetDate) {
+  for (const k of Object.keys(SOW_MEMO_CROP)) {
+    const text = document.getElementById('sow-' + k + '-memo').value.trim();
+    const crop = SOW_MEMO_CROP[k];
+    const { data } = await db.from('lot_notes').select('id')
+      .eq('crop', crop).eq('sow_date', targetDate).like('note', SOW_MEMO_PREFIX + '%').limit(1);
+    const id = data?.[0]?.id;
+    if (text && id) await db.from('lot_notes').update({ note: SOW_MEMO_PREFIX + text }).eq('id', id);
+    else if (text) await db.from('lot_notes').insert({ crop, sow_date: targetDate, note: SOW_MEMO_PREFIX + text });
+    else if (id) await db.from('lot_notes').delete().eq('id', id);
+  }
+}
+
+async function loadSowing() {
+  sowRowId = null;
+  sowLocNoteId = null;
+  const targetDate = toDateStr(viewDate);
+  // 播種記録
+  const { data } = await db.from('lot_notes')
+    .select('id,note').eq('crop','sowing_record').eq('sow_date', targetDate).limit(1);
+  if (toDateStr(viewDate) !== targetDate) return;
+  const fields = { 'sow-sm-staff':'', 'sow-sm-temp':'', 'sow-sm-loc':'', 'sow-ba-staff':'', 'sow-wr-staff':'' };
+  if (data?.[0]) {
+    sowRowId = data[0].id;
+    try {
+      const s = JSON.parse(data[0].note);
+      if (s.sm_staff) fields['sow-sm-staff'] = s.sm_staff;
+      if (s.sm_temp)  fields['sow-sm-temp']  = s.sm_temp;
+      if (s.sm_loc)   fields['sow-sm-loc']   = s.sm_loc;
+      if (s.ba_staff) fields['sow-ba-staff'] = s.ba_staff;
+      if (s.wr_staff) fields['sow-wr-staff'] = s.wr_staff;
+    } catch(e) {}
+  }
+  Object.entries(fields).forEach(([id, val]) => {
+    const el = document.getElementById(id);
+    if (el && document.activeElement !== el) el.value = val;
+  });
+  // 播種メモ（今日の作業のカードと連動）
+  for (const k of Object.keys(SOW_MEMO_CROP)) {
+    const { data: md } = await db.from('lot_notes').select('note')
+      .eq('crop', SOW_MEMO_CROP[k]).eq('sow_date', targetDate).like('note', SOW_MEMO_PREFIX + '%').limit(1);
+    const el = document.getElementById('sow-' + k + '-memo');
+    if (el && document.activeElement !== el) el.value = md?.[0] ? md[0].note.slice(SOW_MEMO_PREFIX.length) : '';
+  }
+  // 置き場所ノートのID（更新用）
+  const { data: nd } = await db.from('lot_notes')
+    .select('id').eq('crop','sumashaqi').eq('sow_date', targetDate)
+    .like('note', '置き場所:%').limit(1);
+  if (nd?.[0]) sowLocNoteId = nd[0].id;
+}
+
+function onSowLocChange() {
+  // リアルタイム変更通知（保存は記録するボタン）
+}
+
+async function saveSowing() {
+  const targetDate = toDateStr(viewDate);
+  const sm_staff = document.getElementById('sow-sm-staff').value.trim();
+  const sm_temp  = document.getElementById('sow-sm-temp').value;
+  const sm_loc   = document.getElementById('sow-sm-loc').value;
+  const ba_staff = document.getElementById('sow-ba-staff').value.trim();
+  const wr_staff = document.getElementById('sow-wr-staff').value.trim();
+  const note = JSON.stringify({ sm_staff, sm_temp: sm_temp ? parseFloat(sm_temp) : null, sm_loc, ba_staff, wr_staff });
+  if (sowRowId) {
+    await db.from('lot_notes').update({ note }).eq('id', sowRowId);
+  } else {
+    const { data } = await db.from('lot_notes')
+      .insert({ crop: 'sowing_record', sow_date: targetDate, note }).select('id');
+    if (data?.[0]) sowRowId = data[0].id;
+  }
+  // 置き場所 → tana.htmlのメモ（crop: 'sumashaqi'）に自動反映
+  if (sm_loc) {
+    const locNote = `置き場所: ${sm_loc}`;
+    if (sowLocNoteId) {
+      await db.from('lot_notes').update({ note: locNote }).eq('id', sowLocNoteId);
+    } else {
+      const { data: nd } = await db.from('lot_notes')
+        .insert({ crop: 'sumashaqi', sow_date: targetDate, note: locNote }).select('id');
+      if (nd?.[0]) sowLocNoteId = nd[0].id;
+    }
+  }
+  await saveSowMemos(targetDate);
+  const msg = document.getElementById('sow-saved-msg');
+  msg.classList.add('show');
+  setTimeout(() => msg.classList.remove('show'), 2000);
+}
+
+// ===== オレンジ貯液タンク =====
+let orangeAmount = 0;
+let orangeRowId = null;
+
+function renderOrange() {
+  const v = Math.round(orangeAmount * 10) / 10;
+  document.getElementById('orange-amount').textContent = v % 1 === 0 ? v : v.toFixed(1);
+}
+
+async function loadOrangeTank() {
+  const { data } = await db.from('lot_notes')
+    .select('id,note').eq('crop','orange_tank').eq('sow_date','global').limit(1);
+  if (data && data[0]) {
+    orangeRowId = data[0].id;
+    try { orangeAmount = JSON.parse(data[0].note).amount || 0; } catch(e) {}
+  } else {
+    // 初期値 700L
+    orangeAmount = 700;
+    const { data: ins } = await db.from('lot_notes')
+      .insert({ crop: 'orange_tank', sow_date: 'global', note: JSON.stringify({ amount: 700 }) }).select('id');
+    if (ins?.[0]) orangeRowId = ins[0].id;
+  }
+  renderOrange();
+}
+
+async function saveOrangeAmount() {
+  const note = JSON.stringify({ amount: orangeAmount });
+  if (orangeRowId) {
+    await db.from('lot_notes').update({ note }).eq('id', orangeRowId);
+  } else {
+    const { data } = await db.from('lot_notes')
+      .insert({ crop: 'orange_tank', sow_date: 'global', note }).select('id');
+    if (data?.[0]) orangeRowId = data[0].id;
+  }
+}
+
+async function addOrangeTank() {
+  const val = parseFloat(document.getElementById('orange-add-input').value);
   if (!val || val <= 0) return;
-  const { error } = await db.from('liquid_log').insert({ delta: sign * val });
-  if (error) { console.error(error); return; }
-  document.getElementById(inputId).value = '';
-  liquidAmount += sign * val;
-  renderLiquid();
+  orangeAmount += val;
+  document.getElementById('orange-add-input').value = '';
+  renderOrange();
+  await saveOrangeAmount();
 }
 
-db.channel('liquid_changes')
-  .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'liquid_log' }, p => {
-    liquidAmount += p.new.delta;
-    renderLiquid();
-  }).subscribe();
+// ===== 4タンク =====
+const TANK_NAMES = ['1-A','1-B','2-A','2-B'];
+let tankRowId = null;
+
+function isLiquidReplaceDay(date) {
+  const base = new Date('2026-12-12T00:00:00');
+  const d = date instanceof Date ? date : new Date(date + 'T00:00:00');
+  const diff = Math.round((d - base) / 86400000);
+  return diff >= 0 && diff % 14 === 0;
+}
+
+function applyLiquidReplaceState() {
+  const isReplace = isLiquidReplaceDay(viewDate);
+  document.getElementById('liquid-replace-banner').style.display = isReplace ? '' : 'none';
+  const wrap = document.getElementById('liquid-inputs-wrap');
+  wrap.style.opacity = isReplace ? '0.4' : '';
+  wrap.querySelectorAll('input, button').forEach(el => { el.disabled = isReplace; });
+}
+
+let savedTanks = [null, null, null, null];
+
+async function loadTankData() {
+  applyLiquidReplaceState();
+  savedTanks = [null, null, null, null];
+  const targetDate = toDateStr(viewDate);
+  const { data } = await db.from('lot_notes')
+    .select('id,note').eq('crop','liquid_tank').eq('sow_date', targetDate).limit(1);
+  if (toDateStr(viewDate) !== targetDate) return;
+  if (data && data[0]) {
+    tankRowId = data[0].id;
+    try {
+      const saved = JSON.parse(data[0].note);
+      (saved.tanks || []).forEach((t, i) => {
+        if (t.ph != null || t.ec != null || t.vol != null) savedTanks[i] = t;
+        if (t.ph != null) document.getElementById('ph-'+i).value = t.ph;
+        if (t.ec != null) document.getElementById('ec-'+i).value = t.ec;
+        if (t.vol != null) document.getElementById('vl-'+i).value = t.vol;
+        calcTank(i);
+      });
+    } catch(e) {}
+  } else {
+    tankRowId = null;
+  }
+}
+
+function readTank(i) {
+  const ph  = parseFloat(document.getElementById('ph-'+i).value);
+  const ec  = parseFloat(document.getElementById('ec-'+i).value);
+  const vol = parseFloat(document.getElementById('vl-'+i).value);
+  const rec = (!isNaN(ec) && !isNaN(vol)) ? lookupTank(i < 2 ? 1 : 2, ec, vol) : null;
+  return {
+    name: TANK_NAMES[i],
+    ph:  isNaN(ph)  ? null : ph,
+    ec:  isNaN(ec)  ? null : ec,
+    vol: isNaN(vol) ? null : vol,
+    recF: rec ? rec.f : null,
+    recW: rec ? rec.w : null,
+    phWarn: !isNaN(ph) && ph >= 6.0,
+  };
+}
+
+function updateSaveBtnLabel(i) {
+  const f = readTank(i).recF;
+  document.getElementById('tank-save-btn-'+i).textContent = f > 0
+    ? `📝 ${TANK_NAMES[i]} を記録する（液肥 ${f}L 貯液から引く）`
+    : `📝 ${TANK_NAMES[i]} を記録する`;
+}
+
+async function saveTankData(i) {
+  const tank = readTank(i);
+  const prevF = (savedTanks[i] && savedTanks[i].recF) || 0;
+  const delta = (tank.recF || 0) - prevF;
+  if (delta !== 0) {
+    orangeAmount = Math.max(0, orangeAmount - delta);
+    renderOrange();
+    await saveOrangeAmount();
+  }
+  savedTanks[i] = tank;
+  const tanks = TANK_NAMES.map((name, k) => savedTanks[k] || { name, ph: null, ec: null, vol: null, recF: null, recW: null, phWarn: false });
+  const used = tanks.reduce((sum, t) => sum + (t.recF || 0), 0);
+  const note = JSON.stringify({ tanks, usedFromOrange: used, savedAt: new Date().toISOString() });
+  const targetDate = toDateStr(viewDate);
+  if (tankRowId) {
+    await db.from('lot_notes').update({ note }).eq('id', tankRowId);
+  } else {
+    const { data } = await db.from('lot_notes')
+      .insert({ crop: 'liquid_tank', sow_date: targetDate, note }).select('id');
+    if (data?.[0]) tankRowId = data[0].id;
+  }
+  const msg = document.getElementById('tank-saved-msg-'+i);
+  msg.classList.add('show');
+  setTimeout(() => msg.classList.remove('show'), 2000);
+}
+
+function calcTank(idx) {
+  const ph  = parseFloat(document.getElementById('ph-'+idx).value);
+  const ec  = parseFloat(document.getElementById('ec-'+idx).value);
+  const vol = parseFloat(document.getElementById('vl-'+idx).value);
+  const phw = document.getElementById('phw-'+idx);
+  phw.style.display = (!isNaN(ph) && ph >= 6.0) ? 'block' : 'none';
+  const res = document.getElementById('res-'+idx);
+  const tbl = idx < 2 ? 1 : 2;
+  if (!isNaN(ec) && !isNaN(vol)) {
+    const r = lookupTank(tbl, ec, vol);
+    if (r) {
+      res.style.display = 'block';
+      res.innerHTML = `<div class="tank-result-title">やるべき管理</div>
+        <div class="tank-add-row">液肥 <strong>${r.f}</strong> L 足す</div>
+        <div class="tank-add-row">水　 <strong>${r.w}</strong> L 足す</div>`;
+    } else {
+      res.style.display = 'block';
+      res.innerHTML = `<div class="tank-out-range">EC値が範囲外です（栽培棚${tbl}の表: ${tbl===1?'2.25〜2.75':'2.06〜2.55'}）</div>`;
+    }
+  } else {
+    res.style.display = 'none';
+  }
+  updateSaveBtnLabel(idx);
+}
 
 // ===== エアコン共通レンダリング =====
 function renderAcRow(itemId, state, toggleFn, tempFn) {
@@ -377,10 +967,8 @@ const MC_ITEMS = [
   { id: 'ac',       type: 'ac', label: 'エアコン' },
   { id: 'fan',      label: '換気扇 よし' },
   { id: 'temp',     label: '室温 確認（22.5〜23.5℃、棚1-A は24.5℃）' },
-  { id: 'led_auto', type: 'led_auto', label: '' },
-  { id: 'led_on',   type: 'led_on',   label: '' },
   { id: 'cycle',    label: 'サイクルマーク よし' },
-  { id: 'mc_basil', label: 'バジルLED（OFF）よし' },
+  { id: 'mc_basil', label: 'バジルLED（OFF）よし→13時点灯忘れない' },
   { id: 'mc_handover', label: '引継チェック' },
 ];
 
@@ -490,7 +1078,10 @@ const EC_ITEMS = [
   { id: 'ec_cycle', label: 'LEDサイクルマーク よし' },
   { id: 'ec_ac',    type: 'ac', label: 'エアコン' },
   { id: 'ec_fan',   label: '換気扇 よし' },
-  { id: 'ec_basil', label: 'バジルLED（ON）よし' },
+  { id: 'ec_basil',   label: 'バジルLED（ON）よし(13時〜)' },
+  { id: 'ec_rocket',  label: 'ルッコラを玄関（寒い場所）へ移動' },
+  { id: 'ec_gomibukuro', label: 'ゴミ袋捨てる' },
+  { id: 'ec_haiter',  label: '流しの排水溝ハイター' },
   { id: 'ec_sheet', type: 'sheet', label: '🧼 シート洗い（前半）' },
 ];
 
@@ -767,6 +1358,432 @@ function updateHerbTotal(herb) {
   }
 }
 
+// ===== 移植記録 =====
+// バジル・ルッコラ共通: 播種90株・32穴64株（2ボード）目標
+// 32穴期間: バジル12日・ルッコラ11日
+const TRANS_BASE_COUNT = { basil: 90, wild: 90 };
+const TRANS_TARGETS    = { '32': { basil: 64, wild: 64 }, '10': { basil: 60, wild: 60 } };
+const TRANS_BASE_DAYS  = { '32': { basil: 12, wild: 11 }, '10': { basil: 22, wild: 21 } };
+
+let transRowId = null;
+let transState = {
+  t32: { basil: { ok: false, borrows: [] }, wild: { ok: false, borrows: [] } },
+  t10: { basil: { ok: false, borrows: [] }, wild: { ok: false, borrows: [] } }
+};
+
+function switchTransTab(tab) {
+  document.getElementById('trans-32-panel').style.display = tab === '32' ? '' : 'none';
+  document.getElementById('trans-10-panel').style.display = tab === '10' ? '' : 'none';
+  document.getElementById('trans-tab-32').classList.toggle('active', tab === '32');
+  document.getElementById('trans-tab-10').classList.toggle('active', tab === '10');
+}
+
+function getTransBaseDefault(phase, crop) {
+  const days = TRANS_BASE_DAYS[phase][crop];
+  return toDateStr(addDays(viewDate, -days));
+}
+
+function toggleTransOk(phase, crop) {
+  const c = transState[`t${phase}`][crop];
+  c.ok = !c.ok;
+  document.getElementById(`trans-${phase}-${crop}-ok`).classList.toggle('selected', c.ok);
+}
+
+function updateBorrowDate(phase, crop, idx, val) {
+  transState[`t${phase}`][crop].borrows[idx].date = val;
+  updateTransAvail(phase, crop);
+}
+function updateBorrowCount(phase, crop, idx, val) {
+  transState[`t${phase}`][crop].borrows[idx].count = parseInt(val) || 0;
+  updateTransAvail(phase, crop);
+}
+
+function addBorrow(phase, crop) {
+  transState[`t${phase}`][crop].borrows.push({ date: '', count: 0 });
+  renderTransBorrows(phase, crop);
+}
+function removeBorrow(phase, crop, idx) {
+  transState[`t${phase}`][crop].borrows.splice(idx, 1);
+  renderTransBorrows(phase, crop);
+  updateTransAvail(phase, crop);
+}
+
+function renderTransBorrows(phase, crop) {
+  const borrows = transState[`t${phase}`][crop].borrows;
+  const container = document.getElementById(`trans-${phase}-${crop}-borrows`);
+  container.innerHTML = borrows.map((b, i) => `
+    <div class="borrow-row">
+      <span class="borrow-date-wrap"><input type="date" class="borrow-date-in" required value="${b.date}"
+        onchange="updateBorrowDate('${phase}','${crop}',${i},this.value)"><span class="borrow-date-hint">播種日を選択</span></span>
+      <input type="number" class="borrow-count-in" value="${b.count || ''}" placeholder="株数" min="1"
+        oninput="updateBorrowCount('${phase}','${crop}',${i},this.value)">
+      <span style="font-size:13px;color:#777">株借用</span>
+      <button class="borrow-del-btn" onclick="removeBorrow('${phase}','${crop}',${i})">✕</button>
+    </div>
+  `).join('');
+}
+
+async function updateTransAvail(phase, crop) {
+  const baseDate = document.getElementById(`trans-${phase}-${crop}-base`).value;
+  const el = document.getElementById(`trans-${phase}-${crop}-avail`);
+  if (!baseDate) { el.textContent = '播種日を選択してください'; el.className = 'trans-avail'; return; }
+
+  // 過去30日分のtransplant_recordを検索し、このbaseDate播種分が借用されていないか確認
+  const rangeFrom = toDateStr(addDays(new Date(baseDate + 'T00:00:00'), -30));
+  const rangeTo   = toDateStr(addDays(new Date(baseDate + 'T00:00:00'), 30));
+  const { data } = await db.from('lot_notes')
+    .select('note,sow_date')
+    .eq('crop', 'transplant_record')
+    .gte('sow_date', rangeFrom)
+    .lte('sow_date', rangeTo);
+
+  let borrowed = 0;
+  if (data) {
+    for (const row of data) {
+      if (row.sow_date === toDateStr(viewDate)) continue; // 今日の自分自身は除く
+      try {
+        const n = JSON.parse(row.note);
+        const sub = n[`t${phase}`]?.[crop];
+        if (sub?.borrows) {
+          for (const b of sub.borrows) {
+            if (b.date === baseDate) borrowed += (parseInt(b.count) || 0);
+          }
+        }
+      } catch(e) {}
+    }
+  }
+
+  const baseCount = TRANS_BASE_COUNT[crop];
+  const available = baseCount - borrowed;
+  el.textContent = available === baseCount
+    ? `利用可能: ${baseCount}株`
+    : `利用可能: ${available}株 (${borrowed}株が他日に借用済)`;
+  el.className = 'trans-avail' + (available < TRANS_TARGETS[phase][crop] ? ' warn' : '');
+}
+
+function onBaseChange(phase, crop) {
+  updateTransAvail(phase, crop);
+}
+
+async function loadTransplant() {
+  transRowId = null;
+  transState = {
+    t32: { basil: { ok: false, borrows: [] }, wild: { ok: false, borrows: [] } },
+    t10: { basil: { ok: false, borrows: [] }, wild: { ok: false, borrows: [] } }
+  };
+  // デフォルト基準播種日をセット
+  for (const ph of ['32','10']) {
+    for (const cr of ['basil','wild']) {
+      const def = getTransBaseDefault(ph, cr);
+      document.getElementById(`trans-${ph}-${cr}-base`).value = def;
+      document.getElementById(`trans-${ph}-${cr}-ok`).classList.remove('selected');
+      document.getElementById(`trans-${ph}-${cr}-borrows`).innerHTML = '';
+    }
+  }
+
+  const { data } = await db.from('lot_notes')
+    .select('id,note')
+    .eq('crop', 'transplant_record')
+    .eq('sow_date', toDateStr(viewDate))
+    .limit(1);
+
+  if (data?.[0]) {
+    transRowId = data[0].id;
+    try {
+      const n = JSON.parse(data[0].note);
+      for (const ph of ['32','10']) {
+        for (const cr of ['basil','wild']) {
+          const sub = n[`t${ph}`]?.[cr];
+          if (sub) {
+            transState[`t${ph}`][cr] = sub;
+            if (sub.base) document.getElementById(`trans-${ph}-${cr}-base`).value = sub.base;
+            document.getElementById(`trans-${ph}-${cr}-ok`).classList.toggle('selected', !!sub.ok);
+            renderTransBorrows(ph, cr);
+          }
+        }
+      }
+    } catch(e) {}
+  }
+
+  for (const ph of ['32','10']) {
+    for (const cr of ['basil','wild']) updateTransAvail(ph, cr);
+  }
+}
+
+const TRANS_CROP_NAME = { basil: 'バジル', wild: 'ワイルドロケット' };
+const TRANS_NOTE_PREFIX = '🌿移植:';
+
+function transWorkShort() {
+  const d = viewDate;
+  return `${d.getMonth()+1}/${d.getDate()}`;
+}
+
+async function upsertTransNote(cropName, sowDate, matchKey, noteText) {
+  const { data: existing } = await db.from('lot_notes')
+    .select('id,note').eq('crop', cropName).eq('sow_date', sowDate);
+  const match = (existing || []).find(r => r.note && r.note.includes(matchKey));
+  if (match) {
+    await db.from('lot_notes').update({ note: noteText }).eq('id', match.id);
+  } else {
+    await db.from('lot_notes').insert({ crop: cropName, sow_date: sowDate, note: noteText });
+  }
+}
+
+async function syncTransNoteToLotNotes(ph, cr) {
+  const sub = transState[`t${ph}`][cr];
+  if (!sub.base) return;
+  const cropName = TRANS_CROP_NAME[cr];
+  const ws = transWorkShort();
+  const matchKey = `[${ws}] ${ph}穴`;
+
+  // 基準ロット（今日使う側）: ◎ or 借用した場合は借用元日付・株数を表示
+  const valid = sub.borrows.filter(b => b.date && b.count > 0);
+  const target = TRANS_TARGETS[ph][cr];
+  if (sub.ok || valid.length > 0) {
+    let baseNote;
+    if (valid.length > 0) {
+      const borrowDesc = valid.map(b => {
+        const d = new Date(b.date);
+        const label = `${d.getMonth()+1}/${d.getDate()}`;
+        return `${label}から前借り${parseInt(b.count)||0}株`;
+      }).join('・');
+      baseNote = `${TRANS_NOTE_PREFIX} [${ws}] ${ph}穴: ${borrowDesc}：${target}株OK`;
+    } else {
+      baseNote = `${TRANS_NOTE_PREFIX} [${ws}] ${ph}穴: ◎ ${target}株OK`;
+    }
+    await upsertTransNote(cropName, sub.base, matchKey, baseNote);
+  }
+
+  // 貸し出し側のロット: 何株取られたかを表示
+  for (const b of valid) {
+    const lent = parseInt(b.count) || 0;
+    await upsertTransNote(cropName, b.date, matchKey,
+      `${TRANS_NOTE_PREFIX} [${ws}] ${ph}穴: ${lent}株貸出`);
+  }
+}
+
+async function saveTransplant() {
+  for (const ph of ['32','10']) {
+    for (const cr of ['basil','wild']) {
+      transState[`t${ph}`][cr].base = document.getElementById(`trans-${ph}-${cr}-base`).value;
+    }
+  }
+  const note = JSON.stringify(transState);
+  if (transRowId) {
+    await db.from('lot_notes').update({ note }).eq('id', transRowId);
+  } else {
+    const { data } = await db.from('lot_notes')
+      .insert({ crop: 'transplant_record', sow_date: toDateStr(viewDate), note }).select('id');
+    if (data?.[0]) transRowId = data[0].id;
+  }
+  // today.html の +メモ欄にも反映
+  for (const ph of ['32','10']) {
+    for (const cr of ['basil','wild']) {
+      await syncTransNoteToLotNotes(ph, cr);
+    }
+  }
+  const msg = document.getElementById('trans-saved');
+  msg.classList.add('show');
+  setTimeout(() => msg.classList.remove('show'), 2000);
+}
+
+// ===== スマシャキ移植記録 =====
+const SM_BASE_COUNT = 230;
+const SM_TARGETS = { '32': 192, '4': 180 };
+const SM_BASE_DAYS = { '32': 6, '4': 16 };
+const SM_NOTE_PREFIX = '🌿移植:';
+// 4穴/5穴 交互スケジュール: 12/17=5穴, 12/18=4穴, 以降交互（1月最終決定予定）
+const SM_BOARD_BASE = new Date('2026-12-17T00:00:00');
+function getSmBoardType(date) {
+  const d = date instanceof Date ? date : new Date(date + 'T00:00:00');
+  const diff = Math.round((d - SM_BOARD_BASE) / 86400000);
+  return diff % 2 === 0 ? '5穴' : '4穴';
+}
+
+let smTransRowId = null;
+let smTransState = {
+  t32: { ok: false, borrows: [] },
+  t4:  { ok: false, borrows: [] }
+};
+
+function updateSmBoardBanner() {
+  const board = getSmBoardType(viewDate);
+  const el = document.getElementById('sm-board-banner');
+  if (!el) return;
+  const is4 = board === '4穴';
+  el.textContent = `今日の移植: ${board}ボード（32穴 10日栽培）`;
+  el.style.background = is4 ? '#E8F5E9' : '#E3F2FD';
+  el.style.color = is4 ? '#2E7D32' : '#1565C0';
+}
+
+function switchSmTab(tab) {
+  ['32','4'].forEach(t => {
+    document.getElementById(`sm-${t}-panel`).style.display = t === tab ? '' : 'none';
+    document.getElementById(`sm-tab-${t}`).classList.toggle('active', t === tab);
+  });
+  if (tab === '4') updateSmBoardBanner();
+}
+
+function getSmBaseDefault(ph) {
+  return toDateStr(addDays(viewDate, -SM_BASE_DAYS[ph]));
+}
+
+function toggleSmOk(ph) {
+  const sub = smTransState[`t${ph}`];
+  sub.ok = !sub.ok;
+  document.getElementById(`sm-${ph}-ok`).classList.toggle('selected', sub.ok);
+}
+
+function addSmBorrow(ph) {
+  smTransState[`t${ph}`].borrows.push({ date: getSmBaseDefault(ph), count: 0 });
+  renderSmBorrows(ph);
+}
+
+function removeSmBorrow(ph, idx) {
+  smTransState[`t${ph}`].borrows.splice(idx, 1);
+  renderSmBorrows(ph);
+  updateSmAvail(ph);
+}
+
+function updateSmBorrowDate(ph, idx, val) {
+  smTransState[`t${ph}`].borrows[idx].date = val;
+  updateSmAvail(ph);
+}
+
+function updateSmBorrowCount(ph, idx, val) {
+  smTransState[`t${ph}`].borrows[idx].count = parseInt(val) || 0;
+  updateSmAvail(ph);
+}
+
+function renderSmBorrows(ph) {
+  const borrows = smTransState[`t${ph}`].borrows;
+  document.getElementById(`sm-${ph}-borrows`).innerHTML = borrows.map((b, i) => `
+    <div class="borrow-row">
+      <span class="borrow-date-wrap"><input type="date" class="borrow-date-in" required value="${b.date||''}" onchange="updateSmBorrowDate('${ph}',${i},this.value)"><span class="borrow-date-hint">播種日を選択</span></span>
+      <input type="number" class="borrow-count-in" min="0" max="${SM_BASE_COUNT}" value="${b.count||''}" placeholder="株数" onchange="updateSmBorrowCount('${ph}',${i},this.value)">
+      <button class="borrow-del-btn" onclick="removeSmBorrow('${ph}',${i})">✕</button>
+    </div>`).join('');
+}
+
+function onSmBaseChange(ph) {
+  updateSmAvail(ph);
+}
+
+async function updateSmAvail(ph) {
+  const baseDate = document.getElementById(`sm-${ph}-base`).value;
+  const el = document.getElementById(`sm-${ph}-avail`);
+  if (!baseDate) { el.textContent = '播種日を選択'; return; }
+  // 過去30日のtransplant_sm_recordからこの播種日が貸し出された分を集計
+  const from = toDateStr(addDays(new Date(baseDate + 'T00:00:00'), -30));
+  const { data } = await db.from('lot_notes')
+    .select('note').eq('crop', 'transplant_sm_record')
+    .gte('sow_date', from);
+  let borrowed = 0;
+  (data || []).forEach(r => {
+    try {
+      const n = JSON.parse(r.note);
+      for (const p of ['32','4']) {
+        const sub = n[`t${p}`];
+        if (!sub) continue;
+        (sub.borrows || []).forEach(b => {
+          if (b.date === baseDate && b.count > 0) borrowed += parseInt(b.count) || 0;
+        });
+      }
+    } catch(e) {}
+  });
+  const available = SM_BASE_COUNT - borrowed;
+  el.textContent = available === SM_BASE_COUNT ? `利用可能: ${SM_BASE_COUNT}株` : `利用可能: ${available}株 (${borrowed}株が他日に借用済)`;
+  el.className = 'trans-avail' + (available < SM_TARGETS[ph] ? ' warn' : '');
+}
+
+async function upsertSmNote(sowDate, matchKey, noteText) {
+  const { data: existing } = await db.from('lot_notes')
+    .select('id,note').eq('crop', 'sumashaqi').eq('sow_date', sowDate);
+  const match = (existing || []).find(r => r.note && r.note.includes(matchKey));
+  if (match) {
+    await db.from('lot_notes').update({ note: noteText }).eq('id', match.id);
+  } else {
+    await db.from('lot_notes').insert({ crop: 'sumashaqi', sow_date: sowDate, note: noteText });
+  }
+}
+
+async function syncSmNoteToLotNotes(ph) {
+  const sub = smTransState[`t${ph}`];
+  const baseDate = document.getElementById(`sm-${ph}-base`).value;
+  if (!baseDate) return;
+  const ws = transWorkShort();
+  // 4穴フェーズの場合、実際の日付から4穴/5穴を判定してノートに記録
+  const boardLabel = ph === '4' ? getSmBoardType(viewDate) : `${ph}穴`;
+  const matchKey = `[${ws}] ${boardLabel}`;
+  const target = SM_TARGETS[ph];
+  const valid = sub.borrows.filter(b => b.date && b.count > 0);
+  if (sub.ok || valid.length > 0) {
+    let baseNote;
+    if (valid.length > 0) {
+      const borrowDesc = valid.map(b => {
+        const d = new Date(b.date);
+        const label = `${d.getMonth()+1}/${d.getDate()}`;
+        return `${label}から前借り${parseInt(b.count)||0}株`;
+      }).join('・');
+      baseNote = `${SM_NOTE_PREFIX} [${ws}] ${boardLabel}: ${borrowDesc}：${target}株OK`;
+    } else {
+      baseNote = `${SM_NOTE_PREFIX} [${ws}] ${boardLabel}: ◎ ${target}株OK`;
+    }
+    await upsertSmNote(baseDate, matchKey, baseNote);
+  }
+  for (const b of valid) {
+    const lent = parseInt(b.count) || 0;
+    await upsertSmNote(b.date, matchKey,
+      `${SM_NOTE_PREFIX} [${ws}] ${ph}穴: ${lent}株貸出`);
+  }
+}
+
+async function saveSmTransplant() {
+  const note = JSON.stringify(smTransState);
+  if (smTransRowId) {
+    await db.from('lot_notes').update({ note }).eq('id', smTransRowId);
+  } else {
+    const { data } = await db.from('lot_notes')
+      .insert({ crop: 'transplant_sm_record', sow_date: toDateStr(viewDate), note }).select('id');
+    if (data?.[0]) smTransRowId = data[0].id;
+  }
+  for (const ph of ['32','4']) {
+    await syncSmNoteToLotNotes(ph);
+  }
+  const msg = document.getElementById('sm-trans-saved');
+  msg.classList.add('show');
+  setTimeout(() => msg.classList.remove('show'), 2000);
+}
+
+async function loadSmTransplant() {
+  smTransRowId = null;
+  smTransState = { t32: { ok: false, borrows: [] }, t4: { ok: false, borrows: [] } };
+  updateSmBoardBanner();
+  for (const ph of ['32','4']) {
+    document.getElementById(`sm-${ph}-base`).value = getSmBaseDefault(ph);
+    document.getElementById(`sm-${ph}-ok`).classList.remove('selected');
+    document.getElementById(`sm-${ph}-borrows`).innerHTML = '';
+  }
+  const { data } = await db.from('lot_notes')
+    .select('id,note').eq('crop', 'transplant_sm_record')
+    .eq('sow_date', toDateStr(viewDate)).limit(1);
+  if (data?.[0]) {
+    smTransRowId = data[0].id;
+    try {
+      const n = JSON.parse(data[0].note);
+      for (const ph of ['32','4']) {
+        const sub = n[`t${ph}`];
+        if (sub) {
+          smTransState[`t${ph}`] = sub;
+          document.getElementById(`sm-${ph}-ok`).classList.toggle('selected', !!sub.ok);
+          renderSmBorrows(ph);
+        }
+      }
+    } catch(e) {}
+  }
+  for (const ph of ['32','4']) updateSmAvail(ph);
+}
+
 // ===== メイン =====
 function renderAll() {
   renderHeader();
@@ -778,9 +1795,18 @@ function renderAll() {
   initEveningCheck();
   loadHarvestCounts();
   loadHerbData();
+  tankRowId = null;
+  sowRowId = null;
+  sowLocNoteId = null;
+  loadSowing();
+  loadTankData();
+  loadOrangeTank();
+  transRowId = null;
+  loadTransplant();
+  smTransRowId = null;
+  loadSmTransplant();
 }
 
-loadLiquid();
 renderAll();
 </script>
 </body>

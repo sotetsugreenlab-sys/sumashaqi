@@ -23,117 +23,12 @@ body { font-family: sans-serif; background: #f7f7f5; min-height: 100vh; padding-
 .header-title { font-size: 17px; font-weight: 700; color: #1a1a1a; flex: 1; }
 .btn-settings { background: none; border: none; font-size: 20px; cursor: pointer; padding: 4px; }
 
-.content { padding: 1rem; max-width: 480px; margin: 0 auto; }
-
-/* トークン設定バナー */
-.token-banner {
-  background: #FFF9EC; border: 1px solid #F5D67B; border-radius: 12px;
-  padding: 12px 14px; margin-bottom: 12px; display: none;
-}
-.token-banner.show { display: block; }
-.token-banner-title { font-size: 13px; font-weight: 700; color: #8B6D11; margin-bottom: 6px; }
-.token-banner-desc { font-size: 12px; color: #8B6D11; line-height: 1.6; margin-bottom: 10px; }
-.token-banner-desc a { color: #534AB7; }
-.token-input-row { display: flex; gap: 8px; }
-.token-input {
-  flex: 1; border: 1px solid #e5e5e3; border-radius: 8px;
-  padding: 8px 10px; font-size: 13px; outline: none;
-}
-.token-input:focus { border-color: #534AB7; }
-.btn-token-save {
-  background: #534AB7; color: #fff; border: none;
-  border-radius: 8px; padding: 8px 14px; font-size: 13px;
-  font-weight: 600; cursor: pointer; white-space: nowrap;
-}
-
-/* カード */
-.pdf-card {
-  background: #fff; border-radius: 14px;
-  box-shadow: 0 1px 4px rgba(0,0,0,0.07);
-  padding: 1rem 1.1rem;
-  margin-bottom: 10px;
-  display: flex; align-items: center; gap: 12px;
-}
-.pdf-icon { font-size: 28px; flex-shrink: 0; }
-.pdf-info { flex: 1; min-width: 0; }
-.pdf-title { font-size: 15px; font-weight: 700; color: #1a1a1a; }
-.pdf-desc { font-size: 12px; color: #999; margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.pdf-actions { display: flex; gap: 8px; flex-shrink: 0; }
-
-.btn-print {
-  background: #534AB7; color: #fff;
-  border: none; border-radius: 10px;
-  padding: 8px 14px; font-size: 13px; font-weight: 600;
-  cursor: pointer; white-space: nowrap;
-}
-.btn-print:active { opacity: 0.8; }
-.btn-delete {
-  background: none; color: #ccc;
-  border: 1px solid #e5e5e3; border-radius: 10px;
-  padding: 8px 10px; font-size: 14px; cursor: pointer;
-}
-.btn-delete:active { color: #DC2626; border-color: #DC2626; }
-
-/* 追加ボタン */
-.btn-add {
-  display: flex; align-items: center; justify-content: center; gap: 8px;
-  width: 100%; padding: 1rem;
-  background: #fff; border: 2px dashed #d0cef5; border-radius: 14px;
-  color: #534AB7; font-size: 15px; font-weight: 600;
-  cursor: pointer; margin-top: 4px;
-}
-.btn-add:active { background: #f5f4ff; }
-
-/* 追加フォーム */
-.add-form {
-  background: #fff; border-radius: 14px;
-  box-shadow: 0 1px 4px rgba(0,0,0,0.07);
-  padding: 1rem 1.1rem; margin-bottom: 10px;
-  display: none;
-}
-.add-form.open { display: block; }
-.form-title { font-size: 14px; font-weight: 700; color: #534AB7; margin-bottom: 12px; }
-.form-field { margin-bottom: 10px; }
-.form-field label { font-size: 11px; color: #aaa; font-weight: 600; display: block; margin-bottom: 4px; }
-.form-field input {
-  width: 100%; border: 1px solid #e5e5e3; border-radius: 8px;
-  padding: 8px 10px; font-size: 14px; color: #1a1a1a;
-  outline: none; font-family: sans-serif;
-}
-.form-field input:focus { border-color: #534AB7; }
-
-/* ファイル選択 */
-.file-drop {
-  border: 2px dashed #d0cef5; border-radius: 10px;
-  padding: 20px; text-align: center; cursor: pointer;
-  color: #888; font-size: 13px; line-height: 1.6;
-  transition: background 0.15s;
-}
-.file-drop:active, .file-drop.dragover { background: #f5f4ff; border-color: #534AB7; }
-.file-drop .drop-icon { font-size: 32px; margin-bottom: 6px; }
-.file-drop input[type=file] { display: none; }
-.file-selected { background: #f5f4ff; border-color: #534AB7; color: #534AB7; }
-.file-selected .file-name { font-weight: 700; }
-
-.upload-progress {
-  display: none; margin-top: 8px;
-  font-size: 12px; color: #534AB7; text-align: center;
-}
-.upload-progress.show { display: block; }
-
-.form-or { text-align: center; font-size: 12px; color: #bbb; margin: 10px 0; }
-
-.form-actions { display: flex; gap: 8px; margin-top: 12px; }
-.btn-submit {
-  flex: 1; background: #534AB7; color: #fff;
-  border: none; border-radius: 10px;
-  padding: 10px; font-size: 14px; font-weight: 600; cursor: pointer;
-}
-.btn-submit:disabled { opacity: 0.4; cursor: default; }
-.btn-cancel {
-  background: none; color: #999; border: 1px solid #e5e5e3;
-  border-radius: 10px; padding: 10px 16px; font-size: 14px; cursor: pointer;
-}
+.content { padding: 1rem; max-width: 720px; margin: 0 auto; }
+.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 12px; }
+.tile { background: #fff; border: 1px solid #e5e5e3; border-radius: 12px; padding: 8px; cursor: pointer; display: flex; flex-direction: column; gap: 8px; -webkit-tap-highlight-color: transparent; }
+.tile:active { opacity: 0.8; }
+.tile img { width: 100%; aspect-ratio: 3/4; object-fit: contain; background: #f2f2f0; border-radius: 6px; display: block; }
+.tile-title { font-size: 13px; font-weight: 600; color: #1a1a1a; text-align: center; padding-bottom: 2px; }
 
 /* モーダル */
 .modal-overlay {
@@ -157,11 +52,16 @@ body { font-family: sans-serif; background: #f7f7f5; min-height: 100vh; padding-
 .modal-body { flex: 1; overflow: hidden; }
 .modal-body iframe { width: 100%; height: 100%; border: none; display: block; }
 
-/* 空状態 */
 .empty-state { text-align: center; padding: 3rem 1rem; color: #bbb; font-size: 14px; }
-.empty-state .empty-icon { font-size: 48px; margin-bottom: 12px; }
-
 .loading { text-align: center; padding: 2rem; color: #bbb; font-size: 14px; }
+@page { size: A4; margin: 0; }
+#print-area { display: none; }
+@media print {
+  body > *:not(#print-area) { display: none !important; }
+  #print-area { display: block; }
+  #print-area img { display: block; width: 100%; page-break-after: always; break-after: page; }
+  body { background: #fff; padding: 0; }
+}
 </style>
 </head>
 <body>
@@ -169,75 +69,20 @@ body { font-family: sans-serif; background: #f7f7f5; min-height: 100vh; padding-
 <div class="header">
   <a class="back-btn" href="index.html">← 戻る</a>
   <div class="header-title">🖨️ 印刷物</div>
-  <button class="btn-settings" onclick="toggleSettings()" title="GitHub設定">⚙️</button>
 </div>
 
 <div class="content">
-  <!-- トークン設定バナー -->
-  <div class="token-banner" id="token-banner">
-    <div class="token-banner-title">🔑 GitHubトークンを設定してください</div>
-    <div class="token-banner-desc">
-      PDFファイルをアップロードするにはGitHubトークンが必要です。<br>
-      <a href="https://github.com/settings/personal-access-tokens/new" target="_blank">こちら</a>で作成 →
-      Repository: <strong>sotetsugreenlab-sys/sumashaqi</strong>、
-      Permission: <strong>Contents → Read and Write</strong>
-    </div>
-    <div class="token-input-row">
-      <input type="password" class="token-input" id="token-input" placeholder="github_pat_...">
-      <button class="btn-token-save" onclick="saveToken()">保存</button>
-    </div>
-  </div>
-
   <div id="loading" class="loading">読み込み中...</div>
-  <div id="list"></div>
-
-  <!-- 追加フォーム -->
-  <div class="add-form" id="add-form">
-    <div class="form-title">＋ PDFを追加</div>
-
-    <!-- ファイルアップロード -->
-    <div class="form-field">
-      <label>PDFファイルを選ぶ</label>
-      <div class="file-drop" id="file-drop" onclick="document.getElementById('file-input').click()" ondragover="onDragOver(event)" ondrop="onDrop(event)">
-        <input type="file" id="file-input" accept=".pdf,application/pdf" onchange="onFileSelected(event)">
-        <div class="drop-icon">📄</div>
-        <div id="drop-label">タップしてPDFを選ぶ</div>
-      </div>
-      <div class="upload-progress" id="upload-progress">アップロード中...</div>
-    </div>
-
-    <div class="form-or">── または URL を直接貼る ──</div>
-
-    <div class="form-field">
-      <label>PDF の URL</label>
-      <input type="url" id="input-url" placeholder="https://...">
-    </div>
-
-    <div class="form-field">
-      <label>タイトル（必須）</label>
-      <input type="text" id="input-title" placeholder="例：スマシャキ週次報告書">
-    </div>
-    <div class="form-field">
-      <label>メモ（任意）</label>
-      <input type="text" id="input-desc" placeholder="例：毎週月曜に印刷">
-    </div>
-    <div id="form-error" style="display:none;background:#FAECE7;color:#993C1D;border-radius:8px;padding:8px 10px;font-size:13px;margin-bottom:8px"></div>
-    <div class="form-actions">
-      <button class="btn-cancel" onclick="closeForm()">キャンセル</button>
-      <button class="btn-submit" id="btn-submit" onclick="addPdf()">追加する</button>
-    </div>
-  </div>
-
-  <button class="btn-add" id="btn-add" onclick="openForm()">
-    ＋ PDFを追加
-  </button>
+  <div id="list" class="grid"></div>
 </div>
 
-<!-- 印刷モーダル -->
+<div id="print-area"></div>
+
 <div class="modal-overlay" id="modal">
   <div class="modal-header">
     <div class="modal-title" id="modal-title"></div>
     <button class="btn-modal-print" onclick="doPrint()">🖨️ 印刷</button>
+    <button class="btn-modal-print" style="background:#555" onclick="openPdf()">PDFを開く</button>
     <button class="btn-modal-close" onclick="closeModal()">✕</button>
   </div>
   <div class="modal-body">
@@ -245,234 +90,42 @@ body { font-family: sans-serif; background: #f7f7f5; min-height: 100vh; padding-
   </div>
 </div>
 
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
 <script>
-const db = supabase.createClient(
-  'https://pqoexlikdviqqgdnzuud.supabase.co',
-  'sb_publishable_9KR8h4be2Q5-4ux6g55hSg_Jkv9UYBM'
-);
-
-const REPO = 'sotetsugreenlab-sys/sumashaqi';
-const BRANCH = 'main';
-
 let docs = [];
-let selectedFile = null;
-
-// ── トークン管理 ──────────────────────────
-function getToken() {
-  try { return localStorage.getItem('gh_prints_token') || ''; } catch(e) { return ''; }
-}
-function saveToken() {
-  const val = document.getElementById('token-input').value.trim();
-  if (!val) return;
-  try { localStorage.setItem('gh_prints_token', val); } catch(e) {}
-  document.getElementById('token-banner').classList.remove('show');
-  alert('保存しました！');
-}
-function toggleSettings() {
-  const banner = document.getElementById('token-banner');
-  if (banner.classList.contains('show')) {
-    banner.classList.remove('show');
-  } else {
-    document.getElementById('token-input').value = getToken();
-    banner.classList.add('show');
-  }
-}
-function checkToken() {
-  if (!getToken()) document.getElementById('token-banner').classList.add('show');
-}
-
-// ── Supabaseリスト ────────────────────────
-async function loadDocs() {
-  const { data } = await db.from('lot_notes')
-    .select('id,sow_date,note')
-    .eq('crop', 'print_document')
-    .order('sow_date', { ascending: true });
-  docs = (data || []).map(r => {
-    try { return { id: r.id, key: r.sow_date, ...JSON.parse(r.note) }; } catch(e) { return null; }
-  }).filter(Boolean);
-  renderList();
-  document.getElementById('loading').style.display = 'none';
-}
-
-function renderList() {
-  const el = document.getElementById('list');
-  if (docs.length === 0) {
-    el.innerHTML = `<div class="empty-state"><div class="empty-icon">📄</div>PDFがまだ登録されていません</div>`;
-    return;
-  }
-  el.innerHTML = docs.map(d => `
-    <div class="pdf-card">
-      <div class="pdf-icon">📄</div>
-      <div class="pdf-info">
-        <div class="pdf-title">${escHtml(d.title)}</div>
-        ${d.desc ? `<div class="pdf-desc">${escHtml(d.desc)}</div>` : ''}
-      </div>
-      <div class="pdf-actions">
-        <button class="btn-print" onclick="openModal(${JSON.stringify(d.title)}, ${JSON.stringify(d.url)})">🖨️ 印刷</button>
-        <button class="btn-delete" onclick="deletePdf(${JSON.stringify(d.key)})" title="削除">🗑</button>
-      </div>
-    </div>
-  `).join('');
-}
+let currentPdfUrl = '';
+let currentIndex = 0;
+let pdfFile = null;
 
 function escHtml(s) {
   return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
 }
 
-async function deletePdf(key) {
-  if (!confirm('このPDFを削除しますか？')) return;
-  await db.from('lot_notes').delete().eq('crop', 'print_document').eq('sow_date', key);
-  await loadDocs();
-}
-
-// ── フォーム ──────────────────────────────
-function openForm() {
-  document.getElementById('add-form').classList.add('open');
-  document.getElementById('btn-add').style.display = 'none';
-}
-
-function closeForm() {
-  document.getElementById('add-form').classList.remove('open');
-  document.getElementById('btn-add').style.display = '';
-  document.getElementById('input-title').value = '';
-  document.getElementById('input-url').value = '';
-  document.getElementById('input-desc').value = '';
-  selectedFile = null;
-  resetFileDrop();
-}
-
-function resetFileDrop() {
-  const drop = document.getElementById('file-drop');
-  drop.classList.remove('file-selected');
-  document.getElementById('drop-label').innerHTML = 'タップしてPDFを選ぶ';
-  document.getElementById('file-input').value = '';
-  document.getElementById('upload-progress').classList.remove('show');
-}
-
-// ── ファイル選択 ──────────────────────────
-function onFileSelected(e) {
-  const file = e.target.files[0];
-  if (!file) return;
-  setFile(file);
-}
-function onDragOver(e) {
-  e.preventDefault();
-  document.getElementById('file-drop').classList.add('dragover');
-}
-function onDrop(e) {
-  e.preventDefault();
-  document.getElementById('file-drop').classList.remove('dragover');
-  const file = e.dataTransfer.files[0];
-  if (file && file.type === 'application/pdf') setFile(file);
-}
-function setFile(file) {
-  selectedFile = file;
-  const drop = document.getElementById('file-drop');
-  drop.classList.add('file-selected');
-  document.getElementById('drop-label').innerHTML = `<div class="file-name">📎 ${escHtml(file.name)}</div><div style="font-size:11px;margin-top:2px">${(file.size/1024/1024).toFixed(1)} MB</div>`;
-  if (!document.getElementById('input-title').value) {
-    document.getElementById('input-title').value = file.name.replace(/\.pdf$/i, '');
+async function loadDocs() {
+  try {
+    const res = await fetch('prints/index.json', { cache: 'no-cache' });
+    docs = await res.json();
+  } catch (e) { docs = []; }
+  document.getElementById('loading').style.display = 'none';
+  const el = document.getElementById('list');
+  if (!docs.length) {
+    el.outerHTML = '<div class="empty-state">印刷物がまだありません</div>';
+    return;
   }
+  el.innerHTML = docs.map((d, i) => `
+    <div class="tile" onclick="openModal(${i})">
+      <img src="${escHtml(d.thumb)}" alt="">
+      <div class="tile-title">${escHtml(d.title)}</div>
+    </div>`).join('');
 }
 
-// ── GitHubアップロード ────────────────────
-async function uploadToGitHub(file) {
-  const token = getToken();
-  if (!token) { showFormError('GitHubトークンを設定してください（右上 ⚙️）'); return null; }
-
-  const progress = document.getElementById('upload-progress');
-  progress.textContent = 'アップロード中...';
-  progress.classList.add('show');
-
-  const filename = `prints/${Date.now()}_${file.name.replace(/[^\w.\-]/g, '_')}`;
-  const base64 = await fileToBase64(file);
-
-  const res = await fetch(`https://api.github.com/repos/${REPO}/contents/${filename}`, {
-    method: 'PUT',
-    headers: {
-      'Authorization': `Bearer ${token}`,
-      'Content-Type': 'application/json',
-      'Accept': 'application/vnd.github+json',
-    },
-    body: JSON.stringify({
-      message: `印刷物追加: ${file.name}`,
-      content: base64,
-      branch: BRANCH,
-    }),
-  });
-
-  progress.classList.remove('show');
-
-  if (!res.ok) {
-    const err = await res.json().catch(() => ({}));
-    if (res.status === 401) showFormError('GitHubトークンが無効です。⚙️ から再設定してください。');
-    else showFormError(`アップロード失敗: ${err.message || res.status}`);
-    return null;
-  }
-
-  return `https://raw.githubusercontent.com/${REPO}/${BRANCH}/${filename}`;
-}
-
-function fileToBase64(file) {
-  return new Promise((resolve, reject) => {
-    const reader = new FileReader();
-    reader.onload = () => resolve(reader.result.split(',')[1]);
-    reader.onerror = reject;
-    reader.readAsDataURL(file);
-  });
-}
-
-function showFormError(msg) {
-  const el = document.getElementById('form-error');
-  el.textContent = msg;
-  el.style.display = msg ? 'block' : 'none';
-}
-
-// ── PDF追加 ───────────────────────────────
-async function addPdf() {
-  showFormError('');
-  const title = document.getElementById('input-title').value.trim();
-  const desc  = document.getElementById('input-desc').value.trim();
-  let url     = document.getElementById('input-url').value.trim();
-
-  if (!title) { showFormError('タイトルを入力してください'); return; }
-
-  const btn = document.getElementById('btn-submit');
-  btn.disabled = true;
-  btn.textContent = '処理中...';
-
-  if (selectedFile) {
-    url = await uploadToGitHub(selectedFile);
-    if (!url) { btn.disabled = false; btn.textContent = '追加する'; return; }
-  }
-
-  if (!url) {
-    showFormError('PDFファイルを選ぶか、URLを入力してください');
-    btn.disabled = false; btn.textContent = '追加する'; return;
-  }
-
-  const key = 'print_' + Date.now();
-  const { error } = await db.from('lot_notes').insert({
-    crop: 'print_document', sow_date: key,
-    note: JSON.stringify({ title, url, desc }),
-  });
-
-  btn.disabled = false;
-  btn.textContent = '追加する';
-  if (error) { showFormError('保存に失敗しました: ' + error.message); return; }
-  closeForm();
-  await loadDocs();
-}
-
-// ── 印刷モーダル ──────────────────────────
-let currentPdfUrl = '';
-
-function openModal(title, url) {
-  currentPdfUrl = url;
-  document.getElementById('modal-title').textContent = title;
-  const viewerUrl = 'https://docs.google.com/viewer?url=' + encodeURIComponent(url) + '&embedded=true';
-  document.getElementById('modal-iframe').src = viewerUrl;
+function openModal(i) {
+  const d = docs[i];
+  currentPdfUrl = d.pdf;
+  currentIndex = i;
+  pdfFile = null;
+  fetch(d.pdf).then(r => r.blob()).then(b => { pdfFile = new File([b], d.title + '.pdf', { type: 'application/pdf' }); }).catch(() => {});
+  document.getElementById('modal-title').textContent = d.title;
+  document.getElementById('modal-iframe').src = d.pdf;
   document.getElementById('modal').classList.add('open');
   document.body.style.overflow = 'hidden';
 }
@@ -483,12 +136,31 @@ function closeModal() {
   document.body.style.overflow = '';
 }
 
-function doPrint() {
-  window.open(currentPdfUrl, '_blank');
+function openPdf() {
+  const a = document.createElement('a');
+  a.href = currentPdfUrl;
+  a.target = '_blank';
+  a.rel = 'noopener';
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
 }
 
-// ── 初期化 ────────────────────────────────
-checkToken();
+function doPrint() {
+  const standalone = window.navigator.standalone === true;
+  if (standalone && pdfFile && navigator.canShare && navigator.canShare({ files: [pdfFile] })) {
+    navigator.share({ files: [pdfFile], title: pdfFile.name }).catch(() => {});
+    return;
+  }
+  const d = docs[currentIndex];
+  if (!d || !d.pages || !d.pages.length) { openPdf(); return; }
+  const area = document.getElementById('print-area');
+  area.innerHTML = d.pages.map(src => `<img src="${escHtml(src)}" alt="">`).join('');
+  const imgs = [...area.querySelectorAll('img')];
+  Promise.all(imgs.map(im => im.complete ? Promise.resolve() : new Promise(r => { im.onload = im.onerror = r; })))
+    .then(() => window.print());
+}
+
 loadDocs();
 </script>
 </body>

@@ -90,6 +90,17 @@ body { font-family: sans-serif; background: #fff; padding: 1rem 0.5rem; }
 /* Notes */
 .card-notes { margin-top: 6px; padding-top: 5px; border-top: 1px solid rgba(0,0,0,0.07); }
 .card-note-item { font-size: 11px; color: #C0392B; line-height: 1.5; margin-bottom: 2px; font-weight: 500; }
+.trans-note-chip { display: flex; align-items: flex-start; gap: 3px; font-size: 11px; font-weight: 600; background: #EAF3DE; color: #2E5F0E; border-radius: 8px; padding: 4px 7px; margin-bottom: 3px; width: 100%; cursor: pointer; }
+.trans-note-chip .chip-text { flex: 1; min-width: 0; white-space: normal; word-break: break-all; line-height: 1.4; }
+.trans-note-chip .chip-del { flex-shrink: 0; color: #aaa; background: none; border: none; cursor: pointer; font-size: 13px; line-height: 1; padding: 0; margin-left: 2px; }
+.trans-note-chip .chip-del:active { color: #E24B4A; }
+/* 移植チップ拡大モーダル */
+.chip-modal-overlay { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.4); z-index: 1000; align-items: flex-end; }
+.chip-modal-overlay.open { display: flex; }
+.chip-modal { background: #fff; border-radius: 20px 20px 0 0; padding: 20px 20px 32px; width: 100%; }
+.chip-modal-label { font-size: 11px; color: #3B6D11; font-weight: 700; margin-bottom: 8px; }
+.chip-modal-text { font-size: 17px; font-weight: 700; color: #1a1a1a; line-height: 1.6; word-break: break-all; }
+.chip-modal-close { margin-top: 16px; width: 100%; padding: 12px; background: #f0f0ed; border: none; border-radius: 12px; font-size: 14px; color: #555; cursor: pointer; }
 .btn-note-add { font-size: 10px; color: #aaa; background: none; border: 1px dashed #ccc; border-radius: 10px; padding: 2px 8px; cursor: pointer; margin-top: 3px; }
 .btn-alert { font-size: 10px; color: #aaa; background: none; border: 1px dashed #ccc; border-radius: 10px; padding: 2px 8px; cursor: pointer; margin-top: 3px; margin-left: 4px; }
 .btn-alert.active { color: #E24B4A; border-color: #E24B4A; background: #FDE8E8; }
@@ -101,6 +112,29 @@ body { font-family: sans-serif; background: #fff; padding: 1rem 0.5rem; }
 .btn-note-edit { font-size: 10px; color: #aaa; background: none; border: none; cursor: pointer; margin-left: 4px; text-decoration: underline; }
 .note-delete-confirm { display: none; align-items: center; gap: 6px; margin-top: 4px; flex-wrap: wrap; }
 .note-delete-label { font-size: 11px; color: #E24B4A; }
+
+/* 計算機 */
+.calc-box { background: #f5f5f2; border-radius: 12px; padding: 1rem 1.25rem; margin: 16px 0 8px; }
+.calc-box-title { font-size: 13px; font-weight: 700; color: #666; margin-bottom: 10px; }
+.calc-herb-tabs { display: flex; gap: 6px; margin-bottom: 10px; overflow-x: auto; padding-bottom: 2px; }
+.calc-herb-tab { font-size: 12px; padding: 4px 12px; border: 0.5px solid #ccc; border-radius: 20px; background: #fff; color: #666; cursor: pointer; white-space: nowrap; flex-shrink: 0; }
+.calc-herb-tab.active { font-weight: 600; border-width: 1.5px; }
+.calc-tabs { display: flex; gap: 6px; margin-bottom: 10px; }
+.calc-tab { font-size: 13px; padding: 4px 14px; border: 0.5px solid #ccc; border-radius: 20px; background: #fff; color: #666; cursor: pointer; }
+.calc-tab.active { background: #EEEDFE; border-color: #AFA9EC; color: #534AB7; font-weight: 500; }
+.calc-row { display: flex; align-items: center; gap: 8px; margin-bottom: 10px; flex-wrap: wrap; }
+.calc-row label { font-size: 12px; color: #666; min-width: 48px; }
+.calc-row input[type=date] { font-size: 13px; padding: 4px 8px; border: 1px solid #ccc; border-radius: 8px; }
+.btn-calc { font-size: 13px; padding: 5px 16px; border: 0.5px solid #AFA9EC; border-radius: 8px; background: #EEEDFE; color: #534AB7; cursor: pointer; font-weight: 500; }
+.calc-result { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 4px; }
+.calc-chip { background: #fff; border: 0.5px solid #ccc; border-radius: 8px; padding: 6px 12px; }
+.chip-label { font-size: 11px; color: #888; }
+.chip-day { font-size: 10px; color: #bbb; }
+.chip-val { font-size: 15px; font-weight: 700; color: #1a1a1a; margin-top: 1px; }
+.calc-group { margin-bottom: 12px; }
+.calc-group-label { font-size: 11px; font-weight: 700; color: #888; letter-spacing: 0.05em; margin-bottom: 6px; }
+.calc-group-label.new { color: #534AB7; }
+.calc-group-note { font-size: 10px; font-weight: 500; color: #999; margin-left: 6px; letter-spacing: 0; }
 
 /* Herb section */
 .herb-section { margin-bottom: 16px; }
@@ -124,10 +158,6 @@ body { font-family: sans-serif; background: #fff; padding: 1rem 0.5rem; }
 /* ヘッダー内 シフト・液肥 */
 .header-info { margin-top: 8px; display: flex; flex-direction: column; align-items: center; gap: 5px; }
 .staff-line { font-size: 14px; font-weight: 500; color: #1a1a1a; }
-.ekihi-line { font-size: 13px; padding: 2px 12px; border-radius: 20px; display: inline-block; }
-.ekihi-line.tsuihi { color: #185FA5; background: rgba(255,255,255,0.65); }
-.ekihi-line.irekae { color: #993C1D; background: rgba(255,255,255,0.65); }
-.ekihi-line.normal  { color: #666; background: rgba(255,255,255,0.45); }
 .sheet-line { font-size: 12px; padding: 2px 10px; border-radius: 20px; display: inline-block; color: #0E7490; background: rgba(255,255,255,0.65); margin-top: 3px; }
 .remain-badge { font-size: 11px; font-weight: 700; color: #3D7A50; background: #EAF3DE; border-radius: 6px; padding: 2px 7px; margin-top: 4px; display: inline-block; }
 </style>
@@ -145,12 +175,36 @@ body { font-family: sans-serif; background: #fff; padding: 1rem 0.5rem; }
   <div id="back-today-wrap"></div>
   <div class="header-info">
     <div id="staff-line" class="staff-line"></div>
-    <div id="ekihi-line" class="ekihi-line normal"></div>
     <div id="sheet-line" class="sheet-line" style="display:none"></div>
   </div>
 </div>
 <div id="sumashaqi-section"></div>
 <div id="herb-section"></div>
+
+<div class="calc-box">
+  <div class="calc-box-title">🌿 ハーブ栽培日程を計算</div>
+  <div class="calc-herb-tabs" id="today-herb-tabs"></div>
+  <div class="calc-tabs">
+    <button class="calc-tab active" id="today-tab-sow" onclick="todaySwitchTab('sow')">播種日 → 各日程</button>
+    <button class="calc-tab" id="today-tab-harvest" onclick="todaySwitchTab('harvest')">刈取日 → 播種日</button>
+  </div>
+  <div id="today-panel-sow">
+    <div class="calc-row">
+      <label>播種日</label>
+      <input type="date" id="today-sow-input">
+      <button class="btn-calc" onclick="todayCalcFromSow()">計算</button>
+    </div>
+    <div id="today-sow-result"></div>
+  </div>
+  <div id="today-panel-harvest" style="display:none">
+    <div class="calc-row">
+      <label>刈取日</label>
+      <input type="date" id="today-harvest-input">
+      <button class="btn-calc" onclick="todayCalcFromHarvest()">計算</button>
+    </div>
+    <div id="today-harvest-result"></div>
+  </div>
+</div>
 
 <script>
 const db = supabase.createClient(
@@ -174,6 +228,7 @@ const HERBS = [
       { label: '収穫',       days: 40, cls: 'card-harvest'          },
       { label: '10穴へ移植', days: 22, cls: 'card-green'            },
       { label: '32穴へ移植', days: 12, cls: 'card-30', boards: 2   },
+      { label: '追肥',       days: 9,  rangeEnd: 11, cls: 'card-kuro' },
       { label: '黒板を外す', days: 3,  cls: 'card-kuro'             },
     ]
   },
@@ -199,8 +254,9 @@ const HERBS = [
     stagesNewFrom: '2026-08-11',
     stages2: [
       { label: '収穫',       days: 39, cls: 'card-harvest'          },
-      { label: '10穴へ移植', days: 22, cls: 'card-green'            },
-      { label: '32穴へ移植', days: 12, cls: 'card-30', boards: 2   },
+      { label: '10穴へ移植', days: 21, cls: 'card-green'            },
+      { label: '32穴へ移植', days: 11, cls: 'card-30', boards: 2   },
+      { label: '追肥',       days: 9,  rangeEnd: 10, cls: 'card-kuro' },
       { label: '黒板を外す', days: 3,  cls: 'card-kuro'             },
     ]
   },
@@ -331,13 +387,6 @@ function sheetWashPeriod(d) {
   }
 }
 
-const IREKAE_BASE = new Date(2026, 11, 12); // 2026-12-12（土）液肥入替の基準日・14日ごと
-
-function getEkihiLabel(date) {
-  const ms = new Date(date.getFullYear(), date.getMonth(), date.getDate()).getTime();
-  const sinceIrekae = Math.round((ms - IREKAE_BASE.getTime()) / 86400000);
-  return sinceIrekae >= 0 && sinceIrekae % 14 === 0 ? '入替' : '通常';
-}
 
 function renderInfoBar() {
   const dateStr = toDateStr(viewDate);
@@ -355,12 +404,6 @@ function renderInfoBar() {
   } else {
     staffEl.innerHTML = '';
   }
-
-  // 液肥管理（ヘッダー内、常時表示）
-  const ekihi = getEkihiLabel(viewDate);
-  const ekihiEl = document.getElementById('ekihi-line');
-  ekihiEl.textContent = `液肥管理：${ekihi}`;
-  ekihiEl.className = 'ekihi-line ' + (ekihi === '追肥' ? 'tsuihi' : ekihi === '入替' ? 'irekae' : 'normal');
 
   // シート洗い期間
   const sp = sheetWashPeriod(viewDate);
@@ -433,12 +476,29 @@ async function toggleSmAlert(sowDate) {
 
 // ===== ハーブ ノート =====
 let herbNotes = {};
+let herbAlerts = {};   // 'バジル:2026-12-04' → lot_notes.id（注意ロット）
+const HERB_ALERT_CROPS = ['バジル', 'ワイルドロケット'];
+function herbAlertStyle(name, sowStr) { return herbAlerts[name + ':' + sowStr] ? ';outline:2px solid #E24B4A' : ''; }
+async function toggleHerbAlert(crop, sowDate) {
+  const key = crop + ':' + sowDate;
+  if (herbAlerts[key]) {
+    await db.from('lot_notes').delete().eq('id', herbAlerts[key]);
+    delete herbAlerts[key];
+  } else {
+    const { data } = await db.from('lot_notes').insert({ crop: crop + '_alert', sow_date: sowDate, note: '1' }).select('id');
+    if (data?.[0]) herbAlerts[key] = data[0].id;
+  }
+  renderHerbs();
+}
 
 async function loadHerbNotes() {
   const cropNames = HERBS.filter(h => !h.nameOnly).map(h => h.name);
-  const { data } = await db.from('lot_notes').select('id,crop,sow_date,note').in('crop', cropNames);
+  const { data } = await db.from('lot_notes').select('id,crop,sow_date,note')
+    .in('crop', [...cropNames, ...cropNames.map(n => n + '_alert')]);
   herbNotes = {};
+  herbAlerts = {};
   (data || []).forEach(r => {
+    if (r.crop.endsWith('_alert')) { herbAlerts[r.crop.slice(0, -6) + ':' + r.sow_date] = r.id; return; }
     const key = r.crop + ':' + r.sow_date;
     if (!herbNotes[key]) herbNotes[key] = [];
     herbNotes[key].push({ id: r.id, note: r.note });
@@ -491,21 +551,46 @@ async function deleteNote(noteId, type, key) {
 function showDeleteConfirm(noteId) { document.getElementById('dc-'+noteId).style.display = 'flex'; }
 function hideDeleteConfirm(noteId) { document.getElementById('dc-'+noteId).style.display = 'none'; }
 
+// 移植チップHTML群を生成（貸出の合計残株数を計算して全チップに反映）
+function transChipsHtml(notes, baseCount, deleteType, deleteKey) {
+  const transNotes = notes.filter(n => n.note.startsWith('🌿移植:'));
+  // 全貸出の合計を集計
+  const totalLent = transNotes.reduce((sum, n) => {
+    const m = n.note.match(/(\d+)株貸出/);
+    return sum + (m ? parseInt(m[1]) : 0);
+  }, 0);
+  const remaining = baseCount - totalLent;
+
+  return transNotes.map(n => {
+    const text = n.note.replace('🌿移植:', '').trim();
+    const isLent = /\d+株貸出/.test(text);
+    // 貸出チップには合計残株数を付加
+    const displayText = (isLent && totalLent > 0) ? `${text} → 残${remaining}株` : text;
+    const escapedText = displayText.replace(/'/g, "\\'");
+    return `<div class="trans-note-chip" onclick="showChipModal('${escapedText}')">
+      <span class="chip-text">${displayText}</span>
+      <button class="chip-del" title="削除" onclick="event.stopPropagation();deleteNote(${n.id},'${deleteType}','${deleteKey}')">×</button>
+    </div>`;
+  }).join('');
+}
+
 function smNotesHtml(sowDate) {
   const notes = smNotes[sowDate] || [];
   const id = 'smni-' + sowDate;
   const isAlert = !!smAlerts[sowDate];
-  const items = notes.map(n => `
-    <div class="card-note-item">📝 ${n.note}
+  const transChips = transChipsHtml(notes, 230, 'sm', sowDate);
+  const items = notes.filter(n => !n.note.startsWith('🌿移植:')).map(n => {
+    return `<div class="card-note-item">📝 ${n.note}
       <button class="btn-note-edit" onclick="deleteNote(${n.id},'sm','${sowDate}')">削除</button>
     </div>
     <div class="note-delete-confirm" id="dc-${n.id}" style="display:none">
       <span class="note-delete-label">本当に削除？</span>
       <button class="btn-note-save" style="background:#E24B4A" onclick="deleteNote(${n.id},'sm','${sowDate}')">はい</button>
       <button class="btn-note-cancel" onclick="hideDeleteConfirm(${n.id})">いいえ</button>
-    </div>`).join('');
+    </div>`;
+  }).join('');
   return `<div class="card-notes">
-    ${items}
+    ${transChips}${items}
     <div id="${id}" class="note-input-wrap">
       <input class="note-input" id="${id}-t" placeholder="メモを入力…" onkeydown="if(event.key==='Enter')submitSmNote('${sowDate}')">
       <button class="btn-note-save" onclick="submitSmNote('${sowDate}')">保存</button>
@@ -520,29 +605,43 @@ function herbNotesHtml(herbName, sowDateStr) {
   const key = herbName + ':' + sowDateStr;
   const notes = herbNotes[key] || [];
   const id = 'hni-' + herbName + '-' + sowDateStr;
-  const items = notes.map(n => `
-    <div class="card-note-item">📝 ${n.note}
+  const transChips = transChipsHtml(notes, 90, 'herb', key);
+  const items = notes.filter(n => !n.note.startsWith('🌿移植:')).map(n => {
+    return `<div class="card-note-item">📝 ${n.note}
       <button class="btn-note-edit" onclick="deleteNote(${n.id},'herb','${key}')">削除</button>
-    </div>`).join('');
+    </div>`;
+  }).join('');
+  const canAlert = HERB_ALERT_CROPS.includes(herbName);
+  const isAlert = !!herbAlerts[key];
   return `<div class="card-notes">
-    ${items}
+    ${isAlert ? '<div class="card-alert-badge">⚠️ 注意ロット</div>' : ''}
+    ${transChips}${items}
     <div id="${id}" class="note-input-wrap">
       <input class="note-input" id="${id}-t" placeholder="メモを入力…" onkeydown="if(event.key==='Enter')submitHerbNote('${herbName}','${sowDateStr}')">
       <button class="btn-note-save" onclick="submitHerbNote('${herbName}','${sowDateStr}')">保存</button>
       <button class="btn-note-cancel" onclick="closeNote('${id}')">✕</button>
     </div>
     <button class="btn-note-add" onclick="openNote('${id}')">＋ メモ</button>
+    ${canAlert ? `<button class="btn-alert${isAlert?' active':''}" onclick="toggleHerbAlert('${herbName}','${sowDateStr}')">⚠️ 注意</button>` : ''}
   </div>`;
 }
 
 // ===== スマシャキ レンダリング =====
 // 今日作業が発生する節目の日数
 const SM_STAGES = [
-  { days: 32, label: '刈取',      cls: 'card-harvest' },
-  { days: 31, label: '前借り',    cls: 'card-yellow'  },
-  { days: 17, label: '4穴へ移植', cls: 'card-5ana'    },
-  { days: 6,  label: '32穴へ移植',cls: 'card-30'      },
+  { days: 32, label: '刈取',           cls: 'card-harvest' },
+  { days: 31, label: '前借り',         cls: 'card-yellow'  },
+  { days: 16, label: '4穴/5穴へ移植', cls: 'card-5ana'    },
+  { days: 6,  label: '32穴へ移植',    cls: 'card-30'      },
+  { days: 3,  label: 'クリアファイルを外す', cls: 'card-kuro' },
 ];
+// 4穴/5穴 交互スケジュール: 12/17=5穴, 12/18=4穴, 以降交互（1月最終決定予定）
+const SM_BOARD_BASE = new Date('2026-12-17T00:00:00');
+function getSmBoardType(date) {
+  const d = date instanceof Date ? date : new Date(date + 'T00:00:00');
+  const diff = Math.round((d - SM_BOARD_BASE) / 86400000);
+  return diff % 2 === 0 ? '5穴' : '4穴';
+}
 
 function renderSumashaqi() {
   const dateStr = toDateStr(viewDate);
@@ -580,7 +679,7 @@ function renderSumashaqi() {
   document.getElementById('sumashaqi-section').innerHTML = `
     <div class="sumashaqi-section">
       <div class="section-header">
-        <span class="section-title sumashaqi">🌱 スマシャキ</span>
+        <span class="section-title sumashaqi">🌱 フリルレタス（スマシャキ）</span>
         <a class="section-link" href="report.html">数値報告 →</a>
       </div>
       <div class="harvest-row">
@@ -590,7 +689,7 @@ function renderSumashaqi() {
       </div>
       <div class="harvest-row">
         ${smCard('32穴へ移植','card-30',       6)}
-        ${smCard('4穴へ移植', 'card-5ana',    17)}
+        ${smCard(getSmBoardType(viewDate) + 'へ移植', 'card-5ana', 16)}
       </div>
     </div>`;
 }
@@ -607,41 +706,69 @@ function renderHerbs() {
 
     // 収穫カード：今日から逆算した3日分（harvest_days〜harvest_days+2）を範囲表示
     const harvestDayValues = [...new Set(allStageSets.map(s => s[0].days))];
-    const hDays = harvestDayValues[0];
+    const hDays = (herb.stages2 || herb.stages)[0].days;
     const appStagesRef = getStagesForSow(herb, addDays(viewDate, -hDays));
     const harvestCls = appStagesRef[0].cls;
     const sowNewest = addDays(viewDate, -hDays);
     const sowOldest = addDays(viewDate, -(hDays + 2));
+    const harvestMemos = [0,1,2].flatMap(k => {
+      const sd = toDateStr(addDays(viewDate, -(hDays + k)));
+      return (herbNotes[herb.name + ':' + sd] || []).filter(n => n.note.startsWith('播種メモ:'))
+        .map(n => `<div class="card-note-item">📝 ${fmtShort(parseDate(sd))}播種 ${n.note}</div>`);
+    }).join('');
     const harvestCellHtml = `<div class="card ${harvestCls}">
       <div class="card-task">収穫</div>
       <div class="card-sub">${hDays}日目</div>
+      ${harvestMemos ? `<div class="card-notes">${harvestMemos}</div>` : ''}
     </div>`;
 
     const refStages = (herb.stages2 || herb.stages).slice(1);
     const otherCells = refStages.map(refStage => {
       const cards = [];
       const seenSow = new Set();
-      allStageSets.forEach(stageSet => {
-        const stage = stageSet.slice(1).find(s => s.days === refStage.days);
-        if (!stage) return;
-        const sow = addDays(viewDate, -stage.days);
-        const sowStr = toDateStr(sow);
-        if (seenSow.has(sowStr) || !isValidSow(herb, sow)) return;
-        const appStages = getStagesForSow(herb, sow);
-        const match = appStages.slice(1).find(s => s.days === stage.days);
-        if (match) {
-          seenSow.add(sowStr);
-          const st = sowTrayStyle(sow);
-          const borderStyle = st.border ? `;border:${st.border}` : '';
-          cards.push(`<div class="card ${match.cls}" style="background:${st.bg}${borderStyle}">
-            <div class="card-task">${match.label}</div>
-            <div class="card-sow">${fmtShort(sow)}播種</div>
-            <div class="card-sub">${match.days}日目</div>
-            ${match.boards ? `<div class="card-sub" style="color:#534AB7;font-weight:700;font-size:11px">${match.boards}ボード</div>` : ''}
-            ${herbNotesHtml(herb.name, sowStr)}
-          </div>`);
+      if (refStage.rangeEnd) {
+        // 範囲表示（追肥など毎日続くタスク）: days〜rangeEnd の全播種バッチを表示
+        for (let d = refStage.days; d <= refStage.rangeEnd; d++) {
+          const sow = addDays(viewDate, -d);
+          const sowStr = toDateStr(sow);
+          if (seenSow.has(sowStr) || !isValidSow(herb, sow)) continue;
+          const appStages = getStagesForSow(herb, sow);
+          const match = appStages.slice(1).find(s => s.days === refStage.days);
+          if (match) {
+            seenSow.add(sowStr);
+            const st = sowTrayStyle(sow);
+            const borderStyle = st.border ? `;border:${st.border}` : '';
+            cards.push(`<div class="card ${match.cls}" style="background:${st.bg}${borderStyle}${herbAlertStyle(herb.name, sowStr)}">
+              <div class="card-task">${match.label}</div>
+              <div class="card-sow">${fmtShort(sow)}播種</div>
+              <div class="card-sub">${d}日目</div>
+              ${herbNotesHtml(herb.name, sowStr)}
+            </div>`);
+          }
         }
-      });
+      } else {
+        allStageSets.forEach(stageSet => {
+          const stage = stageSet.slice(1).find(s => s.days === refStage.days);
+          if (!stage) return;
+          const sow = addDays(viewDate, -stage.days);
+          const sowStr = toDateStr(sow);
+          if (seenSow.has(sowStr) || !isValidSow(herb, sow)) return;
+          const appStages = getStagesForSow(herb, sow);
+          const match = appStages.slice(1).find(s => s.days === stage.days);
+          if (match) {
+            seenSow.add(sowStr);
+            const st = sowTrayStyle(sow);
+            const borderStyle = st.border ? `;border:${st.border}` : '';
+            cards.push(`<div class="card ${match.cls}" style="background:${st.bg}${borderStyle}${herbAlertStyle(herb.name, sowStr)}">
+              <div class="card-task">${match.label}</div>
+              <div class="card-sow">${fmtShort(sow)}播種</div>
+              <div class="card-sub">${match.days}日目</div>
+              ${match.boards ? `<div class="card-sub" style="color:#534AB7;font-weight:700;font-size:11px">${match.boards}ボード</div>` : ''}
+              ${herbNotesHtml(herb.name, sowStr)}
+            </div>`);
+          }
+        });
+      }
       const inner = cards.length
         ? `<div class="harvest-stack">${cards.join('')}</div>`
         : `<div class="card-empty"><span class="card-empty-text">−</span></div>`;
@@ -703,6 +830,107 @@ loadHerbNotes();
 document.addEventListener('visibilitychange', () => {
   if (document.visibilityState === 'visible') loadPreBorrowCounts();
 });
+
+// ===== ハーブ計算機 =====
+const CALC_HERBS = HERBS.filter(h => h.stages);
+let todayCalcHerbIdx = 0;
+
+function fmtMD(d) { return `${d.getMonth()+1}/${d.getDate()}`; }
+
+function initTodayHerbTabs() {
+  document.getElementById('today-herb-tabs').innerHTML = CALC_HERBS.map((h, i) =>
+    `<button class="calc-herb-tab${i===0?' active':''}" id="today-herb-tab-${i}"
+      onclick="todaySelectHerb(${i})"
+      style="${i===0?`background:${h.color};color:#fff;border-color:${h.color}`:''}">
+      ${h.name}
+    </button>`
+  ).join('');
+}
+
+function todaySelectHerb(idx) {
+  todayCalcHerbIdx = idx;
+  CALC_HERBS.forEach((h, i) => {
+    const el = document.getElementById(`today-herb-tab-${i}`);
+    if (i === idx) {
+      el.classList.add('active');
+      el.style.background = h.color;
+      el.style.color = '#fff';
+      el.style.borderColor = h.color;
+    } else {
+      el.classList.remove('active');
+      el.style.background = '#fff';
+      el.style.color = '#666';
+      el.style.borderColor = '#ccc';
+    }
+  });
+  document.getElementById('today-sow-result').innerHTML = '';
+  document.getElementById('today-harvest-result').innerHTML = '';
+}
+
+function todaySwitchTab(tab) {
+  document.getElementById('today-tab-sow').classList.toggle('active', tab==='sow');
+  document.getElementById('today-tab-harvest').classList.toggle('active', tab==='harvest');
+  document.getElementById('today-panel-sow').style.display = tab==='sow' ? '' : 'none';
+  document.getElementById('today-panel-harvest').style.display = tab==='harvest' ? '' : 'none';
+}
+
+function todayChip(label, days, date) {
+  const dayStr = days === 0 ? '播種日' : `播種から${days}日目`;
+  return `<div class="calc-chip"><div class="chip-label">${label} <span class="chip-day">${dayStr}</span></div><div class="chip-val">${fmtMD(date)}</div></div>`;
+}
+
+function todayScheduleGroup(labelText, isNew, stages, sow) {
+  const chips = [todayChip('播種', 0, sow)]
+    .concat([...stages].reverse().map(s => todayChip(s.label, s.days, addDays(sow, s.days))))
+    .join('');
+  return `<div class="calc-group">
+    <div class="calc-group-label${isNew?' new':''}">
+      ${labelText}${isNew?'<span class="calc-group-note">※2026年8月12日から</span>':''}
+    </div>
+    <div class="calc-result">${chips}</div>
+  </div>`;
+}
+
+function todayCalcFromSow() {
+  const val = document.getElementById('today-sow-input').value;
+  if (!val) return;
+  const sow = parseDate(val);
+  const herb = CALC_HERBS[todayCalcHerbIdx];
+  const stages = herb.stages2 || herb.stages;
+  document.getElementById('today-sow-result').innerHTML = todayScheduleGroup('栽培スケジュール', false, stages, sow);
+}
+
+function todayCalcFromHarvest() {
+  const val = document.getElementById('today-harvest-input').value;
+  if (!val) return;
+  const herb = CALC_HERBS[todayCalcHerbIdx];
+  const stages = herb.stages2 || herb.stages;
+  const sow = addDays(parseDate(val), -stages[0].days);
+  document.getElementById('today-harvest-result').innerHTML = todayScheduleGroup('栽培スケジュール', false, stages, sow);
+}
+
+document.getElementById('today-sow-input').value = toDateStr(realToday);
+document.getElementById('today-harvest-input').value = toDateStr(realToday);
+initTodayHerbTabs();
+
+function showChipModal(text) {
+  document.getElementById('chip-modal-text').textContent = text;
+  document.getElementById('chip-modal-overlay').classList.add('open');
+}
+function closeChipModal() {
+  document.getElementById('chip-modal-overlay').classList.remove('open');
+}
+document.getElementById('chip-modal-overlay').addEventListener('click', function(e) {
+  if (e.target === this) closeChipModal();
+});
 </script>
+
+<div class="chip-modal-overlay" id="chip-modal-overlay">
+  <div class="chip-modal">
+    <div class="chip-modal-label">移植記録</div>
+    <div class="chip-modal-text" id="chip-modal-text"></div>
+    <button class="chip-modal-close" onclick="closeChipModal()">閉じる</button>
+  </div>
+</div>
 </body>
 </html>

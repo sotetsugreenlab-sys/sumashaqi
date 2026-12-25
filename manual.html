@@ -56,10 +56,52 @@ body { font-family: sans-serif; background: #f7f7f5; min-height: 100vh; padding:
   padding: 1px 7px; border-radius: 8px;
 }
 .manual-badge.show { display: block; }
+
+/* パスワードゲート */
+.pw-overlay {
+  position: fixed; inset: 0; z-index: 100;
+  background: #f7f7f5;
+  display: flex; align-items: center; justify-content: center;
+  padding: 24px;
+}
+.pw-card {
+  background: #fff; border-radius: 20px;
+  padding: 32px 28px; width: 100%; max-width: 320px;
+  box-shadow: 0 4px 24px rgba(0,0,0,0.12);
+  text-align: center;
+}
+.pw-icon { font-size: 40px; margin-bottom: 12px; }
+.pw-title { font-size: 18px; font-weight: 700; color: #1a1a1a; margin-bottom: 4px; }
+.pw-sub { font-size: 13px; color: #999; margin-bottom: 20px; }
+.pw-input {
+  width: 100%; padding: 12px 14px; font-size: 18px;
+  border: 2px solid #e5e5e3; border-radius: 12px;
+  text-align: center; letter-spacing: 0.15em;
+  outline: none; margin-bottom: 12px;
+}
+.pw-input:focus { border-color: #3D7A50; }
+.pw-btn {
+  width: 100%; padding: 13px; font-size: 15px; font-weight: 700;
+  background: #3D7A50; color: #fff; border: none; border-radius: 12px; cursor: pointer;
+}
+.pw-error { font-size: 13px; color: #DC2626; margin-top: 8px; display: none; }
 </style>
 </head>
 <body>
 
+<!-- パスワードゲート -->
+<div class="pw-overlay" id="pw-overlay">
+  <div class="pw-card">
+    <div class="pw-icon">🔒</div>
+    <div class="pw-title">業務マニュアル</div>
+    <div class="pw-sub">パスワードを入力してください</div>
+    <input class="pw-input" id="pw-input" type="text" maxlength="20" placeholder="パスワード" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false">
+    <button class="pw-btn" id="pw-btn">開く</button>
+    <div class="pw-error" id="pw-error">パスワードが違います</div>
+  </div>
+</div>
+
+<div id="main-content" style="display:none">
 <div class="header">
   <a class="back-btn" href="index.html">← 戻る</a>
   <div class="header-title">📖 業務マニュアル</div>
@@ -93,6 +135,15 @@ body { font-family: sans-serif; background: #f7f7f5; min-height: 100vh; padding:
     </div>
     <div class="manual-arrow">›</div>
   </a>
+  <a class="manual-item" href="input-manual.html" style="border-left-color:#3D7A50">
+    <div class="manual-badge" id="badge-input">NEW</div>
+    <div class="manual-icon">✏️</div>
+    <div class="manual-info">
+      <div class="manual-name">報告入力 使い方</div>
+      <div class="manual-desc">液肥・スマシャキ・ハーブの入力ガイド</div>
+    </div>
+    <div class="manual-arrow">›</div>
+  </a>
   <a class="manual-item" href="sheraton-manual.html" style="border-left-color:#8B6D11">
     <div class="manual-badge" id="badge-sheraton">NEW</div>
     <div class="manual-icon">🏨</div>
@@ -103,13 +154,39 @@ body { font-family: sans-serif; background: #f7f7f5; min-height: 100vh; padding:
     <div class="manual-arrow">›</div>
   </a>
 </div>
+</div><!-- /main-content -->
 
 <script>
+// パスワードゲート
+const MANUAL_PW = '510ab';
+const PW_KEY = 'manual_unlocked';
+function unlock() {
+  document.getElementById('pw-overlay').style.display = 'none';
+  document.getElementById('main-content').style.display = 'block';
+  try { localStorage.setItem(PW_KEY, '1'); } catch(e) {}
+}
+try {
+  if (localStorage.getItem(PW_KEY) === '1') { unlock(); }
+} catch(e) {}
+document.getElementById('pw-btn').onclick = function() {
+  var val = document.getElementById('pw-input').value;
+  if (val === MANUAL_PW) {
+    unlock();
+  } else {
+    document.getElementById('pw-error').style.display = 'block';
+    document.getElementById('pw-input').value = '';
+  }
+};
+document.getElementById('pw-input').onkeydown = function(e) {
+  if (e.key === 'Enter') document.getElementById('pw-btn').onclick();
+};
+
 // 各マニュアルの最終更新日時（更新のたびにここを変える）
 const MANUAL_UPDATED = {
   app:        '2026-10-10T00:00:00Z',
-  herb:       '2026-10-13T01:00:00Z',
-  sumashaqi:  '2026-10-14T00:00:00Z',
+  herb:       '2026-11-14T00:00:00Z',
+  sumashaqi:  '2026-11-14T00:00:00Z',
+  input:      '2026-11-14T00:00:00Z',
   sheraton:   '2026-01-01T00:00:00Z',
 };
 try {

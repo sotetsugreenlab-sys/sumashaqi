@@ -68,6 +68,7 @@ body { font-family: sans-serif; background: #f7f7f5; min-height: 100vh; display:
 .card-chat       { border-top: 4px solid #10A37F; }
 .card-manual     { border-top: 4px solid #3D7A50; }
 .card-prints     { border-top: 4px solid #6B3FA0; }
+.card-request    { border-top: 4px solid #B4541E; }
 
 /* バッジ */
 .menu-card { position: relative; }
@@ -154,6 +155,13 @@ body { font-family: sans-serif; background: #f7f7f5; min-height: 100vh; display:
         <div class="menu-name">印刷物</div>
       </div>
     </a>
+    <a class="menu-card card-request" href="request.html">
+      <div class="badge" id="request-badge"></div>
+      <div class="menu-icon">🛒</div>
+      <div class="menu-text">
+        <div class="menu-name">発注依頼</div>
+      </div>
+    </a>
     <!-- AI chat: hidden until ready
     <a class="menu-card card-chat" href="chat.html">
       <div class="menu-icon">🤖</div>
@@ -167,6 +175,23 @@ body { font-family: sans-serif; background: #f7f7f5; min-height: 100vh; display:
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
 <script>
+// 発注依頼の未完了件数バッジ
+(async () => {
+  try {
+    const db = supabase.createClient(
+      'https://pqoexlikdviqqgdnzuud.supabase.co',
+      'sb_publishable_9KR8h4be2Q5-4ux6g55hSg_Jkv9UYBM'
+    );
+    const { data } = await db.from('lot_notes').select('note').eq('crop', 'purchase_request');
+    const n = (data || []).filter(r => { try { return !JSON.parse(r.note).doneAt; } catch (e) { return false; } }).length;
+    if (n > 0) {
+      const b = document.getElementById('request-badge');
+      b.textContent = n;
+      b.classList.add('show');
+    }
+  } catch(e) {}
+})();
+
 (async () => {
   try {
     const db = supabase.createClient(
@@ -193,6 +218,7 @@ try {
     app:        '2026-10-10T00:00:00Z',
     herb:       '2026-11-14T00:00:00Z',
     sumashaqi:  '2026-11-14T00:00:00Z',
+    input:      '2026-11-14T00:00:00Z',
     sheraton:   '2026-01-01T00:00:00Z',
   };
   const hasNew = Object.entries(MANUAL_UPDATED).some(([key, updatedAt]) => {

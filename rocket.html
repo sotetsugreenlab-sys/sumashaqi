@@ -75,7 +75,7 @@ input[type=date] { font-size: 13px; padding: 5px 8px; border: 0.5px solid #ccc; 
 <div id="tasks"></div>
 
 <div class="calc-box">
-  <div class="calc-title">栽培日程を計算（ワイルドロケット：播種→30穴9日→6穴20日→収穫34日）</div>
+  <div class="calc-title">栽培日程を計算（ワイルドロケット：播種→32穴11日→10穴21日→収穫39日）</div>
   <div class="calc-tabs">
     <button class="calc-tab active" id="tab-sow" onclick="switchTab('sow')">播種日 → 各日程</button>
     <button class="calc-tab" id="tab-harvest" onclick="switchTab('harvest')">収穫日 → 播種日</button>
@@ -99,11 +99,11 @@ input[type=date] { font-size: 13px; padding: 5px 8px; border: 0.5px solid #ccc; 
 </div>
 
 <script>
-// ワイルドロケット: 播種(0日)→30穴(9日)→6穴(20日)→収穫(34日)　播種は月火水木日（本栽培6/2〜）
+// ワイルドロケット: 播種(0日)→32穴(11日)→10穴(21日)→収穫(39日)　播種は月火水木日（本栽培6/2〜）
 const STAGES = [
-  { label: '収穫',       days: 34, cls: 'card-harvest' },
-  { label: '6穴へ移植',  days: 20, cls: 'card-mid'    },
-  { label: '30穴へ移植', days: 9,  cls: 'card-30'     },
+  { label: '収穫',       days: 39, cls: 'card-harvest' },
+  { label: '10穴へ移植', days: 21, cls: 'card-mid'    },
+  { label: '32穴へ移植', days: 11, cls: 'card-30'     },
 ];
 const SOW_DATES = ['2026-05-21','2026-05-22','2026-05-25','2026-05-29','2026-06-01','2026-06-03','2026-06-04','2026-06-08','2026-06-09','2026-06-10','2026-06-11','2026-06-13','2026-06-15','2026-06-16','2026-06-17','2026-06-18','2026-06-19','2026-06-21','2026-06-22','2026-06-23','2026-06-24','2026-06-26','2026-06-28'];
 const SOW_CUTOFF = '2026-06-28'; // 6/29〜 毎日30キューブ
@@ -201,7 +201,7 @@ function calcFromSow() {
 function calcFromHarvest() {
   const val = document.getElementById('harvest-input').value;
   if (!val) return;
-  const sow = addDays(parseDate(val), -34);
+  const sow = addDays(parseDate(val), -39);
   document.getElementById('harvest-result').innerHTML =
     [chip('播種', 0, sow)].concat(CALC_STAGES.map(s => chip(s.label, s.days, addDays(sow, s.days)))).join('');
 }

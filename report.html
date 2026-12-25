@@ -960,9 +960,6 @@ function checkAllDone(items, state) {
 }
 
 // ===== 朝のチェック =====
-// スマシャキは32日コース
-// LED自動: 今日刈取ロット (32日前播種)
-// LED入り: 3日後刈取ロット (29日前播種)
 const MC_ITEMS = [
   { id: 'ac',       type: 'ac', label: 'エアコン' },
   { id: 'fan',      label: '換気扇 よし' },
@@ -976,17 +973,10 @@ let mcState = {};
 let mcRowId = null;
 
 function renderMorningCheck() {
-  const autoSow = addDays(viewDate, -32); // 32日コース：今日刈取ロット
-  const onSow   = addDays(viewDate, -29); // 3日後刈取ロット（32-3=29日前播種）
-  function ledLabel(sow, suffix) {
-    return `LED ${fmtShort(sow)}播種 → ${suffix}`;
-  }
   const itemsHtml = MC_ITEMS.map(item => {
     if (item.type === 'ac') return renderAcRow('ac', mcState, 'toggleMC', 'setMcTemp');
     const checked = !!mcState[item.id];
-    const label = item.type === 'led_auto' ? ledLabel(autoSow, '自動 に戻した')
-                : item.type === 'led_on'   ? ledLabel(onSow,   '入り にした')
-                : item.label;
+    const label = item.label;
     return `<div class="mc-item${checked?' checked':''}" onclick="toggleMC('${item.id}')">
       <div class="mc-box${checked?' checked':''}"><span class="mc-check">✓</span></div>
       <div class="mc-label">${label}</div>

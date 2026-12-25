@@ -818,7 +818,9 @@ let tankRowId = null;
 
 function isLiquidReplaceDay(date) {
   const base = new Date('2026-12-12T00:00:00');
-  const d = date instanceof Date ? date : new Date(date + 'T00:00:00');
+  const d = date instanceof Date
+    ? new Date(date.getFullYear(), date.getMonth(), date.getDate())
+    : new Date(date + 'T00:00:00');
   const diff = Math.round((d - base) / 86400000);
   return diff >= 0 && diff % 14 === 0;
 }

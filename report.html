@@ -246,7 +246,8 @@ body { font-family: sans-serif; background: #f7f7f5; padding: 1rem 0.75rem 2rem;
       【液肥入替の手順】<br>
       ①250Lまで排水<br>
       ②水190L / 液肥原液60Lを入れてかき混ぜる<br>
-      ※必要に応じてダウン剤を投入する
+      ※必要に応じてダウン剤を投入する<br>
+      <span style="font-size:12px;font-weight:400">オレンジ貯液タンクの残量は、240L（60L×4タンク）が自動で引かれます。</span>
     </div>
   </div>
   <div id="liquid-inputs-wrap">
@@ -783,8 +784,9 @@ function renderOrange() {
 }
 
 async function loadOrangeTank() {
-  const { data } = await db.from('lot_notes')
+  const { data, error } = await db.from('lot_notes')
     .select('id,note').eq('crop','orange_tank').eq('sow_date','global').limit(1);
+  if (error) return;
   if (data && data[0]) {
     orangeRowId = data[0].id;
     try { orangeAmount = JSON.parse(data[0].note).amount || 0; } catch(e) {}
@@ -796,6 +798,40 @@ async function loadOrangeTank() {
     if (ins?.[0]) orangeRowId = ins[0].id;
   }
   renderOrange();
+  await applyReplaceDeduction();
+}
+
+// 液肥入替の日は 60L × 4タンク = 240L を貯液残量から自動で引く（日付ごとに1回だけ）
+const REPLACE_DEDUCT_L = 240;
+const REPLACE_DEDUCT_FROM = '2026-12-26';
+let replaceDeductRunning = false;
+
+async function applyReplaceDeduction() {
+  if (replaceDeductRunning) return;
+  replaceDeductRunning = true;
+  try {
+    const today = toDateStr(realToday);
+    const due = [];
+    for (let d = new Date(REPLACE_DEDUCT_FROM + 'T00:00:00'); toDateStr(d) <= today; d.setDate(d.getDate() + 14)) {
+      due.push(toDateStr(d));
+    }
+    if (!due.length) return;
+    const { data, error } = await db.from('lot_notes')
+      .select('sow_date').eq('crop', 'liquid_replace').in('sow_date', due);
+    if (error) return;
+    const done = new Set((data || []).map(r => r.sow_date));
+    for (const date of due.filter(x => !done.has(x))) {
+      // 先に「引いた」記録を残してから残量を更新する（二重に引かないため）
+      const { error: insErr } = await db.from('lot_notes')
+        .insert({ crop: 'liquid_replace', sow_date: date, note: JSON.stringify({ amount: REPLACE_DEDUCT_L }) });
+      if (insErr) return;
+      orangeAmount = Math.max(0, orangeAmount - REPLACE_DEDUCT_L);
+      renderOrange();
+      await saveOrangeAmount();
+    }
+  } finally {
+    replaceDeductRunning = false;
+  }
 }
 
 async function saveOrangeAmount() {

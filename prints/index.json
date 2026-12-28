@@ -23,5 +23,13 @@
    "prints/event-survey-page1.jpg"
   ],
   "size": "A3 landscape"
+ },
+ {
+  "title": "値段POP",
+  "pdf": "prints/price-pop.pdf",
+  "thumb": "prints/price-pop.png",
+  "pages": [
+   "prints/price-pop-page1.jpg"
+  ]
  }
 ]

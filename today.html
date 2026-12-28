@@ -640,7 +640,6 @@ const SM_STAGES = [
 const SM_BOARD_BASE = new Date('2026-12-17T00:00:00');
 // 手動の切り替え: 切り替えた日以降は4穴/5穴が入れ替わる（lot_notes crop='sm_board_flip' に日付を保存）
 let smBoardFlips = [];
-let smBoardFlipAt = {};   // 日付 → 切り替えた時刻
 function boardDateStr(d) { return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`; }
 async function loadSmBoardFlips() {
   const { data, error } = await db.from('lot_notes').select('sow_date,note').eq('crop', 'sm_board_flip');
@@ -649,13 +648,12 @@ async function loadSmBoardFlips() {
   smBoardFlipAt = {};
   (data || []).forEach(r => { smBoardFlipAt[r.sow_date] = r.note; });
 }
-// 切り替えた日に表示するお知らせ
+// 入れ替え中の日に表示するお知らせ
 function smBoardFlipNotice(date) {
-  const at = smBoardFlipAt[boardDateStr(date)];
-  if (!at) return '';
-  const t = new Date(at);
-  const when = isNaN(t) ? '' : `（${t.getMonth()+1}/${t.getDate()} ${t.getHours()}:${String(t.getMinutes()).padStart(2,'0')}に変更）`;
-  return `⇄ この日から4穴と5穴を入れ替えています${when}`;
+  const day = boardDateStr(date);
+  if (smBoardFlips.filter(f => f <= day).length % 2 === 0) return '';
+  const label = day === boardDateStr(new Date()) ? '本日' : `${date.getMonth()+1}/${date.getDate()}は`;
+  return `⇄ 4穴と5穴を入れ替えています：${label}${getSmBoardType(date)}`;
 }
 // 開きっぱなしの端末にも反映する（変更があったときだけ描き直す）
 async function syncSmBoard() {

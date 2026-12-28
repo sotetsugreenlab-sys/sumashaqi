@@ -311,7 +311,10 @@ let selSpan = 2;
 
 let alertLotsMap = {}; // sow_date → true
 let irregularGivenMap = {}; // sow_date → total count given
+let smBoardFlips = [];
 async function init() {
+  const flipRes = await db.from('lot_notes').select('sow_date').eq('crop', 'sm_board_flip');
+  smBoardFlips = [...new Set((flipRes.data || []).map(r => r.sow_date))];
   const [lotsRes, refRes, notesRes, alertRes, irregularRes] = await Promise.all([
     db.from('shelf_lots').select('*'),
     db.from('shelf_reflectors').select('*'),
@@ -351,7 +354,11 @@ function smBoardForSow(sow) {
   // 播種の6日後に4穴/5穴へ移植する
   const tr = new Date(sow.getTime() + 6 * 86400000);
   const diff = Math.round((tr - SM_BOARD_BASE_TANA) / 86400000);
-  return diff % 2 === 0 ? '5穴' : '4穴';
+  // 今日の作業・報告入力の切り替えボタンを反映（移植日=播種+16日）
+  const w = new Date(sow.getTime() + 16 * 86400000);
+  const day = `${w.getFullYear()}-${String(w.getMonth()+1).padStart(2,'0')}-${String(w.getDate()).padStart(2,'0')}`;
+  const flipped = smBoardFlips.filter(f => f <= day).length % 2 === 1;
+  return (diff % 2 === 0) !== flipped ? '5穴' : '4穴';
 }
 function renderBatchSummary() {
   const el = document.getElementById('batch-summary');

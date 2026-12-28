@@ -366,17 +366,38 @@ function addMonths(year, month, delta) {
   return { year, month };
 }
 
+// 同じキーの重複記録は新しい方(idが大きい方)だけ使う
+function latestByKey(rows) {
+  const m = {};
+  rows.forEach(r => { if (!m[r.sow_date] || r.id > m[r.sow_date].id) m[r.sow_date] = r; });
+  return Object.values(m);
+}
+
+// 日付欄の播種日表示（2026-11-14以降は32日目刈取。それ以前は34日）
+function sowLabel(dt, row) {
+  const md = n => { const d = new Date(dt); d.setDate(d.getDate() - n); return `播種 ${d.getMonth()+1}/${d.getDate()}（${n}日）`; };
+  if (dt < new Date('2026-11-14T00:00:00')) return md(34) + (row.maegari ? `<br>${md(33)}` : '');
+  return md(32) + `<br>${md(33)}` + (row.maegari ? `<br>${md(31)}` : '');
+}
+
 function parseRow(byObj, key, course, p) {
   if (!byObj[key]) byObj[key] = {
     maegari:0, shipment:0, min_weight:0, avg_weight:0,
     haiki_kakaku:0, haiki_error:0,
     w70:0, yoku_bukuro:0, sheraton_count:0, sheraton_weight:0, chipburn:0
   };
-  if (course === '33') byObj[key].maegari += (p.maegari || 0);
-  if (course === '34' || course === '35' || course === 'harvest') {
+  if (course === '33' || course === '31') byObj[key].maegari += (p.maegari || 0);
+  if (course === '34' || course === '35' || course === 'harvest' || course === 'h33') {
     byObj[key].shipment      += p.shipment      || 0;
-    byObj[key].min_weight     = p.min_weight    || 0;
-    byObj[key].avg_weight     = p.avg_weight    || 0;
+    // 32日目と33日目が同じ日にある場合：最低gは小さい方、平均gは正規株数で加重平均
+    const row = byObj[key];
+    if (p.min_weight) row.min_weight = row.min_weight ? Math.min(row.min_weight, p.min_weight) : p.min_weight;
+    if (p.avg_weight) {
+      const w = p.seiki || 1;
+      row.avg_sum = (row.avg_sum || 0) + p.avg_weight * w;
+      row.avg_n   = (row.avg_n   || 0) + w;
+      row.avg_weight = Math.round(row.avg_sum / row.avg_n * 10) / 10;
+    }
     byObj[key].haiki_kakaku  += p.haiki_kakaku != null ? p.haiki_kakaku : (p.haiki || 0);
     byObj[key].haiki_error   += p.haiki_error   || 0;
     byObj[key].w70           += p.w70           || 0;
@@ -389,9 +410,10 @@ function parseRow(byObj, key, course, p) {
 }
 
 function sowToHarvestDate(sowDate, course) {
-  if (course === 'harvest') {
+  if (course === 'harvest' || course === 'h33') {
     const d = new Date(sowDate + 'T00:00:00');
-    d.setDate(d.getDate() + 34);
+    // 32日目刈取の記録。2026-10-11以前の播種は旧ルール(34日)で入力されたもの
+    d.setDate(d.getDate() + (course === 'h33' ? 33 : sowDate <= '2026-10-11' ? 34 : 32));
     return `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
   }
   return sowDate; // _33 records use harvest date as sow_date key
@@ -407,13 +429,13 @@ async function load() {
   const m3 = addMonths(currentYear, currentMonth, -3);
   const startYm = `${m3.year}-${pad(m3.month)}-01`;
   const { data } = await db.from('lot_notes')
-    .select('sow_date,note')
+    .select('id,sow_date,note')
     .eq('crop', 'harvest_count')
     .gte('sow_date', startYm)
     .lte('sow_date', prefix + '31_zzz');
 
   const byDate = {};
-  (data || []).forEach(r => {
+  latestByKey(data || []).forEach(r => {
     const under = r.sow_date.indexOf('_');
     const sowDate = r.sow_date.slice(0, under);
     const course  = r.sow_date.slice(under + 1);
@@ -471,13 +493,11 @@ async function load() {
   }
   tbody.innerHTML = activeDates.map(d => {
     const dt = new Date(d + 'T00:00:00');
-    const sow34 = new Date(dt); sow34.setDate(sow34.getDate() - 34);
-    const sow33 = new Date(dt); sow33.setDate(sow33.getDate() - 33);
     const row = byDate[d];
     const dateCell = `<td style="text-align:left">
       <a href="tana-photo.html?date=${d}" style="color:inherit;text-decoration:none">
         <div style="color:#1C201C;font-weight:600">${dt.getMonth()+1}/${dt.getDate()}（${DAYS[dt.getDay()]}）<span style="font-size:10px;color:#534AB7;margin-left:4px">🪜</span></div>
-        <div style="color:#7A7870;font-size:10px;margin-top:2px">播種 ${sow34.getMonth()+1}/${sow34.getDate()}（34日）${row.maegari ? `<br>播種 ${sow33.getMonth()+1}/${sow33.getDate()}（33日）` : ''}</div>
+        <div style="color:#7A7870;font-size:10px;margin-top:2px">${sowLabel(dt, row)}</div>
       </a></td>`;
     const mC = row.maegari ? `<td class="has-val c-maegari">${row.maegari}</td>` : `<td>—</td>`;
     if (newFmt) {
@@ -499,12 +519,12 @@ async function load() {
 
 async function loadMonthly() {
   const { data } = await db.from('lot_notes')
-    .select('sow_date,note')
+    .select('id,sow_date,note')
     .eq('crop', 'harvest_count')
     .order('sow_date');
 
   const byMonth = {};
-  (data || []).forEach(r => {
+  latestByKey(data || []).forEach(r => {
     const under = r.sow_date.indexOf('_');
     const sowDate = r.sow_date.slice(0, under);
     const course  = r.sow_date.slice(under + 1);
@@ -570,11 +590,11 @@ async function loadKaritoriRecord() {
   // 全データをキャッシュ（キープ数の累積計算に必要）
   if (!karitoriAllData) {
     const { data } = await db.from('lot_notes')
-      .select('sow_date,note')
+      .select('id,sow_date,note')
       .eq('crop', 'harvest_count')
       .order('sow_date');
     karitoriAllData = {};
-    (data || []).forEach(r => {
+    latestByKey(data || []).forEach(r => {
       const under = r.sow_date.indexOf('_');
       const sowDate = r.sow_date.slice(0, under);
       const course  = r.sow_date.slice(under + 1);
@@ -583,16 +603,11 @@ async function loadKaritoriRecord() {
         const p = JSON.parse(r.note || '{}');
         if (!karitoriAllData[harvestDate]) karitoriAllData[harvestDate] = {};
         const d = karitoriAllData[harvestDate];
-        if (course === '33') { d.maegari = (d.maegari || 0) + (p.maegari || 0); }
-        if (course === '34' || course === 'harvest') {
-          d.seiki        = p.seiki        || 0;
-          d.keep_harvest = p.keep_harvest || 0;
-          d.shipment     = p.shipment     || 0;
-          d.spare        = p.spare        || 0;
-          d.spare_used   = p.spare_used   || 0;
-          d.sheraton_count = p.sheraton_count || 0;
-          d.chipburn     = p.chipburn     || 0;
-          d.haiki_keep   = p.haiki_keep   || 0;
+        if (course === '33' || course === '31') { d.maegari = (d.maegari || 0) + (p.maegari || 0); }
+        if (course === '34' || course === 'harvest' || course === 'h33') {
+          // 32日目と33日目は合計する
+          const add = f => d[f] = (d[f] || 0) + (p[f] || 0);
+          ['seiki','keep_harvest','shipment','spare','spare_used','sheraton_count','chipburn','haiki_keep'].forEach(add);
         }
       } catch(e) {}
     });

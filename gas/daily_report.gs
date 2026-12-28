@@ -21,6 +21,7 @@ function dailyReport() {
   const ec  = parseNote(fetchOne('evening_check', today));
   const hc31 = parseNote(fetchOne('harvest_count', today + '_31'));
   const hc32 = parseNote(fetchOne('harvest_count', sow32date + '_harvest'));
+  const hc33 = parseNote(fetchOne('harvest_count', offsetDate(today, -33) + '_h33'));
   const liquidTotal = fetchLiquidAmount();
 
   const ekihiLabel = getEkihiLabel(today);
@@ -29,8 +30,8 @@ function dailyReport() {
   const sheetUrl   = SpreadsheetApp.openById(SPREADSHEET_ID).getUrl();
   const tana1Url   = 'https://raw.githubusercontent.com/sotetsugreenlab-sys/sumashaqi/main/screenshots/tana-1.png';
   const tana2Url   = 'https://raw.githubusercontent.com/sotetsugreenlab-sys/sumashaqi/main/screenshots/tana-2.png';
-  appendToSheet(today, mc, ec, hc31, hc32, liquidTotal, ekihiLabel);
-  sendReportEmail(today, mc, ec, hc31, hc32, liquidTotal, ekihiLabel, memos, alerts, sheetUrl, tana1Url, tana2Url);
+  appendToSheet(today, mc, ec, hc31, hc32, hc33, liquidTotal, ekihiLabel);
+  sendReportEmail(today, mc, ec, hc31, hc32, hc33, liquidTotal, ekihiLabel, memos, alerts, sheetUrl, tana1Url, tana2Url);
 }
 
 // ────────────────────────────────────────────────────────────
@@ -46,7 +47,8 @@ function fixSheetHeader() {
     '前借播種日', '前借数(31日)',
     'メイン播種日', '最小重量(g)', '平均重量(g)', '翌日用株', 'シェラトン数', 'シェラトン重量(g)', 'ダメ株',
     '貯液残量(L)', '液肥',
-    '正規刈り取り', '予備', 'キープ', '廃棄合計', '翌日刈取予定'
+    '正規刈り取り', '予備', 'キープ', '廃棄合計', '翌日刈取予定',
+      '33日播種日', '33日:正規', '33日:最小(g)', '33日:平均(g)', '33日:予備', '33日:翌日用株', '33日:シェラトン数', '33日:シェラトン(g)', '33日:ダメ株', '33日:キープ', '正規合計'
   ];
   const lastCol = sheet.getLastColumn();
   if (lastCol > headers.length) {
@@ -59,7 +61,9 @@ function fixSheetHeader() {
   Logger.log('ヘッダーを正しい列構成に書き直しました（' + headers.length + '列）');
 }
 
-function appendToSheet(today, mc, ec, hc31, hc32, liquidTotal, ekihiLabel) {
+function sum2(a, b, f) { return (Number(a[f]) || 0) + (Number(b[f]) || 0); }
+
+function appendToSheet(today, mc, ec, hc31, hc32, hc33, liquidTotal, ekihiLabel) {
   const ss = SpreadsheetApp.openById(SPREADSHEET_ID);
   let sheet = ss.getSheetByName(SHEET_NAME);
   if (!sheet) {
@@ -71,7 +75,8 @@ function appendToSheet(today, mc, ec, hc31, hc32, liquidTotal, ekihiLabel) {
       '前借播種日', '前借数(31日)',
       'メイン播種日', '最小重量(g)', '平均重量(g)', '翌日用株', 'シェラトン数', 'シェラトン重量(g)', 'ダメ株',
       '貯液残量(L)', '液肥',
-      '正規刈り取り', '予備', 'キープ', '廃棄合計', '翌日刈取予定'
+      '正規刈り取り', '予備', 'キープ', '廃棄合計', '翌日刈取予定',
+      '33日播種日', '33日:正規', '33日:最小(g)', '33日:平均(g)', '33日:予備', '33日:翌日用株', '33日:シェラトン数', '33日:シェラトン(g)', '33日:ダメ株', '33日:キープ', '正規合計'
     ];
     sheet.appendRow(headers);
     const headerRange = sheet.getRange(1, 1, 1, headers.length);
@@ -100,14 +105,18 @@ function appendToSheet(today, mc, ec, hc31, hc32, liquidTotal, ekihiLabel) {
     spare,
     keep,
     chipburn + keep,
-    180 - maegari
+    180 - maegari,
+    offsetDate(today, -33),
+    c(hc33.seiki), c(hc33.min_weight), c(hc33.avg_weight), c(hc33.spare), c(hc33.yoku_bukuro),
+    c(hc33.sheraton_count), c(hc33.sheraton_weight), c(hc33.chipburn), c(hc33.keep_harvest),
+    sum2(hc32, hc33, 'seiki')
   ]);
 }
 
 // ────────────────────────────────────────────────────────────
 // メール送信
 // ────────────────────────────────────────────────────────────
-function sendReportEmail(today, mc, ec, hc31, hc32, liquidTotal, ekihiLabel, memos, alerts, sheetUrl, tana1Url, tana2Url) {
+function sendReportEmail(today, mc, ec, hc31, hc32, hc33, liquidTotal, ekihiLabel, memos, alerts, sheetUrl, tana1Url, tana2Url) {
   const sow31 = offsetDate(today, -31);
   const sow32 = offsetDate(today, -32);
   const row = (label, val) =>
@@ -160,6 +169,26 @@ function sendReportEmail(today, mc, ec, hc31, hc32, liquidTotal, ekihiLabel, mem
       row('翌日刈取予定', (180 - (hc31.maegari||0)) + ' 株')
     ].join(''))}
 
+    ${section('#8B5A00', '&#128230;', `33日目刈取 / 播種 ${offsetDate(today, -33)}`, [
+      row('最小重量', c(hc33.min_weight) + ' g'),
+      row('平均重量', c(hc33.avg_weight) + ' g'),
+      row('正規刈り取り', c(hc33.seiki) + ' 株'),
+      row('予備', c(hc33.spare) + ' 株'),
+      row('翌日用株', c(hc33.yoku_bukuro) + ' 株'),
+      row('シェラトン 数', c(hc33.sheraton_count) + ' 株'),
+      row('シェラトン 重量', c(hc33.sheraton_weight) + ' g'),
+      row('ダメ株', c(hc33.chipburn) + ' 株'),
+      row('キープ', c(hc33.keep_harvest) + ' 株')
+    ].join(''))}
+
+    ${section('#3D7A50', '&#129518;', '刈取合計（32日目＋33日目）', [
+      row('正規刈り取り', sum2(hc32, hc33, 'seiki') + ' 株'),
+      row('予備', sum2(hc32, hc33, 'spare') + ' 株'),
+      row('シェラトン 数', sum2(hc32, hc33, 'sheraton_count') + ' 株'),
+      row('ダメ株', sum2(hc32, hc33, 'chipburn') + ' 株'),
+      row('キープ', sum2(hc32, hc33, 'keep_harvest') + ' 株')
+    ].join(''))}
+
     ${section('#185FA5', '&#128167;', '貯液', [
       row('貯液量（現在残量）', liquidTotal + ' L')
     ].join(''))}
@@ -188,6 +217,7 @@ function sendReportEmail(today, mc, ec, hc31, hc32, liquidTotal, ekihiLabel, mem
     `帰 AC: ${c(ec.ec_ac_temp)}℃ ${acMode(ec,'ec_ac')}\n` +
     `前借り: ${c(hc31.maegari)}\n` +
     `平均重量: ${c(hc32.avg_weight)}g\n` +
+    `正規刈取合計: ${sum2(hc32, hc33, 'seiki')}株\n` +
     `貯液: ${liquidTotal}L\n`;
   if (ekihiLabel) {
     const next = getNextEkihiEvent(today);

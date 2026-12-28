@@ -149,6 +149,7 @@ body { font-family: sans-serif; background: #f7f7f5; padding: 0 0 3rem; }
   <div class="legend-item"><div class="legend-dot dot-other"></div><span>わさび</span></div>
   <div class="legend-item"><div class="legend-dot dot-cult"></div><span>出荷栽培のみ</span></div>
   <div class="legend-item"><div class="legend-dot dot-deliv"></div><span>配送</span></div>
+  <div class="legend-item"><span>🚽 トイレ掃除</span></div>
 </div>
 
 <div class="calendar-wrap">
@@ -191,6 +192,10 @@ body { font-family: sans-serif; background: #f7f7f5; padding: 0 0 3rem; }
       <div class="edit-group">
         <div class="edit-group-label deliv">配送スタッフ（オレンジ）</div>
         <div class="staff-chips" id="chips-deliv"></div>
+      </div>
+      <div class="edit-group">
+        <div class="edit-group-label">🚽 トイレ掃除（週1）</div>
+        <div class="staff-chips" id="chips-toilet"></div>
       </div>
       <div class="modal-footer">
         <button class="btn-cancel" onclick="closeModal()">キャンセル</button>
@@ -421,6 +426,29 @@ let viewYear = new Date().getFullYear();
 let viewMonth = new Date().getMonth();
 let editDate = null;
 let editCult = [], editDeliv = [], editOther = [];
+// トイレ掃除の担当（lot_notes crop='toilet'、sow_date=日付、note=名前）
+let toilet = {};
+let editToilet = '';
+
+async function loadToilet() {
+  const { data, error } = await db.from('lot_notes').select('sow_date,note').eq('crop', 'toilet');
+  if (error) { console.error(error); return; }
+  toilet = {};
+  (data || []).forEach(r => { toilet[r.sow_date] = r.note; });
+}
+
+function toiletMark(ds, n) { return toilet[ds] === n ? '<span style="font-size:10px">🚽</span>' : ''; }
+
+function renderToiletChips() {
+  const names = [...new Set([...OTHER_STAFF, ...CULT_STAFF, ...DELIV_STAFF])];
+  document.getElementById('chips-toilet').innerHTML = names.map(n =>
+    `<button class="staff-chip cult ${editToilet === n ? 'active' : ''}" onclick="toggleToilet('${n}')">${n}</button>`).join('');
+}
+
+function toggleToilet(name) {
+  editToilet = editToilet === name ? '' : name;
+  renderToiletChips();
+}
 
 function toDateStr(y, m, d) {
   return `${y}-${String(m+1).padStart(2,'0')}-${String(d).padStart(2,'0')}`;
@@ -444,6 +472,7 @@ function isSheetWashDay(ds) {
 }
 
 async function loadShifts() {
+  await loadToilet();
   const { data, error } = await db.from('shifts').select('*');
   if (error) { console.error(error); return; }
   (data || []).forEach(r => {
@@ -584,8 +613,8 @@ function render() {
       const sNames = new Set(['かりまた', '星野']);
       const isJanTTS = ds >= '2027-01-05' && [2,4,6].includes(dow);
       const nameTag = (n, cls) => (isOctTTS || (isJanTTS && cls === 'cultivation')) && sNames.has(n)
-        ? `<div class="staff-name ${cls}"><span style="color:#D62B7A;font-weight:700">S</span>${n}</div>`
-        : `<div class="staff-name ${cls}">${n}</div>`;
+        ? `<div class="staff-name ${cls}"><span style="color:#D62B7A;font-weight:700">S</span>${n}${toiletMark(ds, n)}</div>`
+        : `<div class="staff-name ${cls}">${n}${toiletMark(ds, n)}</div>`;
       (data.other || []).forEach(n => { html += nameTag(n, 'other'); });
       (data.cultivation || []).filter(n => !wasabiSet.has(n)).forEach(n => { html += nameTag(n, 'cultivation'); });
       (data.delivery || []).forEach(n => { html += nameTag(n, 'delivery'); });
@@ -654,6 +683,8 @@ function showEditForm() {
   renderChips('chips-cult', CULT_STAFF, editCult, 'cult');
   renderChips('chips-deliv', DELIV_STAFF, editDeliv, 'deliv');
   updateWasabiCultCount();
+  editToilet = toilet[editDate] || '';
+  renderToiletChips();
   document.getElementById('edit-section').classList.add('open');
 }
 
@@ -707,9 +738,15 @@ async function saveShift() {
     other_staff: editOther,
     note: null
   };
+  const date = editDate, name = editToilet, changed = (toilet[date] || '') !== name;
   shifts[editDate] = { cultivation: editCult, delivery: editDeliv, other: editOther, note: '' };
+  if (name) toilet[date] = name; else delete toilet[date];
   render();
   closeModal();
+  if (changed) {
+    await db.from('lot_notes').delete().eq('crop', 'toilet').eq('sow_date', date);
+    if (name) await db.from('lot_notes').insert({ crop: 'toilet', sow_date: date, note: name });
+  }
   const { error } = await db.from('shifts').upsert(row);
   if (error) console.error(error);
 }

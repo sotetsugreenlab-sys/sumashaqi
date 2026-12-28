@@ -642,11 +642,9 @@ const SM_BOARD_BASE = new Date('2026-12-17T00:00:00');
 let smBoardFlips = [];
 function boardDateStr(d) { return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`; }
 async function loadSmBoardFlips() {
-  const { data, error } = await db.from('lot_notes').select('sow_date,note').eq('crop', 'sm_board_flip');
+  const { data, error } = await db.from('lot_notes').select('sow_date').eq('crop', 'sm_board_flip');
   if (error) return;
   smBoardFlips = [...new Set((data || []).map(r => r.sow_date))];
-  smBoardFlipAt = {};
-  (data || []).forEach(r => { smBoardFlipAt[r.sow_date] = r.note; });
 }
 // 入れ替え中の日に表示するお知らせ
 function smBoardFlipNotice(date) {

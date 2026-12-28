@@ -183,6 +183,12 @@ body {
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
 <script>
+// 外部の部品が読み込めないと画面が空白になるので、理由と再読み込みボタンを出す
+if (!window.supabase) document.addEventListener('DOMContentLoaded', () => {
+  document.body.insertAdjacentHTML('afterbegin', '<div style="margin:12px;padding:14px;border:1.5px solid #E24B4A;border-radius:10px;background:#FDECEC;color:#993C1D;font-size:14px;font-weight:700;text-align:center">読み込みに失敗しました。電波の良い場所で再読み込みしてください。<br><button onclick="location.reload()" style="margin-top:10px;padding:8px 20px;border:none;border-radius:8px;background:#993C1D;color:#fff;font-size:14px;font-weight:700">再読み込み</button></div>');
+});
+</script>
+<script>
 const db = supabase.createClient(
   'https://pqoexlikdviqqgdnzuud.supabase.co',
   'sb_publishable_9KR8h4be2Q5-4ux6g55hSg_Jkv9UYBM'

@@ -519,7 +519,7 @@ if (!window.supabase) document.addEventListener('DOMContentLoaded', () => {
   <div style="background:#FFF8E1;border:1px solid #F0D98A;border-radius:8px;padding:8px 10px;font-size:12px;line-height:1.7;color:#7A5C00;margin-bottom:12px">
     ※ 問題なく移植できた時 → 「ばっちり」ボタン<br>
     ※ 前借りなどした場合 → 「借用追加」<br>
-    ※ 借用しても足りない時（32穴）→ 「借用してもだめ」を押して、32穴できた株数を入力<br>
+    ※ 借用しても足りない時 → 「借用してもだめ」を押して、できた株数を入力<br>
     ※ 必ず「保存」を押す！<br>
     ※ 32穴や10穴はタブを切り替えて入力してください。
   </div>
@@ -546,7 +546,7 @@ if (!window.supabase) document.addEventListener('DOMContentLoaded', () => {
       </div>
       <div id="trans-32-basil-borrows"></div>
       <div class="made-row" id="trans-32-basil-made-row" style="display:none">
-        <span>32穴できた株数：</span>
+        <span id="trans-32-basil-made-label">32穴できた株数：</span>
         <input type="number" class="borrow-count-in" id="trans-32-basil-made" min="0" inputmode="numeric" oninput="updateMade('trans-32-basil',this.value)">
         <span>株</span>
       </div>
@@ -567,7 +567,7 @@ if (!window.supabase) document.addEventListener('DOMContentLoaded', () => {
       </div>
       <div id="trans-32-wild-borrows"></div>
       <div class="made-row" id="trans-32-wild-made-row" style="display:none">
-        <span>32穴できた株数：</span>
+        <span id="trans-32-wild-made-label">32穴できた株数：</span>
         <input type="number" class="borrow-count-in" id="trans-32-wild-made" min="0" inputmode="numeric" oninput="updateMade('trans-32-wild',this.value)">
         <span>株</span>
       </div>
@@ -588,8 +588,14 @@ if (!window.supabase) document.addEventListener('DOMContentLoaded', () => {
       <div class="trans-action-row">
         <button class="trans-ok-btn" id="trans-10-basil-ok" onclick="toggleTransOk('10','basil')">ばっちり👌</button>
         <button class="add-borrow-btn" onclick="addBorrow('10','basil')">＋ 借用追加</button>
+        <button class="ng-btn" id="trans-10-basil-ng" onclick="toggleShort('trans-10-basil')">借用してもだめ🫤</button>
       </div>
       <div id="trans-10-basil-borrows"></div>
+      <div class="made-row" id="trans-10-basil-made-row" style="display:none">
+        <span id="trans-10-basil-made-label">10穴できた株数：</span>
+        <input type="number" class="borrow-count-in" id="trans-10-basil-made" min="0" inputmode="numeric" oninput="updateMade('trans-10-basil',this.value)">
+        <span>株</span>
+      </div>
     </div>
     <div class="trans-crop-card">
       <div class="trans-crop-head">
@@ -603,8 +609,14 @@ if (!window.supabase) document.addEventListener('DOMContentLoaded', () => {
       <div class="trans-action-row">
         <button class="trans-ok-btn" id="trans-10-wild-ok" onclick="toggleTransOk('10','wild')">ばっちり👌</button>
         <button class="add-borrow-btn" onclick="addBorrow('10','wild')">＋ 借用追加</button>
+        <button class="ng-btn" id="trans-10-wild-ng" onclick="toggleShort('trans-10-wild')">借用してもだめ🫤</button>
       </div>
       <div id="trans-10-wild-borrows"></div>
+      <div class="made-row" id="trans-10-wild-made-row" style="display:none">
+        <span id="trans-10-wild-made-label">10穴できた株数：</span>
+        <input type="number" class="borrow-count-in" id="trans-10-wild-made" min="0" inputmode="numeric" oninput="updateMade('trans-10-wild',this.value)">
+        <span>株</span>
+      </div>
     </div>
   </div>
 
@@ -617,7 +629,7 @@ if (!window.supabase) document.addEventListener('DOMContentLoaded', () => {
   <div style="background:#FFF8E1;border:1px solid #F0D98A;border-radius:8px;padding:8px 10px;font-size:12px;line-height:1.7;color:#7A5C00;margin-bottom:12px">
     ※ 問題なく移植できた時 → 「ばっちり」ボタン<br>
     ※ 前借りなどした場合 → 「借用追加」<br>
-    ※ 借用しても足りない時（32穴）→ 「借用してもだめ」を押して、32穴できた株数を入力<br>
+    ※ 借用しても足りない時 → 「借用してもだめ」を押して、できた株数を入力<br>
     ※ 必ず「保存」を押す！<br>
     ※ 32穴や4穴/5穴はタブを切り替えて入力してください。
   </div>
@@ -644,7 +656,7 @@ if (!window.supabase) document.addEventListener('DOMContentLoaded', () => {
       </div>
       <div id="sm-32-borrows"></div>
       <div class="made-row" id="sm-32-made-row" style="display:none">
-        <span>32穴できた株数：</span>
+        <span id="sm-32-made-label">32穴できた株数：</span>
         <input type="number" class="borrow-count-in" id="sm-32-made" min="0" inputmode="numeric" oninput="updateMade('sm-32',this.value)">
         <span>株</span>
       </div>
@@ -671,8 +683,14 @@ if (!window.supabase) document.addEventListener('DOMContentLoaded', () => {
       <div class="trans-action-row">
         <button class="trans-ok-btn" id="sm-4-ok" onclick="toggleSmOk('4')">ばっちり👌</button>
         <button class="add-borrow-btn" onclick="addSmBorrow('4')">＋ 借用追加</button>
+        <button class="ng-btn" id="sm-4-ng" onclick="toggleShort('sm-4')">借用してもだめ🫤</button>
       </div>
       <div id="sm-4-borrows"></div>
+      <div class="made-row" id="sm-4-made-row" style="display:none">
+        <span id="sm-4-made-label">4穴できた株数：</span>
+        <input type="number" class="borrow-count-in" id="sm-4-made" min="0" inputmode="numeric" oninput="updateMade('sm-4',this.value)">
+        <span>株</span>
+      </div>
     </div>
   </div>
 
@@ -1556,16 +1574,19 @@ function getTransBaseDefault(phase, crop) {
   return toDateStr(addDays(viewDate, -days));
 }
 
-// ===== 借用しても足りないとき（32穴） =====
-// key: 'trans-32-basil' / 'trans-32-wild' / 'sm-32'
+// ===== 借用しても足りないとき =====
+// key: 'trans-{32|10}-{basil|wild}' / 'sm-{32|4}'
 function shortSub(key) {
-  return key === 'sm-32' ? smTransState.t32 : transState.t32[key.split('-')[2]];
+  const [kind, ph, crop] = key.split('-');
+  return kind === 'sm' ? smTransState[`t${ph}`] : transState[`t${ph}`][crop];
 }
+function holeLabel(ph) { return ph === '4' ? getSmBoardType(viewDate) : `${ph}穴`; }
 function renderShort(key) {
   const sub = shortSub(key);
   document.getElementById(key + '-ng').classList.toggle('selected', !!sub.short);
   document.getElementById(key + '-made-row').style.display = sub.short ? 'flex' : 'none';
   document.getElementById(key + '-made').value = sub.made ?? '';
+  document.getElementById(key + '-made-label').textContent = `${holeLabel(key.split('-')[1])}できた株数：`;
 }
 function toggleShort(key) {
   const sub = shortSub(key);
@@ -1586,7 +1607,7 @@ function clearShort(key) {
 }
 function missingMade(subs) {
   if (!subs.some(sub => sub.short && sub.made == null)) return false;
-  alert('「借用してもだめ」を選んだら、32穴できた株数を入力してください。');
+  alert('「借用してもだめ」を選んだら、できた株数を入力してください。');
   return true;
 }
 // 借用してもだめなロットは注意ボタンも付ける（付いていれば何もしない）
@@ -1597,19 +1618,19 @@ async function addLotAlert(cropName, sowDate) {
   await db.from('lot_notes').insert({ crop, sow_date: sowDate, note: '1' });
 }
 // 今日の作業に出すメモ本文
-function shortNoteText(sub, borrows) {
+function shortNoteText(sub, borrows, hole) {
   const desc = borrows.map(b => {
     const d = new Date(b.date);
     return `${d.getMonth()+1}/${d.getDate()}から前借り${parseInt(b.count)||0}株`;
   }).join('・');
-  return `${desc ? desc + '・' : ''}借用してもだめ🫤 32穴できた株数：${sub.made}株`;
+  return `${desc ? desc + '・' : ''}借用してもだめ🫤 ${hole}できた株数：${sub.made}株`;
 }
 
 function toggleTransOk(phase, crop) {
   const c = transState[`t${phase}`][crop];
   c.ok = !c.ok;
   document.getElementById(`trans-${phase}-${crop}-ok`).classList.toggle('selected', c.ok);
-  if (c.ok && phase === '32') clearShort(`trans-32-${crop}`);
+  if (c.ok) clearShort(`trans-${phase}-${crop}`);
 }
 
 function updateBorrowDate(phase, crop, idx, val) {
@@ -1694,8 +1715,7 @@ async function loadTransplant() {
     t32: { basil: { ok: false, borrows: [] }, wild: { ok: false, borrows: [] } },
     t10: { basil: { ok: false, borrows: [] }, wild: { ok: false, borrows: [] } }
   };
-  renderShort('trans-32-basil');
-  renderShort('trans-32-wild');
+  for (const k of ['32-basil','32-wild','10-basil','10-wild']) renderShort('trans-' + k);
   // デフォルト基準播種日をセット
   for (const ph of ['32','10']) {
     for (const cr of ['basil','wild']) {
@@ -1724,7 +1744,7 @@ async function loadTransplant() {
             if (sub.base) document.getElementById(`trans-${ph}-${cr}-base`).value = sub.base;
             document.getElementById(`trans-${ph}-${cr}-ok`).classList.toggle('selected', !!sub.ok);
             renderTransBorrows(ph, cr);
-            if (ph === '32') renderShort(`trans-32-${cr}`);
+            renderShort(`trans-${ph}-${cr}`);
           }
         }
       }
@@ -1768,7 +1788,7 @@ async function syncTransNoteToLotNotes(ph, cr) {
   if (sub.ok || sub.short || valid.length > 0) {
     let baseNote;
     if (sub.short) {
-      baseNote = `${TRANS_NOTE_PREFIX} [${ws}] ${ph}穴: ${shortNoteText(sub, valid)}`;
+      baseNote = `${TRANS_NOTE_PREFIX} [${ws}] ${ph}穴: ${shortNoteText(sub, valid, holeLabel(ph))}`;
     } else if (valid.length > 0) {
       const borrowDesc = valid.map(b => {
         const d = new Date(b.date);
@@ -1792,7 +1812,7 @@ async function syncTransNoteToLotNotes(ph, cr) {
 }
 
 async function saveTransplant() {
-  if (missingMade([transState.t32.basil, transState.t32.wild])) return;
+  if (missingMade([transState.t32.basil, transState.t32.wild, transState.t10.basil, transState.t10.wild])) return;
   for (const ph of ['32','10']) {
     for (const cr of ['basil','wild']) {
       transState[`t${ph}`][cr].base = document.getElementById(`trans-${ph}-${cr}-base`).value;
@@ -1862,7 +1882,7 @@ async function toggleSmBoardFlip() {
   await loadSmBoardFlips();
   refreshSmBoard();
 }
-function refreshSmBoard() { updateSmBoardBanner(); }
+function refreshSmBoard() { updateSmBoardBanner(); renderShort('sm-4'); }
 
 let smTransRowId = null;
 let smTransState = {
@@ -1896,7 +1916,7 @@ function toggleSmOk(ph) {
   const sub = smTransState[`t${ph}`];
   sub.ok = !sub.ok;
   document.getElementById(`sm-${ph}-ok`).classList.toggle('selected', sub.ok);
-  if (sub.ok && ph === '32') clearShort('sm-32');
+  if (sub.ok) clearShort(`sm-${ph}`);
 }
 
 function addSmBorrow(ph) {
@@ -1985,7 +2005,7 @@ async function syncSmNoteToLotNotes(ph) {
   if (sub.ok || sub.short || valid.length > 0) {
     let baseNote;
     if (sub.short) {
-      baseNote = `${SM_NOTE_PREFIX} [${ws}] ${boardLabel}: ${shortNoteText(sub, valid)}`;
+      baseNote = `${SM_NOTE_PREFIX} [${ws}] ${boardLabel}: ${shortNoteText(sub, valid, holeLabel(ph))}`;
     } else if (valid.length > 0) {
       const borrowDesc = valid.map(b => {
         const d = new Date(b.date);
@@ -2007,7 +2027,7 @@ async function syncSmNoteToLotNotes(ph) {
 }
 
 async function saveSmTransplant() {
-  if (missingMade([smTransState.t32])) return;
+  if (missingMade([smTransState.t32, smTransState.t4])) return;
   await syncSmBoard();
   const note = JSON.stringify(smTransState);
   if (smTransRowId) {
@@ -2028,9 +2048,10 @@ async function saveSmTransplant() {
 async function loadSmTransplant() {
   smTransRowId = null;
   smTransState = { t32: { ok: false, borrows: [] }, t4: { ok: false, borrows: [] } };
-  renderShort('sm-32');
   await loadSmBoardFlips();
   updateSmBoardBanner();
+  renderShort('sm-32');
+  renderShort('sm-4');
   for (const ph of ['32','4']) {
     document.getElementById(`sm-${ph}-base`).value = getSmBaseDefault(ph);
     document.getElementById(`sm-${ph}-ok`).classList.remove('selected');
@@ -2049,7 +2070,7 @@ async function loadSmTransplant() {
           smTransState[`t${ph}`] = sub;
           document.getElementById(`sm-${ph}-ok`).classList.toggle('selected', !!sub.ok);
           renderSmBorrows(ph);
-          if (ph === '32') renderShort('sm-32');
+          renderShort(`sm-${ph}`);
         }
       }
     } catch(e) {}

@@ -131,7 +131,7 @@ body { font-family: sans-serif; background: #f7f7f5; min-height: 100vh; padding:
   </div>
   <div class="flow-item harvest">
     <div class="flow-label">刈取</div>
-    <div class="flow-days">32<span style="font-size:12px">日目</span></div>
+    <div class="flow-days">32<span style="font-size:12px">日目</span></div><div style="font-size:11px">31日目前借り<br>33日目も刈取</div>
   </div>
 </div>
 
@@ -179,6 +179,18 @@ body { font-family: sans-serif; background: #f7f7f5; min-height: 100vh; padding:
   </div>
 </div>
 
+<!-- 移植記録 -->
+<div class="section-title">移植記録の入力（数値報告）</div>
+<div class="card">
+  <div class="item-list">
+    <div class="item"><div class="item-dot blue"></div><div>問題なく移植できたら <strong>「ばっちり」</strong></div></div>
+    <div class="item"><div class="item-dot blue"></div><div>足りない分を他の播種日から借りたら <strong>「＋借用追加」</strong></div></div>
+    <div class="item"><div class="item-dot red"></div><div>32穴で借用しても足りないときは <strong>「借用してもだめ」</strong> を押して、32穴できた株数を入力（今日の作業にメモが出て、注意が自動で付く）</div></div>
+    <div class="item"><div class="item-dot gray"></div><div>最後に必ず <strong>「保存」</strong></div></div>
+  </div>
+  <div class="note-box" style="margin-top:8px">4穴と5穴を予定と逆にしたいときは「4穴/5穴を切り替え」を押す（今日の作業・数値報告のどちらでも可）。押した日より後の日も入れ替わる。</div>
+</div>
+
 <!-- LED -->
 <div class="section-title">④ LED管理</div>
 <div class="card">
@@ -199,7 +211,7 @@ body { font-family: sans-serif; background: #f7f7f5; min-height: 100vh; padding:
   <div class="note-box" style="margin-top:8px;background:#F0FFF4;color:#2D7A4F;border-left-color:#4CAF50">
     ✅ 入室時・最終退出時のエアコン・LED確認は<br>
     アプリの<strong>「朝のチェック」</strong>にチェックを入れればOK！<br>
-    ・エアコン温度は ± ボタンで1℃刻みで設定できます（デフォルト19℃）<br>
+    ・エアコン温度は ± ボタンで1℃刻みで設定できます（デフォルト21℃）<br>
     ・LEDの操作対象区画（播種日）はアプリが自動で表示します<br>
     LINEへの「エアコン〇度急よし」報告は不要です🌿
   </div>
@@ -268,7 +280,8 @@ body { font-family: sans-serif; background: #f7f7f5; min-height: 100vh; padding:
     <div class="item"><div class="item-dot blue"></div><div>アプリの<strong>「報告入力」→「✂️ 刈り取り」</strong>セクションから入力</div></div>
   </div>
   <div class="note-box" style="margin-top:10px;line-height:2">
-    <strong>32日目 刈取の入力項目</strong><br>
+    <strong>31日目：前借り</strong>　◯株<br>
+    <strong>32日目・33日目：刈取</strong>（同じ項目）<br>
     正規刈取数　◯株（最低g・平均g）<br>
     予備　◯株（基本1株）<br>
     シェラトン　◯株（合計g → 1株平均 自動表示）<br>
@@ -277,12 +290,7 @@ body { font-family: sans-serif; background: #f7f7f5; min-height: 100vh; padding:
     キープ　◯株
   </div>
   <div class="info-box" style="margin-top:8px">
-    💡 全項目の合計が <strong>180株</strong> になると緑色の ✅ が表示されます<br>
-    足りない場合は「あとX株」、超えた場合は「X株オーバー」と赤で表示
-  </div>
-  <div class="note-box" style="margin-top:8px">
-    前借り（31日目）・前々借り（30日目）の入力欄もあります。<br>
-    入力すると翌日の「今日の作業」画面に残り株数が反映されます。
+    💡 見出しの横に、そのロットの <strong>残り株数</strong>（180株 − 刈り取った分）が表示されます
   </div>
 </div>
 
@@ -338,6 +346,13 @@ body { font-family: sans-serif; background: #f7f7f5; min-height: 100vh; padding:
     <div class="item"><div class="item-dot"></div><div>EC・pH に異常があれば都度報告して対応方針を確認</div></div>
     <div class="item"><div class="item-dot blue"></div><div>貯液タンクを毎日 <strong>500 ℓ に維持</strong>（500 ℓ 未満になったら補充）</div></div>
     <div class="item"><div class="item-dot red"></div><div><strong>液肥入替は2週間ごと（土曜日）</strong>に実施（12/12 起点）</div></div>
+  </div>
+  <div class="note-box" style="margin-top:8px;line-height:1.9">
+    <strong>液肥入替の手順</strong>（入替の日は数値報告にも表示）<br>
+    ①250Lまで排水<br>
+    ②水190L / 液肥原液60Lを入れてかき混ぜる<br>
+    ※必要に応じてダウン剤を投入する<br>
+    貯液タンクの残量は240L（60L×4タンク）が自動で引かれます
   </div>
 </div>
 

@@ -1583,6 +1583,13 @@ function missingMade(subs) {
   alert('「借用してもだめ」を選んだら、32穴できた株数を入力してください。');
   return true;
 }
+// 借用してもだめなロットは注意ボタンも付ける（付いていれば何もしない）
+async function addLotAlert(cropName, sowDate) {
+  const crop = cropName + '_alert';
+  const { data, error } = await db.from('lot_notes').select('id').eq('crop', crop).eq('sow_date', sowDate);
+  if (error || data?.length) return;
+  await db.from('lot_notes').insert({ crop, sow_date: sowDate, note: '1' });
+}
 // 今日の作業に出すメモ本文
 function shortNoteText(sub, borrows) {
   const desc = borrows.map(b => {
@@ -1767,6 +1774,7 @@ async function syncTransNoteToLotNotes(ph, cr) {
       baseNote = `${TRANS_NOTE_PREFIX} [${ws}] ${ph}穴: ◎ ${target}株OK`;
     }
     await upsertTransNote(cropName, sub.base, matchKey, baseNote);
+    if (sub.short) await addLotAlert(cropName, sub.base);
   }
 
   // 貸し出し側のロット: 何株取られたかを表示
@@ -1983,6 +1991,7 @@ async function syncSmNoteToLotNotes(ph) {
       baseNote = `${SM_NOTE_PREFIX} [${ws}] ${boardLabel}: ◎ ${target}株OK`;
     }
     await upsertSmNote(baseDate, matchKey, baseNote);
+    if (sub.short) await addLotAlert('sumashaqi', baseDate);
   }
   for (const b of valid) {
     const lent = parseInt(b.count) || 0;

@@ -646,13 +646,6 @@ async function loadSmBoardFlips() {
   if (error) return;
   smBoardFlips = [...new Set((data || []).map(r => r.sow_date))];
 }
-// 入れ替え中の日に表示するお知らせ
-function smBoardFlipNotice(date) {
-  const day = boardDateStr(date);
-  if (smBoardFlips.filter(f => f <= day).length % 2 === 0) return '';
-  const label = day === boardDateStr(new Date()) ? '本日' : `${date.getMonth()+1}/${date.getDate()}は`;
-  return `⇄ 4穴と5穴を入れ替えています：${label}${getSmBoardType(date)}`;
-}
 // 開きっぱなしの端末にも反映する（変更があったときだけ描き直す）
 async function syncSmBoard() {
   const before = JSON.stringify(smBoardFlips);
@@ -714,7 +707,6 @@ function renderSumashaqi() {
         <div class="card-sub">${days}日目</div>
         ${remainBadge}
         ${days === 16 ? '<button class="btn-alert" style="margin-left:0" onclick="toggleSmBoardFlip()">⇄ 4穴/5穴を切り替え</button>' : ''}
-        ${days === 16 && smBoardFlipNotice(viewDate) ? `<div class="card-alert-badge" style="margin-top:4px">${smBoardFlipNotice(viewDate)}</div>` : ''}
         ${smNotesHtml(sowDate)}
       </div>
     </div>`;

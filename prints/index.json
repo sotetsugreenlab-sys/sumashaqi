@@ -14,5 +14,14 @@
   "pages": [
    "prints/hp-qr-page1.jpg"
   ]
+ },
+ {
+  "title": "イベントシールアンケート",
+  "pdf": "prints/event-survey.pdf",
+  "thumb": "prints/event-survey.png",
+  "pages": [
+   "prints/event-survey-page1.jpg"
+  ],
+  "size": "A3 landscape"
  }
 ]

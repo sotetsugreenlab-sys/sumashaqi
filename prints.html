@@ -155,6 +155,10 @@ function doPrint() {
   const d = docs[currentIndex];
   if (!d || !d.pages || !d.pages.length) { openPdf(); return; }
   const area = document.getElementById('print-area');
+  // 用紙サイズは index.json の size（未指定はA4）
+  let pageStyle = document.getElementById('page-size-style');
+  if (!pageStyle) { pageStyle = document.createElement('style'); pageStyle.id = 'page-size-style'; document.head.appendChild(pageStyle); }
+  pageStyle.textContent = `@page { size: ${d.size || 'A4'}; margin: 0; }`;
   area.innerHTML = d.pages.map(src => `<img src="${escHtml(src)}" alt="">`).join('');
   const imgs = [...area.querySelectorAll('img')];
   Promise.all(imgs.map(im => im.complete ? Promise.resolve() : new Promise(r => { im.onload = im.onerror = r; })))

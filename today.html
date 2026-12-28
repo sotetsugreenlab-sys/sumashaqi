@@ -640,11 +640,31 @@ const SM_STAGES = [
 const SM_BOARD_BASE = new Date('2026-12-17T00:00:00');
 // 手動の切り替え: 切り替えた日以降は4穴/5穴が入れ替わる（lot_notes crop='sm_board_flip' に日付を保存）
 let smBoardFlips = [];
+let smBoardFlipAt = {};   // 日付 → 切り替えた時刻
 function boardDateStr(d) { return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`; }
 async function loadSmBoardFlips() {
-  const { data, error } = await db.from('lot_notes').select('sow_date').eq('crop', 'sm_board_flip');
-  if (!error) smBoardFlips = [...new Set((data || []).map(r => r.sow_date))];
+  const { data, error } = await db.from('lot_notes').select('sow_date,note').eq('crop', 'sm_board_flip');
+  if (error) return;
+  smBoardFlips = [...new Set((data || []).map(r => r.sow_date))];
+  smBoardFlipAt = {};
+  (data || []).forEach(r => { smBoardFlipAt[r.sow_date] = r.note; });
 }
+// 切り替えた日に表示するお知らせ
+function smBoardFlipNotice(date) {
+  const at = smBoardFlipAt[boardDateStr(date)];
+  if (!at) return '';
+  const t = new Date(at);
+  const when = isNaN(t) ? '' : `（${t.getMonth()+1}/${t.getDate()} ${t.getHours()}:${String(t.getMinutes()).padStart(2,'0')}に変更）`;
+  return `⇄ この日から4穴と5穴を入れ替えています${when}`;
+}
+// 開きっぱなしの端末にも反映する（変更があったときだけ描き直す）
+async function syncSmBoard() {
+  const before = JSON.stringify(smBoardFlips);
+  await loadSmBoardFlips();
+  if (JSON.stringify(smBoardFlips) !== before) refreshSmBoard();
+}
+document.addEventListener('visibilitychange', () => { if (!document.hidden) syncSmBoard(); });
+setInterval(() => { if (!document.hidden) syncSmBoard(); }, 60000);
 function getSmBoardType(date) {
   // 時刻を切り捨てる（時刻が混ざると正午以降に4穴/5穴が逆になる）
   const d = date instanceof Date
@@ -662,7 +682,7 @@ async function toggleSmBoardFlip() {
   if (!confirm(`${viewDate.getMonth()+1}/${viewDate.getDate()}を${now}から${next}に切り替えます。\nこの日より後の日も4穴と5穴が入れ替わります。よろしいですか？`)) return;
   const res = smBoardFlips.includes(day)
     ? await db.from('lot_notes').delete().eq('crop', 'sm_board_flip').eq('sow_date', day)
-    : await db.from('lot_notes').insert({ crop: 'sm_board_flip', sow_date: day, note: '1' });
+    : await db.from('lot_notes').insert({ crop: 'sm_board_flip', sow_date: day, note: new Date().toISOString() });
   if (res.error) { alert('切り替えを保存できませんでした。もう一度お試しください。'); return; }
   await loadSmBoardFlips();
   refreshSmBoard();
@@ -698,6 +718,7 @@ function renderSumashaqi() {
         <div class="card-sub">${days}日目</div>
         ${remainBadge}
         ${days === 16 ? '<button class="btn-alert" style="margin-left:0" onclick="toggleSmBoardFlip()">⇄ 4穴/5穴を切り替え</button>' : ''}
+        ${days === 16 && smBoardFlipNotice(viewDate) ? `<div class="card-alert-badge" style="margin-top:4px">${smBoardFlipNotice(viewDate)}</div>` : ''}
         ${smNotesHtml(sowDate)}
       </div>
     </div>`;

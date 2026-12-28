@@ -56,6 +56,7 @@ body { font-family: -apple-system, sans-serif; background: #f5f5f0; height: 100d
 <body>
 
 <div class="header">
+  <a href="index.html" style="text-decoration:none;color:#534AB7;font-weight:700;font-size:13px;white-space:nowrap">← トップ</a>
   <div class="header-icon">🌿</div>
   <div>
     <div class="header-title">SGLアシスタント</div>
@@ -68,7 +69,7 @@ body { font-family: -apple-system, sans-serif; background: #f5f5f0; height: 100d
 <div id="setup-screen">
   <div style="font-size:48px">🤖</div>
   <h2>Groq APIキーを設定</h2>
-  <p><strong>console.groq.com</strong> で無料取得したAPIキーを入力。<br>キーはこのブラウザにのみ保存されます。</p>
+  <p><strong><a href="https://console.groq.com/keys" target="_blank" rel="noopener">console.groq.com</a></strong> で無料取得したAPIキーを入力。<br>キーはこのブラウザにのみ保存されます。</p>
   <input type="password" id="key-input" placeholder="gsk_..." />
   <button onclick="saveKey()">設定して始める</button>
 </div>
@@ -77,7 +78,7 @@ body { font-family: -apple-system, sans-serif; background: #f5f5f0; height: 100d
 <div id="chat-screen">
   <div class="messages" id="messages"></div>
   <div class="quick-btns" id="quick-btns">
-    <button class="quick-btn" onclick="sendQuick('スマシャキの今日の作業を教えて')">今日の作業は？</button>
+    <button class="quick-btn" onclick="sendQuick('移植の株が足りないときはどうする？')">株が足りない時は？</button>
     <button class="quick-btn" onclick="sendQuick('播種から刈取まで何日かかる？')">播種→刈取日数</button>
     <button class="quick-btn" onclick="sendQuick('室温の適温を教えて')">室温の適温</button>
     <button class="quick-btn" onclick="sendQuick('LEDの管理方法を教えて')">LED管理</button>
@@ -94,32 +95,34 @@ body { font-family: -apple-system, sans-serif; background: #f5f5f0; height: 100d
 
 <script>
 const SYSTEM_PROMPT = `あなたはSGL（緑園都市農場）のスタッフ向けアシスタントです。
-スマシャキ（水耕栽培ハーブ）の栽培・出荷業務を支援します。
+フリルレタス（社内の呼び名はスマシャキ）とハーブの水耕栽培・出荷業務を支援します。
 
-【基本情報】
-- スマシャキ栽培サイクル: 播種→30穴移植(6〜7日後)→5穴移植(17日後)→刈取(31〜34日目)
-- バジル収穫: 播種35日目
-- ワイルドロケット収穫: 播種34日目
-- パクチー収穫: 播種32日目
-- 室温適温: 21〜23℃（棚1-Aのみ22.5〜24.5℃）
-- エアコン設定: 18℃冷房、風速は室温に応じて急/強/中/弱を選択
-- LED管理: 刈取3日前から100%点灯。毎朝「今日刈取区画→自動」「3日後区画→入」にする
-- 出荷基準: パッケージの相鉄マークの上までハーブが届く高さ（1株25g目安、目標40g）
+【フリルレタス（スマシャキ）】
+- 播種230粒 → 3日目にクリアファイルを外す → 6日目に32穴へ移植（192株） → 16日目に4穴または5穴へ移植（180株・6ボード） → 31日目は前借り → 32日目に刈取 → 33日目も刈取
+- 4穴と5穴は1日おき。どちらかはアプリの「今日の作業」で確認
+- 移植の株が足りないときは借用追加。32穴で借用しても足りないときは「借用してもだめ」を押してできた株数を入力
+- LEDは刈取の3日前から100%点灯
+- 出荷はローゼン160株＋予備1株。75g以上はローゼン、70g以上はいったん分けておく、70g未満で品質が良いものはシェラトン用
 - ダメ株: チップバーン・ブラウンなど出荷できない株
 
-【チームメンバー】れみ、後藤、鷲山、かりまた、下田、まき、星野、布川、北島、前島、宮本
+【ハーブ】
+- バジル: 32穴へ移植12日目、10穴へ移植22日目、収穫40日目
+- ワイルドロケット: 32穴へ移植11日目、10穴へ移植21日目、収穫39日目
+- 移植の目標は32穴64株、10穴60株
 
-【業務の流れ】
-- 朝: エアコン・換気扇・室温・LED・サイクルマーク確認（アプリでチェック、LINE報告不要）
-- 帰り: LEDサイクルマーク・エアコン・換気扇・バジルLED確認
-- 刈取報告: 株数・平均g・袋数・シェラトン用・ダメ株をアプリに入力
+【室温】22.5〜23.5℃（棚1-Aは24.5℃）。朝と帰りにアプリのチェックでエアコン・風速・換気扇を確認
 
-【アプリページURL】（該当する場合はリンクを案内してください）
-- スマシャキ日程・朝夕チェック: [スマシャキページ](https://sotetsugreenlab-sys.github.io/sumashaqi/sumashaqi_daily_schedule_v3.html)
-- 棚管理: [棚管理ページ](https://sotetsugreenlab-sys.github.io/sumashaqi/tana.html)
-- 引き継ぎ: [引き継ぎページ](https://sotetsugreenlab-sys.github.io/sumashaqi/handover.html)
+【アプリページ】（該当する場合はリンクを案内してください）
+- 今日の作業: [今日の作業](https://sotetsugreenlab-sys.github.io/sumashaqi/today.html)
+- 数値報告: [数値報告](https://sotetsugreenlab-sys.github.io/sumashaqi/report.html)
+- 棚管理: [棚管理](https://sotetsugreenlab-sys.github.io/sumashaqi/tana.html)
+- 引き継ぎ: [引き継ぎ](https://sotetsugreenlab-sys.github.io/sumashaqi/handover.html)
+- 発注依頼: [発注依頼](https://sotetsugreenlab-sys.github.io/sumashaqi/request.html)
 - マニュアル: [マニュアル](https://sotetsugreenlab-sys.github.io/sumashaqi/sumashaqi-manual.html)
-- シフト確認: [シフトページ](https://sotetsugreenlab-sys.github.io/sumashaqi/shift.html)（シフトの詳細はAIには分からないのでページで確認）
+- シフト: [シフト](https://sotetsugreenlab-sys.github.io/sumashaqi/shift.html)
+
+今日の作業・シフト・記録の中身はあなたには見えません。聞かれたらページで確認するよう案内してください。
+上に書いていないことは推測で答えず、「分かりません。マニュアルか担当者に確認してください」と答えてください。
 
 日本語で**3〜4文以内**で答えてください。長い表や箇条書きは避け、要点だけ伝えてください。リンクは [テキスト](URL) の形式で書いてください。`;
 
@@ -155,7 +158,7 @@ function showChat() {
   document.getElementById('setup-screen').style.display = 'none';
   const cs = document.getElementById('chat-screen');
   cs.style.display = 'flex';
-  if (history.length === 0) addBotMsg('こんにちは！SGLアシスタントです🌿\nスマシャキの栽培・出荷について何でも聞いてください！');
+  if (history.length === 0) addBotMsg('こんにちは！SGLアシスタントです🌿\n栽培や出荷のことを聞いてください。\n※答えは間違うことがあります。大事な数字はマニュアルで確認してください。');
 }
 
 function autoResize(el) {
@@ -195,26 +198,11 @@ function hideTyping() {
   document.getElementById('typing-indicator')?.remove();
 }
 
-const BASE = 'https://sotetsugreenlab-sys.github.io/sumashaqi/';
-const KEYWORD_LINKS = [
-  [/(朝のチェック|朝夕チェック|スマシャキページ|日程アプリ|朝晩チェック)/g, BASE + 'sumashaqi_daily_schedule_v3.html', '$1'],
-  [/(棚管理(ページ)?)/g, BASE + 'tana.html', '$1'],
-  [/(引き継ぎ(ページ)?)/g, BASE + 'handover.html', '$1'],
-  [/(マニュアル)/g, BASE + 'sumashaqi-manual.html', '$1'],
-  [/(シフト(ページ|確認)?)/g, BASE + 'shift.html', '$1'],
-];
-
 function esc(t) {
   let s = t.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
   // markdown links
   s = s.replace(/\[([^\]]+)\]\((https?:\/\/[^)]+)\)/g,
     '<a href="$2" target="_blank" style="color:#534AB7;font-weight:600;text-decoration:underline">$1</a>');
-  // keyword auto-links (skip if already inside an <a> tag)
-  KEYWORD_LINKS.forEach(([re, url, label]) => {
-    s = s.replace(re, (m) =>
-      `<a href="${url}" target="_blank" style="color:#534AB7;font-weight:600;text-decoration:underline">${m}</a>`
-    );
-  });
   return s.replace(/\n/g,'<br>');
 }
 
@@ -236,11 +224,11 @@ async function send(text) {
   showTyping();
 
   try {
-    const messages = [{ role: 'system', content: SYSTEM_PROMPT }, ...history];
+    const messages = [{ role: 'system', content: SYSTEM_PROMPT }, ...history.slice(-7)];
     const res = await fetch(GROQ_URL, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${apiKey}` },
-      body: JSON.stringify({ model: GROQ_MODEL, messages, temperature: 0.7, max_tokens: 300 })
+      body: JSON.stringify({ model: GROQ_MODEL, messages, temperature: 0.3, reasoning_effort: 'low', max_tokens: 800 })
     });
     const data = await res.json();
     hideTyping();

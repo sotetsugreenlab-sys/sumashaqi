@@ -629,7 +629,6 @@ body { font-family: sans-serif; background: #f7f7f5; padding: 1rem 0.75rem 2rem;
     </div>
     <div style="text-align:right;margin:-4px 0 10px">
       <button type="button" onclick="toggleSmBoardFlip()" style="font-size:12px;padding:6px 12px;border:1px dashed #999;border-radius:14px;background:none;color:#666;cursor:pointer">⇄ 4穴/5穴を切り替え</button>
-      <div id="sm-board-notice" style="font-size:11px;font-weight:700;color:#E24B4A;margin-top:4px"></div>
     </div>
     <div class="trans-crop-card">
       <div class="trans-crop-head">
@@ -1747,13 +1746,6 @@ async function loadSmBoardFlips() {
   if (error) return;
   smBoardFlips = [...new Set((data || []).map(r => r.sow_date))];
 }
-// 入れ替え中の日に表示するお知らせ
-function smBoardFlipNotice(date) {
-  const day = boardDateStr(date);
-  if (smBoardFlips.filter(f => f <= day).length % 2 === 0) return '';
-  const label = day === boardDateStr(new Date()) ? '本日' : `${date.getMonth()+1}/${date.getDate()}は`;
-  return `⇄ 4穴と5穴を入れ替えています：${label}${getSmBoardType(date)}`;
-}
 // 開きっぱなしの端末にも反映する（変更があったときだけ描き直す）
 async function syncSmBoard() {
   const before = JSON.stringify(smBoardFlips);
@@ -1794,8 +1786,6 @@ let smTransState = {
 
 function updateSmBoardBanner() {
   const board = getSmBoardType(viewDate);
-  const notice = document.getElementById('sm-board-notice');
-  if (notice) notice.textContent = smBoardFlipNotice(viewDate);
   const el = document.getElementById('sm-board-banner');
   if (!el) return;
   const is4 = board === '4穴';

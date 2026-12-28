@@ -103,6 +103,8 @@ body { font-family: sans-serif; background: #f7f7f5; padding: 1rem 0.75rem 2rem;
 
 /* 刈り取り入力 */
 .hc-day-header { font-size: 12px; font-weight: 700; color: #fff; background: #993C1D; border-radius: 8px; padding: 4px 10px; margin: 8px 0 6px; display: inline-block; }
+.hc-rest { display: inline-block; margin-left: 10px; font-size: 14px; font-weight: 700; color: #2C5C3C; }
+.hc-rest.minus { color: #993C1D; }
 .hc-sow-label { font-size: 11px; color: #999; margin-bottom: 8px; }
 .hc-row { display: flex; align-items: center; gap: 8px; padding: 7px 0; border-bottom: 1px solid #f0f0ee; }
 .hc-row.sub { padding: 5px 0 5px 14px; border-bottom-color: #f8f8f6; }
@@ -317,7 +319,7 @@ body { font-family: sans-serif; background: #f7f7f5; padding: 1rem 0.75rem 2rem;
 <div class="section">
   <div class="section-label">✂️ 刈り取り</div>
 
-  <div class="hc-day-header">31日目 前借り</div>
+  <div class="hc-day-header">31日目 前借り</div><span class="hc-rest" id="hc-rest31"></span>
   <div class="hc-sow-label" id="hc-sow31"></div>
   <div class="hc-row">
     <div class="hc-label">前借り</div>
@@ -328,7 +330,7 @@ body { font-family: sans-serif; background: #f7f7f5; padding: 1rem 0.75rem 2rem;
 
   <hr class="hc-divider">
 
-  <div class="hc-day-header" style="background:#3D7A50">32日目 刈取</div>
+  <div class="hc-day-header" style="background:#3D7A50">32日目 刈取</div><span class="hc-rest" id="hc-rest32"></span>
   <div class="hc-sow-label" id="hc-sow32"></div>
 
   <div class="hc-row">
@@ -387,7 +389,7 @@ body { font-family: sans-serif; background: #f7f7f5; padding: 1rem 0.75rem 2rem;
 
   <hr class="hc-divider">
 
-  <div class="hc-day-header" style="background:#2C5C3C">33日目 刈取</div>
+  <div class="hc-day-header" style="background:#2C5C3C">33日目 刈取</div><span class="hc-rest" id="hc-rest33"></span>
   <div class="hc-sow-label" id="hc-sow33"></div>
 
   <div class="hc-row">
@@ -1253,6 +1255,7 @@ let hc31 = {};
 let hc32 = {};
 let hc33 = {};
 let hc33Prev = { maegari: 0, day32: 0 }; // 33日目ロットの前借り分・32日目分
+let hc32PrevMaegari = 0;                 // 32日目ロットの前借り分
 let hcDebounce = {};
 
 function hc31Key() { return toDateStr(viewDate) + '_31'; }
@@ -1262,6 +1265,7 @@ function hc33Key() { return toDateStr(addDays(viewDate, -33)) + '_h33'; }
 async function loadHarvestCounts() {
   hc31 = {}; hc32 = {}; hc33 = {};
   hc33Prev = { maegari: 0, day32: 0 };
+  hc32PrevMaegari = 0;
 
   const s31El = document.getElementById('hc-sow31');
   const s32El = document.getElementById('hc-sow32');
@@ -1273,7 +1277,8 @@ async function loadHarvestCounts() {
   // 33日目ロットの過去分（前借り=2日前に入力、32日目=前日に入力）
   const prev31 = toDateStr(addDays(viewDate, -2)) + '_31';
   const prev32 = toDateStr(addDays(viewDate, -33)) + '_harvest';
-  const keys = [hc31Key(), hc32Key(), hc33Key(), prev31, prev32];
+  const prev31for32 = toDateStr(addDays(viewDate, -1)) + '_31';
+  const keys = [hc31Key(), hc32Key(), hc33Key(), prev31, prev32, prev31for32];
   const { data } = await db.from('lot_notes')
     .select('id,sow_date,note').eq('crop','harvest_count').in('sow_date', keys);
   (data || []).forEach(r => {
@@ -1283,6 +1288,7 @@ async function loadHarvestCounts() {
       else if (r.sow_date === hc32Key()) hc32 = { id: r.id, ...p };
       else if (r.sow_date === hc33Key()) hc33 = { id: r.id, ...p };
       else if (r.sow_date === prev31)    hc33Prev.maegari = p.maegari || 0;
+      else if (r.sow_date === prev31for32) hc32PrevMaegari = p.maegari || 0;
       else if (r.sow_date === prev32)    hc33Prev.day32 = lotTotal(p);
     } catch(e) {}
   });
@@ -1327,6 +1333,7 @@ function updateHc33AutoCalc() {
 }
 
 function onHc33Input() {
+  updateHcRest();
   updateHc33AutoCalc();
   clearTimeout(hcDebounce['h33']);
   const key = hc33Key(), target = hc33;
@@ -1344,7 +1351,28 @@ function onHc33Input() {
   }, 600);
 }
 
+// 見出し横の「残り○株」＝180株から、そのロットで刈り取り済みの株数を引いた数
+function showRest(id, used) {
+  const el = document.getElementById(id);
+  if (!el) return;
+  el.textContent = `残り ${180 - used}株`;
+  el.classList.toggle('minus', used > 180);
+}
+
+function updateHcRest() {
+  const sum = prefix => ['seiki','spare','sheraton_count','chipburn','yoku_bukuro','keep_harvest']
+    .reduce((t, f) => t + (parseInt(document.getElementById(prefix + f)?.value) || 0), 0);
+  showRest('hc-rest31', parseInt(document.getElementById('hc-maegari')?.value) || 0);
+  // 32日目は、何も入力していないうちは予備の初期値1を数えない
+  let day32 = sum('hc-');
+  const spare = parseInt(document.getElementById('hc-spare')?.value) || 0;
+  if (!hc32.id && day32 === spare && spare === 1) day32 = 0;
+  showRest('hc-rest32', hc32PrevMaegari + day32);
+  showRest('hc-rest33', hc33Prev.maegari + hc33Prev.day32 + sum('hc33-'));
+}
+
 function updateHcAutoCalc() {
+  updateHcRest();
   updateHc33AutoCalc();
   const maegari = parseInt(document.getElementById('hc-maegari')?.value) || 0;
   const yokEl = document.getElementById('hc-yokujitsu');
@@ -1388,6 +1416,7 @@ function onHcInput(field, is31) {
         if (data?.[0]) hc31.id = data[0].id;
       }
     } else {
+      if (hc32.spare == null) hc32.spare = parseInt(document.getElementById('hc-spare')?.value) || 0;
       hc32[field] = parseFloat(document.getElementById('hc-' + field)?.value) || 0;
       const note = JSON.stringify(Object.fromEntries(HC32_FIELDS.map(f => [f, hc32[f] || 0])));
       if (hc32.id) {

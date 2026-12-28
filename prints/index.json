@@ -31,5 +31,14 @@
   "pages": [
    "prints/price-pop-page1.jpg"
   ]
+ },
+ {
+  "title": "SGLチラシ（両面）",
+  "pdf": "prints/sgl-flyer.pdf",
+  "thumb": "prints/sgl-flyer.png",
+  "pages": [
+   "prints/sgl-flyer-page1.jpg",
+   "prints/sgl-flyer-page2.jpg"
+  ]
  }
 ]

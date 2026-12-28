@@ -1,3 +1,18 @@
 [
-  { "title": "納品書（8面）", "pdf": "prints/nohinsho.pdf", "thumb": "prints/nohinsho.png", "pages": ["prints/nohinsho-page1.png"] }
+ {
+  "title": "納品書（8面）",
+  "pdf": "prints/nohinsho.pdf",
+  "thumb": "prints/nohinsho.png",
+  "pages": [
+   "prints/nohinsho-page1.png"
+  ]
+ },
+ {
+  "title": "HP誘導QR",
+  "pdf": "prints/hp-qr.pdf",
+  "thumb": "prints/hp-qr.png",
+  "pages": [
+   "prints/hp-qr-page1.jpg"
+  ]
+ }
 ]

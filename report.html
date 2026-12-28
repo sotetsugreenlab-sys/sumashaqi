@@ -141,6 +141,9 @@ body { font-family: sans-serif; background: #f7f7f5; padding: 1rem 0.75rem 2rem;
 .borrow-date-in { font-size: 14px; border: 1.5px solid #ddd; border-radius: 8px; padding: 5px 8px; background: #fafafa; color: #1a1a1a; }
 .borrow-count-in { width: 65px; font-size: 16px; font-weight: 600; border: 1.5px solid #ddd; border-radius: 8px; padding: 5px 8px; text-align: center; background: #fafafa; color: #1a1a1a; }
 .borrow-del-btn { background: none; border: none; color: #ccc; font-size: 18px; cursor: pointer; padding: 0 4px; }
+.ng-btn { background: none; border: 1.5px dashed #B45309; color: #B45309; border-radius: 10px; padding: 4px 12px; font-size: 12px; cursor: pointer; }
+.ng-btn.selected { background: #B45309; color: #fff; border-style: solid; }
+.made-row { display: flex; align-items: center; gap: 6px; padding: 6px 0; font-size: 13px; font-weight: 700; color: #B45309; }
 .add-borrow-btn { background: none; border: 1.5px dashed #3B6D11; color: #3B6D11; border-radius: 10px; padding: 4px 12px; font-size: 12px; cursor: pointer; }
 .trans-saved { font-size: 12px; color: #3B6D11; background: #EAF3DE; border-radius: 8px; padding: 5px 10px; margin: 6px 0; display: none; }
 .trans-saved.show { display: block; }
@@ -510,6 +513,7 @@ body { font-family: sans-serif; background: #f7f7f5; padding: 1rem 0.75rem 2rem;
   <div style="background:#FFF8E1;border:1px solid #F0D98A;border-radius:8px;padding:8px 10px;font-size:12px;line-height:1.7;color:#7A5C00;margin-bottom:12px">
     ※ 問題なく移植できた時 → 「ばっちり」ボタン<br>
     ※ 前借りなどした場合 → 「借用追加」<br>
+    ※ 借用しても足りない時（32穴）→ 「借用してもだめ」を押して、32穴できた株数を入力<br>
     ※ 必ず「保存」を押す！<br>
     ※ 32穴や10穴はタブを切り替えて入力してください。
   </div>
@@ -532,8 +536,14 @@ body { font-family: sans-serif; background: #f7f7f5; padding: 1rem 0.75rem 2rem;
       <div class="trans-action-row">
         <button class="trans-ok-btn" id="trans-32-basil-ok" onclick="toggleTransOk('32','basil')">ばっちり👌</button>
         <button class="add-borrow-btn" onclick="addBorrow('32','basil')">＋ 借用追加</button>
+        <button class="ng-btn" id="trans-32-basil-ng" onclick="toggleShort('trans-32-basil')">借用してもだめ🫤</button>
       </div>
       <div id="trans-32-basil-borrows"></div>
+      <div class="made-row" id="trans-32-basil-made-row" style="display:none">
+        <span>32穴できた株数：</span>
+        <input type="number" class="borrow-count-in" id="trans-32-basil-made" min="0" inputmode="numeric" oninput="updateMade('trans-32-basil',this.value)">
+        <span>株</span>
+      </div>
     </div>
     <div class="trans-crop-card">
       <div class="trans-crop-head">
@@ -547,8 +557,14 @@ body { font-family: sans-serif; background: #f7f7f5; padding: 1rem 0.75rem 2rem;
       <div class="trans-action-row">
         <button class="trans-ok-btn" id="trans-32-wild-ok" onclick="toggleTransOk('32','wild')">ばっちり👌</button>
         <button class="add-borrow-btn" onclick="addBorrow('32','wild')">＋ 借用追加</button>
+        <button class="ng-btn" id="trans-32-wild-ng" onclick="toggleShort('trans-32-wild')">借用してもだめ🫤</button>
       </div>
       <div id="trans-32-wild-borrows"></div>
+      <div class="made-row" id="trans-32-wild-made-row" style="display:none">
+        <span>32穴できた株数：</span>
+        <input type="number" class="borrow-count-in" id="trans-32-wild-made" min="0" inputmode="numeric" oninput="updateMade('trans-32-wild',this.value)">
+        <span>株</span>
+      </div>
     </div>
   </div>
 
@@ -595,6 +611,7 @@ body { font-family: sans-serif; background: #f7f7f5; padding: 1rem 0.75rem 2rem;
   <div style="background:#FFF8E1;border:1px solid #F0D98A;border-radius:8px;padding:8px 10px;font-size:12px;line-height:1.7;color:#7A5C00;margin-bottom:12px">
     ※ 問題なく移植できた時 → 「ばっちり」ボタン<br>
     ※ 前借りなどした場合 → 「借用追加」<br>
+    ※ 借用しても足りない時（32穴）→ 「借用してもだめ」を押して、32穴できた株数を入力<br>
     ※ 必ず「保存」を押す！<br>
     ※ 32穴や4穴/5穴はタブを切り替えて入力してください。
   </div>
@@ -617,8 +634,14 @@ body { font-family: sans-serif; background: #f7f7f5; padding: 1rem 0.75rem 2rem;
       <div class="trans-action-row">
         <button class="trans-ok-btn" id="sm-32-ok" onclick="toggleSmOk('32')">ばっちり👌</button>
         <button class="add-borrow-btn" onclick="addSmBorrow('32')">＋ 借用追加</button>
+        <button class="ng-btn" id="sm-32-ng" onclick="toggleShort('sm-32')">借用してもだめ🫤</button>
       </div>
       <div id="sm-32-borrows"></div>
+      <div class="made-row" id="sm-32-made-row" style="display:none">
+        <span>32穴できた株数：</span>
+        <input type="number" class="borrow-count-in" id="sm-32-made" min="0" inputmode="numeric" oninput="updateMade('sm-32',this.value)">
+        <span>株</span>
+      </div>
     </div>
   </div>
 
@@ -1527,10 +1550,53 @@ function getTransBaseDefault(phase, crop) {
   return toDateStr(addDays(viewDate, -days));
 }
 
+// ===== 借用しても足りないとき（32穴） =====
+// key: 'trans-32-basil' / 'trans-32-wild' / 'sm-32'
+function shortSub(key) {
+  return key === 'sm-32' ? smTransState.t32 : transState.t32[key.split('-')[2]];
+}
+function renderShort(key) {
+  const sub = shortSub(key);
+  document.getElementById(key + '-ng').classList.toggle('selected', !!sub.short);
+  document.getElementById(key + '-made-row').style.display = sub.short ? 'flex' : 'none';
+  document.getElementById(key + '-made').value = sub.made ?? '';
+}
+function toggleShort(key) {
+  const sub = shortSub(key);
+  sub.short = !sub.short;
+  if (sub.short) { // ばっちりとは同時に選べない
+    sub.ok = false;
+    document.getElementById(key + '-ok').classList.remove('selected');
+  }
+  renderShort(key);
+}
+function updateMade(key, val) {
+  shortSub(key).made = val === '' ? null : Math.max(0, parseInt(val) || 0);
+}
+function clearShort(key) {
+  const sub = shortSub(key);
+  sub.short = false;
+  renderShort(key);
+}
+function missingMade(subs) {
+  if (!subs.some(sub => sub.short && sub.made == null)) return false;
+  alert('「借用してもだめ」を選んだら、32穴できた株数を入力してください。');
+  return true;
+}
+// 今日の作業に出すメモ本文
+function shortNoteText(sub, borrows) {
+  const desc = borrows.map(b => {
+    const d = new Date(b.date);
+    return `${d.getMonth()+1}/${d.getDate()}から前借り${parseInt(b.count)||0}株`;
+  }).join('・');
+  return `${desc ? desc + '・' : ''}借用してもだめ🫤 32穴できた株数：${sub.made}株`;
+}
+
 function toggleTransOk(phase, crop) {
   const c = transState[`t${phase}`][crop];
   c.ok = !c.ok;
   document.getElementById(`trans-${phase}-${crop}-ok`).classList.toggle('selected', c.ok);
+  if (c.ok && phase === '32') clearShort(`trans-32-${crop}`);
 }
 
 function updateBorrowDate(phase, crop, idx, val) {
@@ -1615,6 +1681,8 @@ async function loadTransplant() {
     t32: { basil: { ok: false, borrows: [] }, wild: { ok: false, borrows: [] } },
     t10: { basil: { ok: false, borrows: [] }, wild: { ok: false, borrows: [] } }
   };
+  renderShort('trans-32-basil');
+  renderShort('trans-32-wild');
   // デフォルト基準播種日をセット
   for (const ph of ['32','10']) {
     for (const cr of ['basil','wild']) {
@@ -1643,6 +1711,7 @@ async function loadTransplant() {
             if (sub.base) document.getElementById(`trans-${ph}-${cr}-base`).value = sub.base;
             document.getElementById(`trans-${ph}-${cr}-ok`).classList.toggle('selected', !!sub.ok);
             renderTransBorrows(ph, cr);
+            if (ph === '32') renderShort(`trans-32-${cr}`);
           }
         }
       }
@@ -1683,9 +1752,11 @@ async function syncTransNoteToLotNotes(ph, cr) {
   // 基準ロット（今日使う側）: ◎ or 借用した場合は借用元日付・株数を表示
   const valid = sub.borrows.filter(b => b.date && b.count > 0);
   const target = TRANS_TARGETS[ph][cr];
-  if (sub.ok || valid.length > 0) {
+  if (sub.ok || sub.short || valid.length > 0) {
     let baseNote;
-    if (valid.length > 0) {
+    if (sub.short) {
+      baseNote = `${TRANS_NOTE_PREFIX} [${ws}] ${ph}穴: ${shortNoteText(sub, valid)}`;
+    } else if (valid.length > 0) {
       const borrowDesc = valid.map(b => {
         const d = new Date(b.date);
         const label = `${d.getMonth()+1}/${d.getDate()}`;
@@ -1707,6 +1778,7 @@ async function syncTransNoteToLotNotes(ph, cr) {
 }
 
 async function saveTransplant() {
+  if (missingMade([transState.t32.basil, transState.t32.wild])) return;
   for (const ph of ['32','10']) {
     for (const cr of ['basil','wild']) {
       transState[`t${ph}`][cr].base = document.getElementById(`trans-${ph}-${cr}-base`).value;
@@ -1810,6 +1882,7 @@ function toggleSmOk(ph) {
   const sub = smTransState[`t${ph}`];
   sub.ok = !sub.ok;
   document.getElementById(`sm-${ph}-ok`).classList.toggle('selected', sub.ok);
+  if (sub.ok && ph === '32') clearShort('sm-32');
 }
 
 function addSmBorrow(ph) {
@@ -1895,9 +1968,11 @@ async function syncSmNoteToLotNotes(ph) {
   const matchKey = `[${ws}] ${boardLabel}`;
   const target = SM_TARGETS[ph];
   const valid = sub.borrows.filter(b => b.date && b.count > 0);
-  if (sub.ok || valid.length > 0) {
+  if (sub.ok || sub.short || valid.length > 0) {
     let baseNote;
-    if (valid.length > 0) {
+    if (sub.short) {
+      baseNote = `${SM_NOTE_PREFIX} [${ws}] ${boardLabel}: ${shortNoteText(sub, valid)}`;
+    } else if (valid.length > 0) {
       const borrowDesc = valid.map(b => {
         const d = new Date(b.date);
         const label = `${d.getMonth()+1}/${d.getDate()}`;
@@ -1917,6 +1992,7 @@ async function syncSmNoteToLotNotes(ph) {
 }
 
 async function saveSmTransplant() {
+  if (missingMade([smTransState.t32])) return;
   await syncSmBoard();
   const note = JSON.stringify(smTransState);
   if (smTransRowId) {
@@ -1937,6 +2013,7 @@ async function saveSmTransplant() {
 async function loadSmTransplant() {
   smTransRowId = null;
   smTransState = { t32: { ok: false, borrows: [] }, t4: { ok: false, borrows: [] } };
+  renderShort('sm-32');
   await loadSmBoardFlips();
   updateSmBoardBanner();
   for (const ph of ['32','4']) {
@@ -1957,6 +2034,7 @@ async function loadSmTransplant() {
           smTransState[`t${ph}`] = sub;
           document.getElementById(`sm-${ph}-ok`).classList.toggle('selected', !!sub.ok);
           renderSmBorrows(ph);
+          if (ph === '32') renderShort('sm-32');
         }
       }
     } catch(e) {}

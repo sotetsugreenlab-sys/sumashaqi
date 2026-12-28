@@ -317,17 +317,6 @@ body { font-family: sans-serif; background: #f7f7f5; padding: 1rem 0.75rem 2rem;
 <div class="section">
   <div class="section-label">✂️ 刈り取り</div>
 
-  <div class="hc-day-header" style="background:#8B6D11">30日目 前々借り</div>
-  <div class="hc-sow-label" id="hc-sow30"></div>
-  <div class="hc-row">
-    <div class="hc-label">前々借り</div>
-    <input type="number" id="hc-maemaegari" class="hc-input" placeholder="0" min="0" oninput="onHc30Input()">
-    <span class="hc-unit">株</span>
-  </div>
-  <div class="hc-auto" id="hc-maemaegari-remain">残り -- 株</div>
-
-  <hr class="hc-divider">
-
   <div class="hc-day-header">31日目 前借り</div>
   <div class="hc-sow-label" id="hc-sow31"></div>
   <div class="hc-row">
@@ -395,6 +384,65 @@ body { font-family: sans-serif; background: #f7f7f5; padding: 1rem 0.75rem 2rem;
   </div>
 
   <div class="hc-total ok" id="hc-lot-total">正規0 ＋ 予備0 ＋ シェラトン0 ＋ ダメ0 ＋ 翌日0 ＋ キープ0 ＝ 0 / 180株</div>
+
+  <hr class="hc-divider">
+
+  <div class="hc-day-header" style="background:#2C5C3C">33日目 刈取</div>
+  <div class="hc-sow-label" id="hc-sow33"></div>
+
+  <div class="hc-row">
+    <div class="hc-label">正規刈取数</div>
+    <input type="number" id="hc33-seiki" class="hc-input" placeholder="0" min="0" oninput="onHc33Input()">
+    <span class="hc-unit">株</span>
+  </div>
+  <div class="hc-row sub">
+    <div class="hc-label">最低</div>
+    <input type="number" id="hc33-min_weight" class="hc-input" placeholder="0" min="0" oninput="onHc33Input()">
+    <span class="hc-unit">g</span>
+  </div>
+  <div class="hc-row sub">
+    <div class="hc-label">平均</div>
+    <input type="number" id="hc33-avg_weight" class="hc-input" placeholder="0" min="0" oninput="onHc33Input()">
+    <span class="hc-unit">g</span>
+  </div>
+
+  <div class="hc-row">
+    <div class="hc-label">予備<span style="font-size:11px;color:#aaa;margin-left:6px"></span></div>
+    <input type="number" id="hc33-spare" class="hc-input" placeholder="0" min="0" oninput="onHc33Input()">
+    <span class="hc-unit">株</span>
+  </div>
+
+  <div class="hc-row">
+    <div class="hc-label">シェラトン<br><span style="font-size:11px;color:#aaa">重量不足</span></div>
+    <input type="number" id="hc33-sheraton_count" class="hc-input" placeholder="0" min="0" oninput="onHc33Input()">
+    <span class="hc-unit">株</span>
+  </div>
+  <div class="hc-row sub">
+    <div class="hc-label">合計</div>
+    <input type="number" id="hc33-sheraton_weight" class="hc-input" placeholder="0" min="0" oninput="onHc33Input()">
+    <span class="hc-unit">g</span>
+  </div>
+  <div class="hc-auto" id="hc33-sheraton-avg">1株平均 -- g</div>
+
+  <div class="hc-row">
+    <div class="hc-label">ダメ株<br><span style="font-size:11px;color:#aaa">出荷不可能</span></div>
+    <input type="number" id="hc33-chipburn" class="hc-input" placeholder="0" min="0" oninput="onHc33Input()">
+    <span class="hc-unit">株</span>
+  </div>
+
+  <div class="hc-row">
+    <div class="hc-label">翌日用株</div>
+    <input type="number" id="hc33-yoku_bukuro" class="hc-input" placeholder="0" min="0" oninput="onHc33Input()">
+    <span class="hc-unit">株</span>
+  </div>
+
+  <div class="hc-row" style="border-bottom:none">
+    <div class="hc-label">キープ</div>
+    <input type="number" id="hc33-keep_harvest" class="hc-input" placeholder="0" min="0" oninput="onHc33Input()">
+    <span class="hc-unit">株</span>
+  </div>
+
+  <div class="hc-total ok" id="hc33-lot-total">正規0 ＋ 予備0 ＋ シェラトン0 ＋ ダメ0 ＋ 翌日0 ＋ キープ0 ＝ 0株</div>
 </div>
 
 <div class="section">
@@ -1201,42 +1249,47 @@ async function setEcTemp(id, delta) {
 // 32日目: 刈取   → lot_notes crop='harvest_count', sow_date=`${32日前播種}_harvest`
 const HC32_FIELDS = ['seiki','min_weight','avg_weight','spare','sheraton_count','sheraton_weight','chipburn','yoku_bukuro','keep_harvest'];
 
-let hc30 = {};
 let hc31 = {};
 let hc32 = {};
+let hc33 = {};
+let hc33Prev = { maegari: 0, day32: 0 }; // 33日目ロットの前借り分・32日目分
 let hcDebounce = {};
 
-function hc30Key() { return toDateStr(viewDate) + '_30'; }
 function hc31Key() { return toDateStr(viewDate) + '_31'; }
 function hc32Key() { return toDateStr(addDays(viewDate, -32)) + '_harvest'; }
+function hc33Key() { return toDateStr(addDays(viewDate, -33)) + '_h33'; }
 
 async function loadHarvestCounts() {
-  hc30 = {}; hc31 = {}; hc32 = {};
+  hc31 = {}; hc32 = {}; hc33 = {};
+  hc33Prev = { maegari: 0, day32: 0 };
 
-  const s30El = document.getElementById('hc-sow30');
   const s31El = document.getElementById('hc-sow31');
   const s32El = document.getElementById('hc-sow32');
-  if (s30El) s30El.textContent = fmtShort(addDays(viewDate, -30)) + '播種ロット';
   if (s31El) s31El.textContent = fmtShort(addDays(viewDate, -31)) + '播種ロット';
   if (s32El) s32El.textContent = fmtShort(addDays(viewDate, -32)) + '播種ロット';
+  const s33El = document.getElementById('hc-sow33');
+  if (s33El) s33El.textContent = fmtShort(addDays(viewDate, -33)) + '播種ロット';
 
-  const keys = [hc30Key(), hc31Key(), hc32Key()];
+  // 33日目ロットの過去分（前借り=2日前に入力、32日目=前日に入力）
+  const prev31 = toDateStr(addDays(viewDate, -2)) + '_31';
+  const prev32 = toDateStr(addDays(viewDate, -33)) + '_harvest';
+  const keys = [hc31Key(), hc32Key(), hc33Key(), prev31, prev32];
   const { data } = await db.from('lot_notes')
     .select('id,sow_date,note').eq('crop','harvest_count').in('sow_date', keys);
   (data || []).forEach(r => {
     try {
       const p = JSON.parse(r.note || '{}');
-      if (r.sow_date === hc30Key())      hc30 = { id: r.id, ...p };
-      else if (r.sow_date === hc31Key()) hc31 = { id: r.id, ...p };
-      else                               hc32 = { id: r.id, ...p };
+      if (r.sow_date === hc31Key()) hc31 = { id: r.id, ...p };
+      else if (r.sow_date === hc32Key()) hc32 = { id: r.id, ...p };
+      else if (r.sow_date === hc33Key()) hc33 = { id: r.id, ...p };
+      else if (r.sow_date === prev31)    hc33Prev.maegari = p.maegari || 0;
+      else if (r.sow_date === prev32)    hc33Prev.day32 = lotTotal(p);
     } catch(e) {}
   });
   renderHarvestInputs();
 }
 
 function renderHarvestInputs() {
-  const f30 = document.getElementById('hc-maemaegari');
-  if (f30 && document.activeElement !== f30) f30.value = hc30.maemaegari != null ? hc30.maemaegari : '';
   const f31 = document.getElementById('hc-maegari');
   if (f31 && document.activeElement !== f31) f31.value = hc31.maegari != null ? hc31.maegari : '';
   HC32_FIELDS.forEach(f => {
@@ -1245,14 +1298,54 @@ function renderHarvestInputs() {
     // 予備は未設定なら1をデフォルト
     el.value = (f === 'spare' && hc32[f] == null) ? 1 : (hc32[f] != null ? hc32[f] : '');
   });
+  HC32_FIELDS.forEach(f => {
+    const el = document.getElementById('hc33-' + f);
+    if (el && document.activeElement !== el) el.value = hc33[f] != null ? hc33[f] : '';
+  });
   updateHcAutoCalc();
 }
 
-function updateHcAutoCalc() {
-  const maemaegari = parseInt(document.getElementById('hc-maemaegari')?.value) || 0;
-  const remEl = document.getElementById('hc-maemaegari-remain');
-  if (remEl) remEl.textContent = `残り ${180 - maemaegari}株（180−前々借り${maemaegari}）`;
+function lotTotal(p) {
+  return ['seiki','spare','sheraton_count','chipburn','yoku_bukuro','keep_harvest'].reduce((t, f) => t + (p[f] || 0), 0);
+}
 
+function updateHc33AutoCalc() {
+  const n = f => parseInt(document.getElementById('hc33-' + f)?.value) || 0;
+  const sc = n('sheraton_count'), sw = n('sheraton_weight');
+  const avgEl = document.getElementById('hc33-sheraton-avg');
+  if (avgEl) avgEl.textContent = sc > 0 ? `1株平均 ${(sw/sc).toFixed(1)} g` : '1株平均 -- g';
+
+  const total = n('seiki') + n('spare') + sc + n('chipburn') + n('yoku_bukuro') + n('keep_harvest');
+  const all = hc33Prev.maegari + hc33Prev.day32 + total;
+  const totEl = document.getElementById('hc33-lot-total');
+  if (totEl) {
+    totEl.className = 'hc-total ' + (all <= 180 ? 'ok' : 'over');
+    totEl.innerHTML =
+      `33日目 <strong>${total}株</strong><br>` +
+      `このロット：前借り${hc33Prev.maegari} ＋ 32日目${hc33Prev.day32} ＋ 33日目${total} ＝ <strong>${all}株</strong> / 180株`;
+  }
+}
+
+function onHc33Input() {
+  updateHc33AutoCalc();
+  clearTimeout(hcDebounce['h33']);
+  const key = hc33Key(), target = hc33;
+  const values = Object.fromEntries(HC32_FIELDS.map(f => [f, parseFloat(document.getElementById('hc33-' + f)?.value) || 0]));
+  hcDebounce['h33'] = setTimeout(async () => {
+    Object.assign(target, values);
+    const note = JSON.stringify(values);
+    if (target.id) {
+      await db.from('lot_notes').update({ note }).eq('id', target.id);
+    } else {
+      const { data } = await db.from('lot_notes')
+        .insert({ crop: 'harvest_count', sow_date: key, note }).select('id');
+      if (data?.[0]) target.id = data[0].id;
+    }
+  }, 600);
+}
+
+function updateHcAutoCalc() {
+  updateHc33AutoCalc();
   const maegari = parseInt(document.getElementById('hc-maegari')?.value) || 0;
   const yokEl = document.getElementById('hc-yokujitsu');
   if (yokEl) yokEl.textContent = `翌日刈取予定: ${180 - maegari}株（180−前借り${maegari}）`;
@@ -1278,21 +1371,6 @@ function updateHcAutoCalc() {
       `＝ <strong>${total}株</strong> / 180株` +
       (diff === 0 ? ' ✅' : diff > 0 ? ` <span style="color:#993C1D">（あと${diff}株）</span>` : ` <span style="color:#993C1D">（${Math.abs(diff)}株オーバー）</span>`);
   }
-}
-
-async function onHc30Input() {
-  clearTimeout(hcDebounce['maemaegari']);
-  hcDebounce['maemaegari'] = setTimeout(async () => {
-    hc30.maemaegari = parseInt(document.getElementById('hc-maemaegari').value) || 0;
-    const note = JSON.stringify({ maemaegari: hc30.maemaegari });
-    if (hc30.id) {
-      await db.from('lot_notes').update({ note }).eq('id', hc30.id);
-    } else {
-      const { data } = await db.from('lot_notes')
-        .insert({ crop: 'harvest_count', sow_date: hc30Key(), note }).select('id');
-      if (data?.[0]) hc30.id = data[0].id;
-    }
-  }, 600);
 }
 
 function onHcInput(field, is31) {

@@ -83,99 +83,39 @@ body { font-family: sans-serif; background: #f7f7f5; min-height: 100vh; padding:
 </div>
 
 <!-- スマシャキ -->
-<div class="section-title">🥬 スマシャキ</div>
+<div class="section-title">🥬 スマシャキ・今日の作業</div>
 <div class="card">
   <div class="page-header">
     <div class="page-icon">📅</div>
     <div>
-      <div class="page-name">当日作業確認</div>
-      <div class="page-desc">今日やること・播種日・移植日を一覧表示</div>
+      <div class="page-name">今日の作業</div>
+      <div class="page-desc">今日やること・播種日を一覧表示</div>
     </div>
   </div>
   <div class="item-list">
     <div class="item"><div class="item-dot"></div><div>画面上部の <strong>＜ ＞</strong> で日付を切り替えられる</div></div>
-    <div class="item"><div class="item-dot blue"></div><div><strong>31日目カード</strong>：前借り株数を入力</div></div>
-    <div class="item"><div class="item-dot blue"></div><div><strong>32日目カード</strong>：刈取報告を入力
-      <div style="margin-top:6px;padding-left:2px;font-size:13px;color:#555;line-height:1.8">
-        正規刈取数（最低g・平均g）<br>
-        予備　／　シェラトン（株数＋合計g）<br>
-        ダメ株　／　翌日用株　／　キープ
-      </div>
-      <div style="background:#FEF9EC;border-radius:8px;padding:0.6rem 0.8rem;margin-top:8px;font-size:13px;color:#8B6D11;line-height:1.7">
-        全項目の合計が <strong>180株</strong> になると ✅ が表示される
-      </div>
-    </div></div>
-    <div class="item"><div class="item-dot"></div><div><strong>4穴・32穴カード</strong>（青）：今日移植する播種日を確認</div></div>
+    <div class="item"><div class="item-dot blue"></div><div>フリルレタスは <strong>31日目 前借り／32日目・33日目 刈取</strong> と移植のカードを表示</div></div>
+    <div class="item"><div class="item-dot blue"></div><div>16日目のカードの <strong>「4穴/5穴を切り替え」</strong> で予定を入れ替えられる</div></div>
     <div class="item"><div class="item-dot gray"></div><div><span class="tag">＋ メモ</span> で各カードにメモを追加できる</div></div>
-    <div class="item"><div class="item-dot red"></div><div><span class="tag tag-red">⚠️ 注意</span> ボタン：出荷に問題が起きそうなロットに押す
-      <div style="margin-top:5px;font-size:12px;color:#888;line-height:1.7;padding-left:2px">
-        例）植替え数がいつもより少ない・株が小さい・育ちが悪い など<br>
-        スマシャキページと棚管理ページ両方に⚠️マークが自動で表示される
-      </div>
-    </div></div>
-    <div class="item"><div class="item-dot red"></div><div><span class="tag tag-red">🔄 イレギュラー</span> ボタン（31日目カードの前借り欄の下）：翌日・翌々日ロットから株を補填した場合に使う
-      <div style="margin-top:5px;font-size:12px;color:#888;line-height:1.7;padding-left:2px">
-        「どの播種日から・何株」を入力 → 自動入力で記録<br>
-        提供されたロットが31日目になると「◯株 前借り済」が自動表示される<br>
-        5株以上の提供で⚠️マークが自動でつく（棚管理にも連動）
-      </div>
-    </div></div>
+    <div class="item"><div class="item-dot red"></div><div><span class="tag tag-red">⚠️ 注意</span> 出荷に問題が起きそうなロットに押す（フリル・バジル・ワイルド）</div></div>
   </div>
 </div>
 
 <div class="card">
   <div class="page-header">
-    <div class="page-icon">✅</div>
+    <div class="page-icon">✏️</div>
     <div>
-      <div class="page-name">朝 / 帰りのチェック</div>
-      <div class="page-desc">スマシャキページ下部のチェックリスト</div>
+      <div class="page-name">数値報告</div>
+      <div class="page-desc">チェック・播種・液肥・刈取・移植の入力</div>
     </div>
   </div>
   <div class="item-list">
-    <div class="item"><div class="item-dot"></div><div><strong>☀️ 朝のチェック</strong>：出勤時に確認</div></div>
-    <div class="item"><div class="item-dot"></div><div><strong>🌙 帰りのチェック</strong>：退勤前に確認<br>
-      <div style="margin-top:6px;padding-left:2px;font-size:13px;color:#555;line-height:1.8">
-        LEDサイクルマーク よし<br>
-        エアコン（温度・風速）<br>
-        換気扇 よし<br>
-        バジルLED よし<br>
-        🧼 <strong>シート洗い（実施期間中のみ表示・前半で帰る人がチェック）</strong>
-      </div>
-    </div></div>
-    <div class="item"><div class="item-dot gray"></div><div>チェック結果はリアルタイムで全員の端末に反映される</div></div>
+    <div class="item"><div class="item-dot"></div><div><strong>朝のチェック／帰りのチェック</strong>：出勤時と退勤前に確認。全員の端末に反映される</div></div>
+    <div class="item"><div class="item-dot blue"></div><div>液肥は、タンクごとに「記録する」</div></div>
+    <div class="item"><div class="item-dot blue"></div><div>刈取の見出しの横に、そのロットの残り株数が出る</div></div>
+    <div class="item"><div class="item-dot red"></div><div>移植は「ばっちり」「＋借用追加」「借用してもだめ」から選んで「保存」</div></div>
   </div>
-</div>
-
-<div class="card">
-  <div class="page-header">
-    <div class="page-icon">💧</div>
-    <div>
-      <div class="page-name">貯液・袋在庫</div>
-      <div class="page-desc">液肥の残量と袋の在庫を管理</div>
-    </div>
-  </div>
-  <div class="item-list">
-    <div class="item"><div class="item-dot"></div><div><strong>袋在庫</strong>：今日の袋セットの残り組数</div></div>
-    <div class="item"><div class="item-dot"></div><div><strong>貯液 〇〇L</strong>：現在の液肥残量<br>
-      <span style="font-size:13px;color:#888">「使用量 −」で減らす・「追加量 ＋」で増やす</span>
-    </div></div>
-  </div>
-</div>
-
-<div class="card">
-  <div class="page-header">
-    <div class="page-icon">🔢</div>
-    <div>
-      <div class="page-name">栽培日程計算</div>
-      <div class="page-desc">播種日から各作業日・収穫日を自動計算</div>
-    </div>
-  </div>
-  <div class="item-list">
-    <div class="item"><div class="item-dot blue"></div><div><span class="tag">播種日 → 各日程</span>：播種日を入れると32穴・4穴・刈取日が出る</div></div>
-    <div class="item"><div class="item-dot blue"></div><div><span class="tag">刈取日 → 播種日</span>：刈取予定日から逆算して播種日がわかる</div></div>
-    <div class="item"><div class="item-dot blue"></div><div><span class="tag">31日〜34日</span>：目標の刈取日数を選んで計算できる</div></div>
-    <div class="item"><div class="item-dot gray"></div><div>「今日は播種から何日目？」欄でも逆算できる</div></div>
-  </div>
+  <div class="note-box">くわしくは <strong>報告入力 使い方</strong> を参照</div>
 </div>
 
 <!-- ハーブ -->
@@ -196,7 +136,7 @@ body { font-family: sans-serif; background: #f7f7f5; min-height: 100vh; padding:
     <div class="item"><div class="item-dot gray"></div><div>「その他のハーブ」からルッコラ・パクチー等の詳細ページへ</div></div>
   </div>
   <div class="info-box">
-    栽培日程計算もスマシャキと同様に使えます（ハーブ別に計算）
+    下の「ハーブ栽培日程を計算」で、播種日から各作業日を確認できます
   </div>
 </div>
 
@@ -219,6 +159,7 @@ body { font-family: sans-serif; background: #f7f7f5; min-height: 100vh; padding:
         <span class="badge" style="color:#E8620A;font-weight:700">● 橙：配送</span>
       </div>
     </div></div>
+    <div class="item"><div class="item-dot blue"></div><div>名前の後ろの 🚽 はトイレ掃除の担当（週1）。日付を押してパスワードを入れると編集できる</div></div>
   </div>
 </div>
 
@@ -279,7 +220,7 @@ body { font-family: sans-serif; background: #f7f7f5; min-height: 100vh; padding:
   <div class="item-list">
     <div class="item"><div class="item-dot"></div><div>月上部に <strong>前借り / 翌日袋 / シェラトン</strong> の月間合計を表示</div></div>
     <div class="item"><div class="item-dot"></div><div>日別一覧で <strong>最低g・平均g・70g株・75g株・翌日袋・シェラトン（株・g）・チップ等</strong> を確認</div></div>
-    <div class="item"><div class="item-dot blue"></div><div>データはスマシャキの32日目入力から自動集計される</div></div>
+    <div class="item"><div class="item-dot blue"></div><div>データは数値報告の31日目・32日目・33日目の入力から自動集計される</div></div>
     <div class="item"><div class="item-dot gray"></div><div><strong>＜ ＞</strong> で月を切り替えて過去の実績も確認できる（2026年9月以前は旧項目で表示）</div></div>
   </div>
 </div>
@@ -302,6 +243,37 @@ body { font-family: sans-serif; background: #f7f7f5; min-height: 100vh; padding:
   </div>
   <div class="note-box">
     伝票印刷の手順は <strong>シェラトン伝票印刷マニュアル</strong> を参照
+  </div>
+</div>
+
+<div class="section-title">🛒 発注依頼</div>
+<div class="card">
+  <div class="page-header">
+    <div class="page-icon">🛒</div>
+    <div>
+      <div class="page-name">発注依頼</div>
+      <div class="page-desc">欲しい物品を登録して、発注と受取を記録</div>
+    </div>
+  </div>
+  <div class="item-list">
+    <div class="item"><div class="item-dot"></div><div>物品名と依頼者を入れて <strong>「依頼を登録する」</strong>（数量・メモは任意）</div></div>
+    <div class="item"><div class="item-dot blue"></div><div>発注した人は <strong>「発注完了にする」</strong>、受け取った人は <strong>「受取完了にする」</strong>（担当者名と日付を入れる）</div></div>
+    <div class="item"><div class="item-dot red"></div><div>削除はボタンを2回押す</div></div>
+  </div>
+</div>
+
+<div class="section-title">🖨️ 印刷物</div>
+<div class="card">
+  <div class="page-header">
+    <div class="page-icon">🖨️</div>
+    <div>
+      <div class="page-name">印刷物</div>
+      <div class="page-desc">伝票・POP・チラシなどを印刷</div>
+    </div>
+  </div>
+  <div class="item-list">
+    <div class="item"><div class="item-dot"></div><div>一覧から選んで印刷する</div></div>
+    <div class="item"><div class="item-dot gray"></div><div>ホーム画面のアプリでは、共有メニューから「プリント」を選ぶ</div></div>
   </div>
 </div>
 

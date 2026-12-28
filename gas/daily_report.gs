@@ -259,18 +259,10 @@ function fetchOne(crop, sowDate) {
   } catch(e) { return null; }
 }
 
+// 貯液残量はアプリの「オレンジ貯液タンク 残量」(lot_notes: orange_tank / global)
 function fetchLiquidAmount() {
-  const url = SUPABASE_URL + '/rest/v1/liquid_log?select=delta';
-  try {
-    const res = UrlFetchApp.fetch(url, {
-      headers: { 'apikey': SUPABASE_KEY, 'Authorization': 'Bearer ' + SUPABASE_KEY },
-      muteHttpExceptions: true
-    });
-    if (res.getResponseCode() !== 200) return 0;
-    const data = JSON.parse(res.getContentText());
-    const total = data.reduce((s, r) => s + (r.delta || 0), 0);
-    return Math.round(total * 10) / 10;
-  } catch(e) { return 0; }
+  const amount = parseNote(fetchOne('orange_tank', 'global')).amount;
+  return amount != null ? amount : '-';
 }
 
 // ────────────────────────────────────────────────────────────

@@ -114,26 +114,15 @@ body { font-family: sans-serif; background: #f7f7f5; min-height: 100vh; padding:
 <div class="card">
   <div class="sec-banner liquid">⚖️ 液肥セクション</div>
   <div class="item-list">
-    <div class="item"><div class="item-dot blue"></div><div>現在の貯液量が画面上部に表示されます</div></div>
-    <div class="item"><div class="item-dot blue"></div><div><strong>使用したとき</strong>：使用量（ℓ）を入力 → <strong>「送信 −」</strong>をタップ</div></div>
-    <div class="item"><div class="item-dot blue"></div><div><strong>追加したとき</strong>：追加量（ℓ）を入力 → <strong>「送信 ＋」</strong>をタップ</div></div>
-  </div>
-  <div class="note-box">
-    リアルタイムで他のスタッフとも同期されます
+    <div class="item"><div class="item-dot blue"></div><div>上にオレンジ貯液タンクの残量が表示されます。補充したら量を入れて <strong>「＋追加」</strong></div></div>
+    <div class="item"><div class="item-dot blue"></div><div>タンク（1-A / 1-B / 2-A / 2-B）ごとに pH・EC・残量を入力</div></div>
+    <div class="item"><div class="item-dot red"></div><div>タンクが1つ終わるたびに <strong>「記録する」</strong> を押す（使った液肥は貯液から引かれる）</div></div>
+    <div class="item"><div class="item-dot gray"></div><div>液肥入替の日は手順が表示され、240Lが自動で引かれます（通常の液肥管理は不要）</div></div>
   </div>
 </div>
 
 <!-- スマシャキ刈取 -->
 <div class="section-title">② スマシャキ 刈り取り入力</div>
-
-<div class="card">
-  <div class="day-tag d30">30日目 前々借り</div>
-  <table class="field-table">
-    <tr><th>項目</th><th>内容</th></tr>
-    <tr><td class="field-name">前々借り</td><td>今日30日目のロットから先行して刈取した株数</td></tr>
-  </table>
-  <div class="ok-box">入力すると → 残り株数（180 − 前々借り）を自動表示</div>
-</div>
 
 <div class="card">
   <div class="day-tag d31">31日目 前借り</div>
@@ -145,7 +134,7 @@ body { font-family: sans-serif; background: #f7f7f5; min-height: 100vh; padding:
 </div>
 
 <div class="card">
-  <div class="day-tag d32">32日目 刈取</div>
+  <div class="day-tag d32">32日目・33日目 刈取（同じ項目）</div>
   <table class="field-table">
     <tr><th>項目</th><th>内容</th></tr>
     <tr>
@@ -185,6 +174,10 @@ body { font-family: sans-serif; background: #f7f7f5; min-height: 100vh; padding:
   </div>
 </div>
 
+<div class="card">
+  <div class="info-box">見出しの横の <strong>残り株数</strong> は、180株からそのロットで刈り取った分を引いた数です</div>
+</div>
+
 <!-- ハーブ刈取 -->
 <div class="section-title">③ ハーブ 刈取入力</div>
 <div class="card">
@@ -221,11 +214,22 @@ body { font-family: sans-serif; background: #f7f7f5; min-height: 100vh; padding:
   </div>
 </div>
 
-<!-- 保存について -->
-<div class="section-title">④ 保存・自動同期</div>
+<!-- 移植記録 -->
+<div class="section-title">④ 移植記録（ハーブ・フリルレタス）</div>
 <div class="card">
   <div class="item-list">
-    <div class="item"><div class="item-dot blue"></div><div>入力してから約<strong>0.6秒後</strong>に自動保存されます（送信ボタン不要）</div></div>
+    <div class="item"><div class="item-dot blue"></div><div>問題なく移植できたら <strong>「ばっちり」</strong></div></div>
+    <div class="item"><div class="item-dot blue"></div><div>足りない分を他の播種日から借りたら <strong>「＋借用追加」</strong></div></div>
+    <div class="item"><div class="item-dot red"></div><div>32穴で借用しても足りないときは <strong>「借用してもだめ」</strong> を押して、32穴できた株数を入力（今日の作業にメモが出て、注意が自動で付く）</div></div>
+    <div class="item"><div class="item-dot gray"></div><div>最後に必ず <strong>「保存」</strong></div></div>
+  </div>
+</div>
+
+<!-- 保存について -->
+<div class="section-title">⑤ 保存・自動同期</div>
+<div class="card">
+  <div class="item-list">
+    <div class="item"><div class="item-dot blue"></div><div><strong>刈り取り</strong>は入力すると自動保存。<strong>播種・液肥は「記録する」、移植記録は「保存」</strong>を押す</div></div>
     <div class="item"><div class="item-dot blue"></div><div>日付の ＜ ＞ ボタンで<strong>別の日付の記録</strong>を確認・修正できます</div></div>
     <div class="item"><div class="item-dot"></div><div>別のタブから戻ったとき、前借りデータは<strong>自動で最新に更新</strong>されます</div></div>
   </div>
